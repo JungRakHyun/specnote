@@ -16,10 +16,10 @@
       <canvas id="game-canvas"></canvas>
       <div id="fever-vignette" aria-hidden="true"></div>
 
-      <!-- TOP-LEFT: High-Visibility Volt, Core & Earth Extinction Counter -->
+      <!-- TOP-LEFT: Pure 2-Currency HUD (In-Run VOLT + Permanent DNA) & 100T Counter -->
       <aside id="corner-tl" class="hud-corner">
         <div class="corner-row">
-          <div class="ink-card volt-pill" title="정전기 에너지 (강화 화폐)">
+          <div class="ink-card volt-pill" title="이번 판 전투 화폐 (우측 실시간 강화)">
             <span class="svg-badge volt-badge" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
             </span>
@@ -30,50 +30,44 @@
             <span id="vps-display" class="stat-sub mono">+0/s</span>
           </div>
 
-          <div class="ink-card core-pill hidden" id="core-pill" title="보스 처치 변이 코어 (특수 계약서 체결)">
-            <span class="svg-badge core-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/></svg>
-            </span>
+          <div class="ink-card dna-pill" id="dna-pill" title="영구 강화 화폐 (판이 끝나도 유지됨)">
+            <span class="svg-badge dna-badge" aria-hidden="true">🧬</span>
             <div class="stat-body">
-              <span class="stat-label">CORE</span>
-              <span id="core-display" class="stat-value mono">0</span>
+              <span class="stat-label">DNA</span>
+              <span id="dna-display" class="stat-value mono">0</span>
             </div>
           </div>
         </div>
 
         <div class="corner-row">
-          <div class="ink-card pop-mini-pill" title="전 세계 100조 마리 멸종 카운터 & 현재 공중 모기 수">
+          <div class="ink-card pop-mini-pill" title="전 세계 100조 마리 남은 모기">
             <span class="pop-mini-label">남은 모기</span>
             <span id="remaining-display" class="remaining-value mono">100,000,000,000,000</span>
-            <span id="live-swarm-badge" class="live-swarm-badge mono">공중 9</span>
           </div>
         </div>
       </aside>
 
-      <!-- TOP-RIGHT: Stage Selector, Theme/Sound/Settings & Boss Progress -->
+      <!-- TOP-RIGHT: Base Return, Zone Indicator, Minimal Controls & Boss Bar -->
       <aside id="corner-tr" class="hud-corner right">
         <div class="corner-row right">
-          <button id="btn-stage-select" class="ink-btn stage-chip-btn" title="작전 지역 이동 (1~6)">
-            <span id="stage-badge" class="stage-badge">S1 · 자취방 여름밤</span>
+          <button id="btn-return-home" class="ink-btn home-return-btn" title="기지로 복귀 (ESC)">기지</button>
+          <div class="ink-card stage-chip-pill">
+            <span id="stage-badge" class="stage-badge">Z1 · 자취방 여름밤</span>
             <span id="scale-badge" class="scale-badge mono">×1</span>
-            <span id="stage-notify-dot" class="notify-dot hidden"></span>
+          </div>
+          <button id="btn-theme" class="ink-btn icon-only" title="라이트 / 다크 테마">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
           </button>
-          <button id="btn-theme" class="ink-btn icon-only" title="라이트 / 다크 잉크 테마 전환">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
-          </button>
-          <button id="btn-sound" class="ink-btn icon-only" title="전체 사운드 켜기/끄기">
+          <button id="btn-sound" class="ink-btn icon-only" title="효과음 켜기/끄기">
             <span id="sound-icon">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
             </span>
           </button>
-          <button id="btn-bgm" class="ink-btn icon-only" title="미니멀 배경음(BGM) 켜기/끄기">
+          <button id="btn-bgm" class="ink-btn icon-only" title="배경음(BGM) 켜기/끄기">
             <span id="bgm-icon" class="mono">♪</span>
           </button>
           <button id="btn-help" class="ink-btn icon-only" title="통계 및 설정">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-          <button id="btn-toggle-dock" class="ink-btn icon-only" title="우측 강화 패널 접기/펼치기">
-            <span id="dock-toggle-icon" class="mono">»</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
 
@@ -81,24 +75,24 @@
           <div class="stage-mini-progress">
             <div class="progress-track">
               <div id="stage-progress-fill" class="progress-fill"></div>
-              <span id="stage-progress-text" class="progress-text mono">보스 0 / 55</span>
+              <span id="stage-progress-text" class="progress-text mono">보스 0 / 32</span>
             </div>
           </div>
         </div>
       </aside>
 
-      <!-- TOP-EDGE SLIM EVENT RIBBONS (Boss / Swarm Rush ONLY) -->
+      <!-- TOP-CENTER: Clean Active Boss Bar ONLY (Zero Spam Banners!) -->
       <div id="top-event-rail">
-        <div id="rush-banner" class="hidden">
-          <span class="rush-tag">SWARM RUSH</span>
-          <span id="rush-desc">모기 대습격 · 볼트 ×2.0</span>
-          <span id="rush-timer" class="mono">10.0s</span>
-        </div>
         <div id="boss-hud" class="hidden">
           <div class="boss-header">
-            <span class="boss-tag">BOSS</span>
-            <span id="boss-name">대왕 아디다스 산모기</span>
-            <span id="boss-hp-text" class="mono">170 / 170</span>
+            <div class="boss-header-left">
+              <span class="boss-tag">BOSS</span>
+              <span id="boss-name">방구석 대왕 집모기</span>
+            </div>
+            <div class="boss-header-right">
+              <span id="boss-hp-text" class="mono">950 / 950</span>
+              <span id="boss-timer-badge" class="boss-timer-badge mono">13.0s</span>
+            </div>
           </div>
           <div class="boss-hp-track">
             <div id="boss-hp-fill"></div>
@@ -106,7 +100,7 @@
         </div>
       </div>
 
-      <!-- BOTTOM-LEFT: Toasts + Combo + Overdrive -->
+      <!-- BOTTOM-LEFT: Quiet Toast + Combo + Progressive Overdrive Bar -->
       <aside id="corner-bl" class="hud-corner bottom">
         <div id="toast-container"></div>
 
@@ -121,10 +115,10 @@
           </div>
         </div>
 
-        <div class="ink-card fever-widget" id="fever-widget">
+        <div class="ink-card fever-widget hidden" id="fever-widget">
           <div class="fever-label-row">
             <span class="fever-title">OVERDRIVE</span>
-            <span id="fever-percent" class="mono">S2 해금</span>
+            <span id="fever-percent" class="mono">0%</span>
           </div>
           <div class="fever-track">
             <div id="fever-fill"></div>
@@ -132,14 +126,10 @@
         </div>
       </aside>
 
-      <!-- BOTTOM-RIGHT OF PLAYFIELD: Boss Summon + Pulse Cooldown -->
+      <!-- BOTTOM-RIGHT: Pulse Ring -->
       <aside id="corner-br" class="hud-corner bottom right">
         <div class="corner-row right">
-          <button id="btn-summon-boss" class="boss-cta hidden" title="클릭 또는 B 키로 보스 소환">
-            <span>보스 출현! [B]</span>
-          </button>
-
-          <div class="ink-card emp-indicator" id="emp-indicator" title="클릭: 즉시 강타/펄스 · SPACE: 고압 펄스">
+          <div class="ink-card emp-indicator" id="emp-indicator" title="클릭 / SPACE 강타">
             <div class="emp-ring">
               <svg viewBox="0 0 36 36">
                 <circle class="emp-bg" cx="18" cy="18" r="14"></circle>
@@ -155,181 +145,154 @@
         </div>
       </aside>
 
-      <!-- Subtle Ephemeral Onboarding Hint -->
+      <!-- Ephemeral First-Move Hint -->
       <div id="onboarding-hint">
         <div class="hint-chip">
           <span>모기 스쳐 잡기 ·</span>
           <span class="hint-accent">클릭으로 강타</span>
-          <span>· 우측 패널 즉시 강화</span>
         </div>
       </div>
-    </main>
 
-    <!-- ================= ALWAYS-VISIBLE RIGHT UPGRADE DOCK (ROUND & ROUND INC. STYLE!) ================= -->
-    <aside id="upgrade-dock" aria-label="실시간 강화 패널">
-      <!-- Featured Pinned Weapon Evolution Card -->
-      <div class="dock-weapon-box">
-        <button id="btn-weapon-evolve" class="dock-weapon-card" title="클릭해 장비 진화!">
-          <div class="dock-weapon-thumb">
-            <canvas id="dock-weapon-canvas" width="54" height="46"></canvas>
+      <!-- ================= 1. MINIMALIST HOME SCREEN ================= -->
+      <section id="home-overlay" aria-label="ZAP 100T 홈 화면">
+        <div class="home-card">
+          <div class="home-brand-row">
+            <span class="home-kicker mono">ZAP 100T</span>
+            <span id="home-remaining-chip" class="home-pop-chip mono">남은 모기 100,000,000,000,000</span>
           </div>
-          <div class="dock-weapon-info">
-            <div class="dock-weapon-top">
-              <span class="weapon-tier-tag mono" id="weapon-icon">T1</span>
-              <span class="stat-label" id="weapon-tier-label">장비 · TIER 1</span>
+
+          <div id="home-hero-block" class="home-hero-grid">
+            <div class="home-hero-emblem">
+              <canvas id="home-weapon-canvas" width="72" height="58"></canvas>
+              <span id="home-start-tier-tag" class="mono">시작 T1</span>
             </div>
-            <div id="weapon-name-display" class="dock-weapon-name">맨손 박수</div>
-            <div id="weapon-next-badge" class="dock-weapon-next mono">다음 파리채 · ⚡45</div>
+            <div class="home-hero-copy">
+              <h1 class="home-title">지구 모기 100조 마리<br />멸종 작전</h1>
+              <p class="home-sub">매 판 <strong>ZONE 1</strong>부터 멈춤 없이 연속 돌파! 모은 <strong>🧬 DNA</strong>로 영구 강화를 올려 더 멀리 밀어붙이세요.</p>
+            </div>
           </div>
+
+          <div id="home-receipt-block" class="hidden">
+            <div class="receipt-head">
+              <div class="receipt-head-left">
+                <span id="receipt-badge" class="receipt-badge mono">보스 도주!</span>
+                <span id="receipt-new-record" class="receipt-new-record mono hidden">NEW RECORD!</span>
+              </div>
+              <span id="receipt-stage" class="receipt-stage">도달 · ZONE 1</span>
+            </div>
+            <div id="receipt-boss-bar-box" class="receipt-boss-box hidden">
+              <div class="receipt-boss-meta">
+                <span id="receipt-boss-name">방구석 대왕 집모기</span>
+                <div class="receipt-boss-right">
+                  <span id="receipt-bonus-pill" class="receipt-bonus-pill mono hidden">피해 +🧬0</span>
+                  <span id="receipt-boss-remain" class="mono">남은 체력 24%</span>
+                </div>
+              </div>
+              <div class="receipt-boss-track">
+                <div id="receipt-boss-fill"></div>
+              </div>
+            </div>
+            <div class="receipt-grid triple">
+              <div class="receipt-stat">
+                <span class="receipt-stat-lbl">이번 판 처치</span>
+                <span id="receipt-kills" class="receipt-stat-val mono">0</span>
+              </div>
+              <div class="receipt-stat highlight-dna">
+                <span class="receipt-stat-lbl">획득 DNA</span>
+                <span id="receipt-dna" class="receipt-stat-val mono">+🧬0</span>
+              </div>
+              <div class="receipt-stat">
+                <span class="receipt-stat-lbl">최고 콤보</span>
+                <span id="receipt-combo" class="receipt-stat-val mono">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-stage-box">
+            <div class="home-stage-top">
+              <span id="home-best-record-lbl" class="home-section-lbl">최고 기록 · ZONE 1 (자취방 여름밤)</span>
+              <span id="home-boss-meta" class="home-boss-meta mono">보스 제한 13초</span>
+            </div>
+            <div id="home-stage-chips" class="home-stage-chips"></div>
+          </div>
+
+          <div id="home-power-strip" class="home-power-strip mono">
+            <span>영구 화력 ×1.00 · 보스 +0초</span>
+            <span>시작 T1 · ⚡0</span>
+          </div>
+
+          <div class="home-cta-row dual">
+            <button id="btn-start-run" class="home-start-btn">
+              <span id="btn-start-run-label">▶ 출격!</span>
+              <span class="home-start-key mono">SPACE</span>
+            </button>
+            <button id="btn-open-meta" class="home-meta-btn">
+              <span>🧬 영구 강화</span>
+              <span id="home-meta-badge" class="dock-badge hidden mono">0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SINGLE-BOARD PERMANENT UPGRADE SCREEN ================= -->
+      <section id="meta-screen" class="hidden" aria-label="영구 강화">
+        <div class="meta-shell">
+          <header class="meta-topbar">
+            <div class="meta-top-left">
+              <button id="btn-meta-home" class="ink-btn small">← 홈</button>
+              <div class="meta-title-group">
+                <h2>🧬 영구 강화</h2>
+                <span class="meta-sub-tag">판이 끝나도 유지되는 영구 성장</span>
+              </div>
+            </div>
+
+            <div class="meta-top-right">
+              <div class="wallet-chip dna-chip">
+                <span>🧬</span>
+                <span id="meta-dna-display" class="mono">0</span>
+              </div>
+              <button id="btn-meta-start" class="meta-launch-btn">
+                <span>▶ 바로 출격!</span>
+                <span class="home-start-key mono">SPACE</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="meta-body">
+            <div id="meta-upgrades-grid" class="meta-grid"></div>
+          </div>
+
+          <footer class="meta-footer">
+            <div id="meta-summary-bar" class="meta-summary mono">화력 ×1.00 · 보스 +0초 · 시작 T1 / ⚡0 · 수익 ×1.00 · 드론 0기</div>
+            <span class="meta-footer-hint mono">[ESC] 홈 · [SPACE] 출격</span>
+          </footer>
+        </div>
+      </section>
+      <!-- ================= 3. PURE ICON FLOATING UPGRADE STACK (FULL-SCREEN PLAYFIELD!) ================= -->
+      <aside id="upgrade-dock" class="hud-right-rail" aria-label="이번 판 실시간 강화">
+        <button id="btn-buy-mode" class="rail-mode-pill mono" title="구매 수량 전환 (×1 / MAX)">×1</button>
+
+        <button id="btn-weapon-evolve" class="dock-weapon-tile" aria-label="장비 진화">
+          <span class="weapon-tier-tag mono" id="weapon-icon">T1</span>
+          <canvas id="dock-weapon-canvas" width="46" height="42"></canvas>
+          <span id="weapon-lock-dot" class="tile-corner-badge lock hidden" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"/></svg>
+          </span>
         </button>
-      </div>
 
-      <!-- Dock Header: Live Sub-Tabs + Buy Mode (x1 / MAX) + Blueprint Button -->
-      <div class="dock-toolbar">
-        <div class="dock-tabs">
-          <button class="dock-tab active" data-dock-tab="upgrades">
-            <span>강화</span>
-            <span id="dock-upg-badge" class="dock-badge hidden mono">0</span>
-          </button>
-          <button class="dock-tab" data-dock-tab="contracts">
-            <span>계약</span>
-            <span id="dock-contract-badge" class="dock-badge hidden mono">0</span>
-          </button>
-        </div>
-        <div class="dock-tools-right">
-          <button id="btn-buy-mode" class="dock-mini-btn mono" title="클릭당 구매 수량 전환 (×1 / MAX)">×1</button>
-          <button id="btn-skill-tree" class="dock-mini-btn tree-open-btn" title="전체 설계도 트리 · 업적 · 도감 (TAB)">
-            <span>도감·트리</span>
-            <span id="affordable-badge" class="hidden">0</span>
-          </button>
-        </div>
-      </div>
+        <div id="dock-list" class="dock-list"></div>
 
-      <!-- Live Scrollable Upgrade / Contract List -->
-      <div id="dock-list" class="dock-list"></div>
-
-      <!-- Dock Bottom Live Spec Strip -->
-      <div class="dock-footer">
-        <div id="dock-spec-strip" class="dock-spec mono">화력 13 · 4.2/s · 치명 8%</div>
-        <span class="dock-hotkeys mono">[E] 빠른강화 · [TAB] 트리</span>
-      </div>
-    </aside>
-
-    <!-- ================= BLUEPRINT MODAL (4 TABS: SKILL TREE / CONTRACTS / MILESTONES / CODEX) ================= -->
-    <section id="skill-tree-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="설계도 및 도감">
-      <div class="modal-backdrop" data-close="skill-tree"></div>
-      <div class="tree-shell">
-        <div class="tree-topbar">
-          <div class="tree-tabs" role="tablist">
-            <button class="tab-btn active" data-tab="tree" role="tab">설계도 트리</button>
-            <button class="tab-btn" data-tab="contracts" role="tab">
-              <span>특수 계약서</span>
-              <span id="contract-tab-badge" class="tab-badge hidden mono">0</span>
-            </button>
-            <button class="tab-btn" data-tab="milestones" role="tab">
-              <span>멸종 업적</span>
-              <span id="milestone-tab-count" class="tab-sub mono">0/12</span>
-            </button>
-            <button class="tab-btn" data-tab="codex" role="tab">
-              <span>모기 도감</span>
-            </button>
+        <!-- Floating Left-Side Detail Tooltip on Hover (Name + Level + Effect + Cost) -->
+        <div id="dock-tooltip" class="dock-tooltip hidden" role="tooltip">
+          <div class="dtt-head">
+            <span id="dtt-name" class="dtt-name">화력 강화</span>
+            <span id="dtt-lv" class="dtt-lv mono">Lv.0/20</span>
           </div>
-
-          <div class="tree-wallet">
-            <div class="wallet-chip">
-              <span class="mono">⚡</span>
-              <span id="tree-volt-display" class="mono">0</span>
-            </div>
-            <div class="wallet-chip core-chip">
-              <span class="mono">CORE</span>
-              <span id="tree-core-display" class="mono">0</span>
-            </div>
-            <button id="btn-center-tree" class="ink-btn small" title="중앙 정렬">중앙</button>
-            <button id="btn-close-tree" class="ink-btn small close-btn" title="닫기 (ESC / TAB)">✕</button>
-          </div>
+          <div id="dtt-effect" class="dtt-effect mono">화력 ×1 → ×1.42</div>
+          <div id="dtt-cost" class="dtt-cost mono">⚡20</div>
         </div>
-
-        <!-- TAB 1: Interactive Blueprint Skill Tree -->
-        <div class="tree-body tab-panel" id="panel-tree">
-          <div id="tree-viewport">
-            <div id="tree-canvas-layer">
-              <svg id="tree-edges-svg" width="1600" height="1200" viewBox="0 0 1600 1200"></svg>
-              <div id="tree-nodes-layer"></div>
-            </div>
-          </div>
-
-          <div class="tree-legend">
-            <span class="legend-item"><i class="dot c-weapon"></i>장비 진화</span>
-            <span class="legend-item"><i class="dot c-voltage"></i>화력·와류</span>
-            <span class="legend-item"><i class="dot c-chain"></i>연쇄 감전</span>
-            <span class="legend-item"><i class="dot c-trap"></i>유인·자동화</span>
-            <span class="legend-item"><i class="dot c-econ"></i>경제·보스</span>
-            <span class="legend-item"><i class="dot c-swarm"></i>대습격·멸종</span>
-          </div>
-
-          <aside id="node-inspector">
-            <div class="inspector-header">
-              <span id="insp-icon" class="insp-icon mono">T1</span>
-              <div>
-                <div id="insp-branch" class="insp-branch">장비 진화</div>
-                <h3 id="insp-name">장비 진화</h3>
-              </div>
-              <span id="insp-level" class="insp-level mono">Lv.0 / 9</span>
-            </div>
-            <p id="insp-desc" class="insp-desc">노드를 선택해 상세 효과를 확인하세요.</p>
-            <div id="insp-effect" class="insp-effect mono"></div>
-            <div class="inspector-footer">
-              <div id="insp-cost" class="insp-cost mono"></div>
-              <div class="inspector-actions">
-                <button id="btn-buy-node" class="buy-btn">강화하기</button>
-                <button id="btn-buy-max" class="buy-max-btn mono">MAX</button>
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        <!-- TAB 2: Core-Powered Special Contracts -->
-        <div class="tab-panel scroll-panel hidden" id="panel-contracts">
-          <div class="panel-intro">
-            <h3>본사 특수 계약서 (CORE 전용)</h3>
-            <p>각 지역 보스 아디다스 산모기를 처치해 얻은 <strong>CORE</strong>로 게임 판도를 바꾸는 초강력 시너지를 체결하세요. 계약서는 초전도 리부트 후에도 영구 유지됩니다!</p>
-          </div>
-          <div id="contracts-grid" class="contracts-grid"></div>
-        </div>
-
-        <!-- TAB 3: Milestones & Permanent Passive Bonuses -->
-        <div class="tab-panel scroll-panel hidden" id="panel-milestones">
-          <div class="panel-intro">
-            <h3>지구 멸종 업적 &amp; 영구 보너스</h3>
-            <p id="milestone-bonus-summary" class="mono">현재 영구 업적 보너스: 화력 ×1.00 · 볼트 ×1.00 · 치명타 +0% · 멸종 환산 ×1.00</p>
-          </div>
-          <div id="milestones-grid" class="milestones-grid"></div>
-        </div>
-
-        <!-- TAB 4: Mosquito Codex & 10-Tier Weapon Roadmap -->
-        <div class="tab-panel scroll-panel hidden" id="panel-codex">
-          <div class="panel-intro">
-            <h3>장비 진화 로드맵 &amp; 모기 도감</h3>
-            <p id="combat-spec-summary" class="mono">기본 화력 13 · 초당 타격 4.2회 · 치명타 8% · 연쇄 점프 0회</p>
-          </div>
-          <div id="weapon-roadmap" class="weapon-roadmap"></div>
-          <div id="codex-grid" class="codex-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Stage Selector Modal -->
-    <section id="stage-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="지역 선택">
-      <div class="modal-backdrop" data-close="stage"></div>
-      <div class="dialog-card stage-dialog">
-        <div class="dialog-header">
-          <h2>작전 지역 선택</h2>
-          <button class="ink-btn small close-btn" data-close="stage">✕</button>
-        </div>
-        <p class="dialog-desc">보스 아디다스 산모기를 처치하면 다음 작전 지역이 해금되며, 새로운 도파민 기믹과 멸종 배율이 열립니다.</p>
-        <div id="stage-list" class="stage-list"></div>
-      </div>
-    </section>
+      </aside>
+    </main>
 
     <!-- Settings / Stats Modal -->
     <section id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="설정">
@@ -346,37 +309,35 @@
             <input type="range" id="volume-slider" min="0" max="100" value="65" />
           </label>
           <label class="setting-row">
-            <span>미니멀 배경음 (BGM)</span>
+            <span>배경음 (BGM)</span>
             <input type="checkbox" id="bgm-toggle" checked />
           </label>
           <label class="setting-row">
-            <span>화면 진동 (타격감)</span>
+            <span>화면 진동</span>
             <input type="checkbox" id="shake-toggle" checked />
           </label>
           <label class="setting-row">
-            <span>만화 효과음 / 숫자 팝업</span>
+            <span>효과음 / 숫자 팝업</span>
             <input type="checkbox" id="numbers-toggle" checked />
           </label>
         </div>
         <div class="controls-guide">
           <h3>조작법</h3>
           <ul>
-            <li><strong>마우스 이동</strong>: 날아다니는 모기를 스쳐 잡기 · 우측 패널에서 클릭으로 즉시 강화!</li>
-            <li><strong>마우스 클릭 / SPACE</strong>: 충전 시 양손 박수·고압 펄스 · 재충전 중엔 즉시 쾌속 강타!</li>
-            <li><strong>E</strong>: 추천 강화 1클릭 구매 · <strong>B</strong>: 보스 소환 · <strong>TAB</strong>: 전체 트리·도감</li>
-            <li><strong>1 ~ 6</strong>: 해금된 작전 지역 빠른 전환</li>
+            <li><strong>마우스 이동</strong>: 모기를 스쳐 잡기 · 우측 패널 클릭으로 실시간 강화</li>
+            <li><strong>클릭 / SPACE</strong>: 강타 및 고압 펄스 발동</li>
+            <li><strong>E</strong>: 추천 강화 1클릭 구매 · <strong>ESC</strong>: 기지 복귀</li>
           </ul>
         </div>
         <div class="danger-zone">
           <button id="btn-export-save" class="ink-btn small">세이브 복사</button>
           <button id="btn-import-save" class="ink-btn small">불러오기</button>
-          <button id="btn-prestige" class="prestige-btn hidden">초전도 리부트 (영구 배율 획득)</button>
           <button id="btn-hard-reset" class="danger-btn">초기화</button>
         </div>
       </div>
     </section>
 
-    <!-- Victory Modal -->
+    <!-- 100T Extinction Victory Modal -->
     <section id="victory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="지구 모기 멸종 완료">
       <div class="modal-backdrop" data-close="victory"></div>
       <div class="dialog-card victory-dialog">
@@ -385,7 +346,7 @@
         <p class="victory-sub">인류 역사상 최초로 여름밤 창문을 활짝 열고 꿀잠 잘 수 있는 날이 왔습니다.</p>
         <div id="victory-stats" class="stats-grid"></div>
         <div class="victory-actions">
-          <button id="btn-continue-endless" class="buy-btn">무한 모드 계속하기</button>
+          <button id="btn-continue-endless" class="buy-btn">계속 플레이하기</button>
         </div>
       </div>
     </section>

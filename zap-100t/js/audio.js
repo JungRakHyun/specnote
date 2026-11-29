@@ -19,6 +19,7 @@ window.ZAP = window.ZAP || {};
     lastZapAt: 0,
     lastOrbAt: 0,
     lastArcAt: 0,
+    lastBombAt: 0,
     orbPitchStep: 0,
 
     unlock() {
@@ -506,6 +507,8 @@ window.ZAP = window.ZAP || {};
     playBombBlast() {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
+      if (now - this.lastBombAt < 0.09) return;
+      this.lastBombAt = now;
       const sub = this.ctx.createOscillator();
       const sg = this.ctx.createGain();
       sub.type = 'triangle';
@@ -571,6 +574,84 @@ window.ZAP = window.ZAP || {};
         osc.start(t);
         osc.stop(t + 0.16);
       }
+    },
+
+    // Urgent countdown tick during last 5 seconds of a Boss Time-Attack!
+    playTimerTick(secLeft = 5) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'square';
+      const pitch = 720 + (5 - Math.max(1, Math.min(5, secLeft))) * 130;
+      osc.frequency.setValueAtTime(pitch, now);
+      g.gain.setValueAtTime(0.09, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    },
+
+    // Descending retreat tone when Boss escapes on time-up!
+    playBossEscape() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [440, 349.23, 261.63];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const t = now + i * 0.11;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.85, t + 0.16);
+        g.gain.setValueAtTime(0.13, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.2);
+      });
+    },
+
+    // Crisp Tactile Relic Selection Chord + Stamp!
+    playRelicPick() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.045;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    },
+
+    // Sparkling Speed-Clear Bonus fanfare when shredding a boss with >50% time remaining!
+    playSpeedBonus() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [880, 1174.66, 1567.98];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const t = now + i * 0.055;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.13, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
     },
   };
 

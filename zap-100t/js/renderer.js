@@ -3,10 +3,49 @@
 window.ZAP = window.ZAP || {};
 
 (function () {
+  const ZONE_PAPER_LIGHT = [
+    [246, 245, 240], // Z1 Warm Bedroom Cream
+    [240, 245, 247], // Z2 Cool Han River Mist
+    [241, 245, 238], // Z3 Misty Wetland Sage
+    [247, 243, 232], // Z4 Humid Rainforest Parchment
+    [238, 242, 249], // Z5 Stratosphere Cobalt Paper
+    [248, 240, 237], // Z6 Solar Extinction Ivory
+  ];
+  const ZONE_PAPER_DARK = [
+    [18, 19, 22],
+    [15, 20, 25],
+    [16, 21, 18],
+    [23, 20, 16],
+    [15, 18, 27],
+    [25, 17, 18],
+  ];
+  const ZONE_CODES = [
+    'ZONE 01 // BEDROOM',
+    'ZONE 02 // HAN RIVER',
+    'ZONE 03 // WETLAND',
+    'ZONE 04 // AMAZON',
+    'ZONE 05 // STRATOSPHERE',
+    'ZONE 06 // PLANETARY',
+  ];
+
   const Renderer = {
     canvas: null,
     ctx: null,
     dpr: 1,
+    _gridCanvas: null,
+    _gridKey: '',
+
+    _zonePaperColor(stageId, crossfade, dark) {
+      const tbl = dark ? ZONE_PAPER_DARK : ZONE_PAPER_LIGHT;
+      const to = tbl[stageId] || tbl[0];
+      if (!crossfade) return `rgb(${to[0]},${to[1]},${to[2]})`;
+      const from = tbl[crossfade.fromId] || tbl[0];
+      const p = Math.max(0, Math.min(1, crossfade.t / crossfade.dur));
+      const r = Math.round(from[0] + (to[0] - from[0]) * p);
+      const g = Math.round(from[1] + (to[1] - from[1]) * p);
+      const b = Math.round(from[2] + (to[2] - from[2]) * p);
+      return `rgb(${r},${g},${b})`;
+    },
 
     init(canvas) {
       this.canvas = canvas;
@@ -77,14 +116,57 @@ window.ZAP = window.ZAP || {};
         ctx.translate((Math.random() - 0.5) * 2 * eng.shakeMag, (Math.random() - 0.5) * 2 * eng.shakeMag);
       }
 
-      // 1. Clean Open-Air Paper Canvas
-      ctx.fillStyle = pal.paper;
+      // 1. Clean Open-Air Paper Canvas (with ultra-subtle single-map Zone tint cross-fade!)
+      ctx.fillStyle = this._zonePaperColor(stage.id, eng.bgCrossfade, pal.dark);
       ctx.fillRect(-24, -24, w + 48, h + 48);
 
-      // 2. Subtle Atmospheric Horizon / Stage Line-Art + Drifting Mid-Air Dust Specks
+      // 2. Subtle Atmospheric Horizon / Stage Line-Art (Seamless Cross-Fade on Single Map!) + Drafting Margin Stamp
       this._drawPaperGrid(ctx, w, h, pal);
-      this._drawStageWatermark(ctx, w, h, stage.id, pal, eng.time);
+      if (eng.bgCrossfade) {
+        const p = Math.max(0, Math.min(1, eng.bgCrossfade.t / eng.bgCrossfade.dur));
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        this._drawStageWatermark(ctx, w, h, eng.bgCrossfade.fromId, pal, eng.time);
+        ctx.globalAlpha = p;
+        this._drawStageWatermark(ctx, w, h, eng.bgCrossfade.toId, pal, eng.time);
+        ctx.restore();
+
+        // Crisp subtle editorial zone stamp fading gently in the background!
+        const stampAlpha = Math.sin(p * Math.PI) * 0.16;
+        if (stampAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = stampAlpha;
+          ctx.font = `900 ${Math.min(54, Math.floor(w * 0.055))}px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = pal.ink;
+          ctx.fillText(eng.bgCrossfade.label, w / 2, h * 0.5);
+          ctx.restore();
+        }
+      } else {
+        this._drawStageWatermark(ctx, w, h, stage.id, pal, eng.time);
+      }
+
+      // Quiet editorial architectural drafting stamp in open bottom-center paper margin
+      if (eng.mode === 'playing') {
+        ctx.save();
+        ctx.font = '800 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pal.inkFaint;
+        ctx.globalAlpha = 1.9;
+        ctx.fillText(ZONE_CODES[stage.id] || ZONE_CODES[0], w * 0.5, h - 14);
+        ctx.restore();
+      }
       this._drawAirSpecs(ctx, eng.airSpecs, pal);
+
+      // Home / Permanent Lab Screens: serene ambient flying mosquitoes only (clean editorial backdrop!)
+      if (eng.mode !== 'playing') {
+        for (let i = 0; i < eng.mosquitoes.length; i++) {
+          this._drawFlyingMosquito(ctx, eng.mosquitoes[i], eng.time, pal);
+        }
+        ctx.restore();
+        return;
+      }
 
       // Bold Minimalist Editorial Poster Watermark during 220V OVERDRIVE!
       if (eng.feverActive) {
@@ -245,11 +327,14 @@ window.ZAP = window.ZAP || {};
         this._drawCapacitor(ctx, cap, eng.time, pal);
       }
 
-      // 9. Truly Airborne Flying Mosquitoes (Smart LOD for 500-mosquito butter-smooth 60fps!) + Boss!
-      const useFastSwarmLOD = eng.mosquitoes.length > 110;
-      for (const m of eng.mosquitoes) {
+      // 9. Truly Airborne Flying Mosquitoes (Smart LOD for locked 60fps!) + Boss!
+      const mCount = eng.mosquitoes.length;
+      const fastSwarm = mCount > 55;
+      const fastNormal = mCount > 105;
+      for (let i = 0; i < mCount; i++) {
+        const m = eng.mosquitoes[i];
         if (m.type === 'boss') this._drawBoss(ctx, m, eng.time, pal);
-        else if (useFastSwarmLOD && m.type === 'swarm') this._drawFastSwarmMosquito(ctx, m, pal);
+        else if ((fastSwarm && m.type === 'swarm') || (fastNormal && m.type === 'normal')) this._drawFastSwarmMosquito(ctx, m, pal);
         else this._drawFlyingMosquito(ctx, m, eng.time, pal);
       }
 
@@ -420,13 +505,23 @@ window.ZAP = window.ZAP || {};
     },
 
     _drawPaperGrid(ctx, w, h, pal) {
-      const step = 48;
-      ctx.fillStyle = pal.inkFaint;
-      for (let x = step / 2; x < w; x += step) {
-        for (let y = step / 2; y < h; y += step) {
-          ctx.fillRect(x, y, 1.8, 1.8);
+      const key = `${w}x${h}|${pal.dark ? 1 : 0}`;
+      if (!this._gridCanvas || this._gridKey !== key) {
+        this._gridKey = key;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = pal.inkFaint;
+        const step = 48;
+        for (let x = step / 2; x < w; x += step) {
+          for (let y = step / 2; y < h; y += step) {
+            g.fillRect(x, y, 1.8, 1.8);
+          }
         }
+        this._gridCanvas = c;
       }
+      ctx.drawImage(this._gridCanvas, 0, 0);
     },
 
     _drawAirSpecs(ctx, specs, pal) {
@@ -675,7 +770,7 @@ window.ZAP = window.ZAP || {};
       ctx.restore();
     },
 
-    // AAA Fractal Branching Tapered Lightning Renderer!
+    // Ultra-Fast Single-Path Fractal Branching Lightning Renderer (7x fewer draw calls!)
     _drawFractalBolt(ctx, b, pal) {
       const alpha = Math.max(0, b.life / b.maxLife);
       const pts = b.pts;
@@ -685,59 +780,49 @@ window.ZAP = window.ZAP || {};
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Subtle electric halo aura (gives electric energy without muddy neon blur!)
-      ctx.globalAlpha = alpha * 0.32;
-      ctx.strokeStyle = b.color;
-      ctx.lineWidth = b.width * 4.2;
+      // Trace main polyline ONCE, then layer halo + ink contour + vivid color + white core!
       this._tracePolyline(ctx, pts);
+
+      ctx.globalAlpha = alpha * 0.28;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = b.width * 3.6;
       ctx.stroke();
 
-      // 2. Tapered main bolt segments (thick origin -> razor tip!)
       ctx.globalAlpha = alpha;
-      const segCount = pts.length - 1;
-      for (let i = 0; i < segCount; i++) {
-        const taper = 1 - (i / segCount) * 0.58;
-        // Dark ink contour
-        ctx.strokeStyle = '#141414';
-        ctx.lineWidth = Math.max(1.8, b.width * 2.15 * taper);
-        ctx.beginPath();
-        ctx.moveTo(pts[i].x, pts[i].y);
-        ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
-        ctx.stroke();
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = Math.max(1.8, b.width * 1.9);
+      ctx.stroke();
 
-        // Vivid electric color layer
-        ctx.strokeStyle = b.color;
-        ctx.lineWidth = Math.max(1.1, b.width * 1.25 * taper);
-        ctx.stroke();
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = Math.max(1.1, b.width * 1.15);
+      ctx.stroke();
 
-        // White-hot inner core
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(0.6, b.width * 0.45 * taper);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(0.6, b.width * 0.45);
+      ctx.stroke();
 
-      // 3. Organic micro-branch forks!
-      if (b.forks && b.forks.length > 0) {
-        for (const fpts of b.forks) {
-          ctx.globalAlpha = alpha * 0.85;
+      // Organic micro-branch forks
+      if (b.forks && b.forks.length > 0 && alpha > 0.28) {
+        ctx.globalAlpha = alpha * 0.85;
+        for (let i = 0; i < b.forks.length; i++) {
+          this._tracePolyline(ctx, b.forks[i]);
           ctx.strokeStyle = '#141414';
-          ctx.lineWidth = Math.max(1.4, b.width * 1.1);
-          this._tracePolyline(ctx, fpts);
+          ctx.lineWidth = Math.max(1.3, b.width * 1.0);
           ctx.stroke();
           ctx.strokeStyle = b.color;
-          ctx.lineWidth = Math.max(0.8, b.width * 0.65);
+          ctx.lineWidth = Math.max(0.75, b.width * 0.58);
           ctx.stroke();
         }
       }
 
-      // 4. Crisp 4-point impact spark glint at contact endpoint!
-      if (b.endX !== undefined) {
+      // Crisp 4-point impact spark glint at contact endpoint
+      if (b.endX !== undefined && alpha > 0.35) {
         ctx.translate(b.endX, b.endY);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 1.2;
-        const s = (b.width * 2.4 + 3) * alpha;
+        ctx.lineWidth = 1.1;
+        const s = (b.width * 2.2 + 2.5) * alpha;
         ctx.beginPath();
         ctx.moveTo(0, -s); ctx.lineTo(s * 0.25, -s * 0.25); ctx.lineTo(s, 0); ctx.lineTo(s * 0.25, s * 0.25);
         ctx.lineTo(0, s); ctx.lineTo(-s * 0.25, s * 0.25); ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.25, -s * 0.25);
@@ -1367,6 +1452,41 @@ window.ZAP = window.ZAP || {};
       ctx.save();
       ctx.translate(drawX, drawY);
 
+      // Boss Rocket Escape Vertical Speed-Lines when fleeing on Time-Up!
+      if (m.escaping) {
+        ctx.save();
+        ctx.strokeStyle = pal.red;
+        ctx.lineCap = 'round';
+        for (let k = -2; k <= 2; k++) {
+          ctx.globalAlpha = 0.72 - Math.abs(k) * 0.14;
+          ctx.lineWidth = k === 0 ? 3.2 : 1.8;
+          ctx.beginPath();
+          ctx.moveTo(k * 16, 18);
+          ctx.lineTo(k * 19, 105 + Math.abs(k) * 18);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Boss Phase-2 Rage Crimson Aura Streaks (< 50% HP)!
+      if (m.phase2 && !m.escaping) {
+        ctx.save();
+        ctx.rotate(-time * 2.4);
+        ctx.strokeStyle = pal.red;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 2.0;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r1 = m.radius * 1.18;
+          const r2 = m.radius * (1.58 + (i % 2) * 0.18);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // Boss Architectural Corner-Lock Reticle (ZERO cheap dashed circle!)
       const pulse = 1 + Math.sin(time * 6) * 0.05;
       const br = m.radius * 1.46 * pulse;
@@ -1604,6 +1724,30 @@ window.ZAP = window.ZAP || {};
       // Custom Sculpted Weapon-Class Range Field (ZERO cheap dashed debug circles!)
       if (radius > 4) {
         this._drawWeaponRangeField(ctx, radius, weapon, eng, pal);
+        // Subtle Peripheral "Pulse Ready" Glint when Super Pulse / Clap is 100% charged!
+        if (eng.empTimer <= 0 && eng.mode === 'playing') {
+          ctx.save();
+          ctx.rotate(eng.time * 0.9);
+          const rr = radius + 4;
+          const gCol = weapon.tier >= 3 ? pal.volt : pal.red;
+          ctx.fillStyle = gCol;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 1.1;
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2 + Math.PI / 4;
+            const gx = Math.cos(a) * rr;
+            const gy = Math.sin(a) * rr;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy - 3.6);
+            ctx.lineTo(gx + 3.6, gy);
+            ctx.lineTo(gx, gy + 3.6);
+            ctx.lineTo(gx - 3.6, gy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
       }
 
       if (weapon.tier === 0) {
@@ -1692,18 +1836,27 @@ window.ZAP = window.ZAP || {};
         for (let gy = -17.5; gy <= 6; gy += 6) { ctx.moveTo(-18.5, gy); ctx.lineTo(18.5, gy); }
         ctx.stroke();
       } else if (weapon.tier === 2) {
+        // Bespoke Watercolor Aerosol Mist Plume (ZERO cheap dashed pie-slice!)
         ctx.save();
-        ctx.fillStyle = 'rgba(0, 150, 199, 0.13)';
-        ctx.strokeStyle = 'rgba(0, 150, 199, 0.35)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 4]);
+        const mistGrad = ctx.createRadialGradient(-28, -28, 4, -26, -26, 36);
+        mistGrad.addColorStop(0, 'rgba(0, 150, 199, 0.22)');
+        mistGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.11)');
+        mistGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = mistGrad;
         ctx.beginPath();
-        ctx.moveTo(-6, -12); ctx.lineTo(-48, -42);
-        ctx.arc(-6, -12, 54, -Math.PI * 0.82, -Math.PI * 0.48);
-        ctx.closePath();
+        ctx.arc(-28, -28, 36, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-        ctx.setLineDash([]);
+
+        const puffs = [[-16, -20, 4.2], [-27, -28, 5.5], [-39, -33, 6.2], [-24, -18, 3.6], [-34, -22, 4.4], [-42, -24, 3.8]];
+        ctx.strokeStyle = 'rgba(0, 150, 199, 0.42)';
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < puffs.length; i++) {
+          const [px, py, pr] = puffs[i];
+          const drift = Math.sin(eng.time * 9 + i * 1.7) * 2.2;
+          ctx.beginPath();
+          ctx.arc(px + drift, py - drift * 0.6, pr * (0.9 + slap * 0.25), 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.restore();
 
         ctx.save();

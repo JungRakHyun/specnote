@@ -1,4 +1,4 @@
-// ZAP 100T — Application Entry Point & Playfield-Aware Input Wiring
+// ZAP 100T — Clean Entry Point & Input Wiring
 (function () {
   function boot() {
     const canvas = document.getElementById('game-canvas');
@@ -21,29 +21,33 @@
     window.ZAP.syncPlayfieldSize = syncPlayfieldSize;
 
     Engine.onToast = (msg, kind) => UI.showToast(msg, kind);
+    Engine.onModeChange = (mode, runSummary) => {
+      UI.setMode(mode, runSummary);
+      UI.updateHUD();
+    };
     Engine.onVictory = () => {
       Audio.playBossKill();
       UI.openModal('victory');
     };
 
-    // Accurate playfield-local pointer coordinates!
     function toCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
     }
 
     canvas.addEventListener('pointermove', (e) => {
+      if (Engine.mode !== 'playing') return;
       const [x, y] = toCanvasCoords(e);
       Engine.setCursor(x, y);
     });
 
     canvas.addEventListener('pointerleave', () => {
-      // Gently park custom cursor when user moves into right Upgrade Dock!
       Engine.mouse.active = false;
     });
 
     canvas.addEventListener('pointerdown', (e) => {
       Audio.unlock();
+      if (Engine.mode !== 'playing') return;
       const [x, y] = toCanvasCoords(e);
       Engine.setCursor(x, y);
       if (e.button === 0 || e.pointerType !== 'mouse') {
@@ -51,47 +55,34 @@
       }
     });
 
-    // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Tab') {
-        e.preventDefault();
-        Audio.unlock();
-        UI.toggleModal('skill-tree');
-      } else if (e.code === 'Escape') {
+      if (e.code === 'Escape') {
         if (UI.activeModal) UI.closeModal();
+        else if (Engine.mode === 'meta') Engine.openHomeScreen();
+        else if (Engine.mode === 'playing') Engine.endRun('manual_retreat');
       } else if (e.code === 'Space') {
         if (!UI.activeModal) {
           e.preventDefault();
-          Engine.triggerPulse();
+          Audio.unlock();
+          if (Engine.mode === 'home') {
+            // Brief 750ms grace delay after run end so frantic Boss-fight Space taps never skip the Home Receipt!
+            if (performance.now() - (Engine.homeEnteredAt || 0) >= 750) Engine.startRun();
+          } else if (Engine.mode === 'meta') {
+            Engine.startRun();
+          } else {
+            Engine.triggerPulse();
+          }
         }
       } else if (e.code === 'KeyE') {
-        if (!UI.activeModal) {
+        if (!UI.activeModal && Engine.mode === 'playing') {
           e.preventDefault();
           Audio.unlock();
           UI.buyQuickUpgrade();
-        }
-      } else if (e.code === 'KeyB') {
-        if (!UI.activeModal) {
-          const st = State.getStage();
-          const kills = State.data.stageKills[st.id] || 0;
-          if (!Engine.boss && kills >= st.bossQuota) {
-            e.preventDefault();
-            Audio.unlock();
-            Engine.summonBoss();
-          }
-        }
-      } else if (!UI.activeModal && e.key >= '1' && e.key <= '6') {
-        const idx = Number(e.key) - 1;
-        if (idx <= State.data.unlockedStage && idx !== State.data.stageIndex) {
-          Engine.switchStage(idx);
-          UI.updateHUD();
         }
       }
     });
 
     window.addEventListener('resize', syncPlayfieldSize);
-
-    // Auto-save every 5 seconds
     setInterval(() => State.save(), 5000);
     window.addEventListener('beforeunload', () => State.save());
 
@@ -109,9 +100,6 @@
       if (hudAcc >= 0.08) {
         hudAcc = 0;
         UI.updateHUD();
-        if (UI.activeModal === 'skill-tree') {
-          UI.refreshSkillTree();
-        }
       }
 
       requestAnimationFrame(frame);
