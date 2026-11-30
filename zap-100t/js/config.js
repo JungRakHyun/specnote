@@ -346,13 +346,13 @@ window.ZAP.CONFIG = {
       id: 'metaStartWeapon',
       name: '기본 보급 장비',
       icon: 'T+',
-      color: '#141414',
+      color: '#2563eb',
       maxLevel: 4,
       baseCost: 105,
       costMult: 4.00,
       desc: '출격 즉시 상위 살충 장비를 기본 장착한 채 시작합니다.',
       effectText: (lv) => {
-        const names = ['T1 맨손', 'T2 파리채', 'T3 스프레이', 'T4 전기모기채', 'T5 테슬라채'];
+        const names = ['T1 맨손', 'T2 파리채', 'T3 스프레이', 'T4 전기채', 'T5 테슬라채'];
         if (lv >= 4) return `${names[4]} (MAX)`;
         return `${names[Math.min(lv, 4)]} → ${names[Math.min(lv + 1, 4)]}`;
       },
@@ -380,7 +380,7 @@ window.ZAP.CONFIG = {
       baseCost: 85,
       costMult: 3.80,
       desc: '출격 즉시 황금 모기와 보스를 우선 저격하는 전기채 드론이 합류합니다.',
-      effectText: (lv) => (lv >= 3 ? `전기 드론 3기 상시 지원 (MAX)` : `전기 드론 ${lv}기 → ${lv + 1}기 상시 지원`),
+      effectText: (lv) => (lv >= 3 ? `드론 3기 지원 (MAX)` : `드론 ${lv}기 → ${lv + 1}기 지원`),
     },
     {
       id: 'metaPopMult',

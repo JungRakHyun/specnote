@@ -120,19 +120,12 @@ window.ZAP = window.ZAP || {};
       ctx.fillStyle = this._zonePaperColor(stage.id, eng.bgCrossfade, pal.dark);
       ctx.fillRect(-24, -24, w + 48, h + 48);
 
-      // 2. Subtle Atmospheric Horizon / Stage Line-Art (Seamless Cross-Fade on Single Map!) + Drafting Margin Stamp
+      // 2. Pure Gallery-Grade Paper Drafting Grid (Zero crude map doodles!)
       this._drawPaperGrid(ctx, w, h, pal);
       if (eng.bgCrossfade) {
         const p = Math.max(0, Math.min(1, eng.bgCrossfade.t / eng.bgCrossfade.dur));
-        ctx.save();
-        ctx.globalAlpha = 1 - p;
-        this._drawStageWatermark(ctx, w, h, eng.bgCrossfade.fromId, pal, eng.time);
-        ctx.globalAlpha = p;
-        this._drawStageWatermark(ctx, w, h, eng.bgCrossfade.toId, pal, eng.time);
-        ctx.restore();
-
-        // Crisp subtle editorial zone stamp fading gently in the background!
-        const stampAlpha = Math.sin(p * Math.PI) * 0.16;
+        // Crisp subtle editorial zone stamp fading gently in the background on zone breakthrough!
+        const stampAlpha = Math.sin(p * Math.PI) * 0.14;
         if (stampAlpha > 0.01) {
           ctx.save();
           ctx.globalAlpha = stampAlpha;
@@ -143,8 +136,6 @@ window.ZAP = window.ZAP || {};
           ctx.fillText(eng.bgCrossfade.label, w / 2, h * 0.5);
           ctx.restore();
         }
-      } else {
-        this._drawStageWatermark(ctx, w, h, stage.id, pal, eng.time);
       }
 
       // Quiet editorial architectural drafting stamp in open bottom-center paper margin
@@ -515,13 +506,33 @@ window.ZAP = window.ZAP || {};
         c.width = w;
         c.height = h;
         const g = c.getContext('2d');
-        g.fillStyle = pal.inkFaint;
-        const step = 48;
-        for (let x = step / 2; x < w; x += step) {
-          for (let y = step / 2; y < h; y += step) {
-            g.fillRect(x, y, 1.8, 1.8);
+        const step = 44;
+        const dotCol = pal.dark ? 'rgba(243, 242, 236, 0.075)' : 'rgba(20, 20, 20, 0.068)';
+        const crossCol = pal.dark ? 'rgba(243, 242, 236, 0.11)' : 'rgba(20, 20, 20, 0.10)';
+        g.fillStyle = dotCol;
+        g.strokeStyle = crossCol;
+        g.lineWidth = 1;
+        let ix = 0;
+        for (let x = step * 0.5; x < w; x += step, ix++) {
+          let iy = 0;
+          for (let y = step * 0.5; y < h; y += step, iy++) {
+            if (ix % 4 === 1 && iy % 4 === 1) {
+              g.beginPath();
+              g.moveTo(x - 3.5, y); g.lineTo(x + 3.5, y);
+              g.moveTo(x, y - 3.5); g.lineTo(x, y + 3.5);
+              g.stroke();
+            } else {
+              g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+            }
           }
         }
+        // Ultra-subtle tactile paper edge vignette for gallery depth
+        const vg = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, pal.dark ? 'rgba(0, 0, 0, 0.24)' : 'rgba(20, 20, 20, 0.035)');
+        g.fillStyle = vg;
+        g.fillRect(0, 0, w, h);
+
         this._gridCanvas = c;
       }
       ctx.drawImage(this._gridCanvas, 0, 0);
@@ -534,119 +545,6 @@ window.ZAP = window.ZAP || {};
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
         ctx.fill();
-      }
-      ctx.restore();
-    },
-
-    _drawStageWatermark(ctx, w, h, stageId, pal, time) {
-      ctx.save();
-      ctx.strokeStyle = pal.inkFaint;
-      ctx.fillStyle = pal.inkFaint;
-      ctx.lineWidth = 1.7;
-      const cx = w / 2;
-      const cy = h / 2;
-
-      if (stageId === 0) {
-        // Stage 1: Gently swaying ceiling pendant lamp + moonlight cone + subtle side window blind frame
-        const sway = Math.sin(time * 0.9) * 14;
-        ctx.beginPath();
-        ctx.moveTo(cx, 0); ctx.lineTo(cx + sway * 0.35, 62);
-        ctx.arc(cx + sway * 0.35, 78, 22, Math.PI, 0);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.setLineDash([6, 10]);
-        ctx.beginPath();
-        ctx.moveTo(cx + sway * 0.35 - 22, 78); ctx.lineTo(cx - 210 + sway, h);
-        ctx.moveTo(cx + sway * 0.35 + 22, 78); ctx.lineTo(cx + 210 + sway, h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        // Minimalist window blind slats far right
-        for (let y = 130; y <= 290; y += 22) {
-          ctx.beginPath();
-          ctx.moveTo(w - 140, y); ctx.lineTo(w - 30, y);
-          ctx.stroke();
-        }
-      } else if (stageId === 1) {
-        // Stage 2: Han River suspension bridge cables, arches & shimmering water dashes
-        const waterY = h * 0.72;
-        ctx.beginPath();
-        ctx.moveTo(0, waterY); ctx.lineTo(w, waterY);
-        for (let x = w * 0.08; x < w * 0.92; x += 220) {
-          ctx.moveTo(x, waterY);
-          ctx.arc(x + 110, waterY, 110, Math.PI, 0, false);
-          ctx.moveTo(x + 110, waterY - 110); ctx.lineTo(x + 110, waterY);
-        }
-        ctx.stroke();
-        // Gentle animated river ripples
-        for (let row = 0; row < 4; row++) {
-          const ry = waterY + 24 + row * 24;
-          const shift = Math.sin(time * 1.2 + row) * 18;
-          for (let rx = 60 + row * 40; rx < w - 60; rx += 140) {
-            ctx.beginPath();
-            ctx.moveTo(rx + shift, ry); ctx.lineTo(rx + 42 + shift, ry);
-            ctx.stroke();
-          }
-        }
-      } else if (stageId === 2) {
-        // Stage 3: Crescent moon, swaying wetland reeds & floating fireflies
-        ctx.beginPath();
-        ctx.arc(w * 0.78, h * 0.24, 38, 0.35, Math.PI * 1.65);
-        ctx.stroke();
-        for (let i = 0; i < 11; i++) {
-          const rx = w * (0.06 + i * 0.09);
-          const sway = Math.sin(time * 1.3 + i * 0.9) * 12;
-          ctx.beginPath();
-          ctx.moveTo(rx, h);
-          ctx.quadraticCurveTo(rx + sway, h - 85, rx + sway * 1.8, h - 160);
-          ctx.stroke();
-        }
-      } else if (stageId === 3) {
-        // Stage 4: Rainforest botanical framing arcs + faint diagonal rain streaks
-        for (let r = 130; r <= 370; r += 80) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        const rainShift = (time * 160) % 120;
-        ctx.beginPath();
-        for (let rx = -80; rx < w + 80; rx += 120) {
-          for (let ry = -80; ry < h + 80; ry += 120) {
-            const x1 = rx + rainShift * 0.45;
-            const y1 = ry + rainShift;
-            ctx.moveTo(x1, y1); ctx.lineTo(x1 - 12, y1 + 26);
-          }
-        }
-        ctx.stroke();
-      } else if (stageId === 4) {
-        // Stage 5: Stratosphere curved Earth horizon + orbital satellite track
-        const earthR = Math.max(w, h) * 0.9;
-        ctx.beginPath();
-        ctx.arc(cx, h + earthR * 0.78, earthR, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-        ctx.setLineDash([8, 12]);
-        ctx.beginPath();
-        ctx.arc(cx, h + earthR * 0.78, earthR + 55, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else {
-        // Stage 6: Slowly rotating global wireframe Earth & extinction drafting crosshairs
-        const globeR = Math.min(w, h) * 0.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, globeR, 0, Math.PI * 2);
-        ctx.stroke();
-        const rot = (time * 0.25) % 1;
-        for (let k = -2; k <= 2; k++) {
-          const factor = Math.abs(Math.sin((k * 0.22 + rot) * Math.PI));
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, Math.max(8, globeR * factor), globeR, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        for (const ly of [-0.45, 0, 0.45]) {
-          const rw = Math.sqrt(Math.max(0.1, 1 - ly * ly)) * globeR;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + ly * globeR, rw, rw * 0.22, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
       ctx.restore();
     },

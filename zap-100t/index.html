@@ -31,7 +31,9 @@
           </div>
 
           <div class="ink-card dna-pill" id="dna-pill" title="영구 강화 화폐 (판이 끝나도 유지됨)">
-            <span class="svg-badge dna-badge" aria-hidden="true">🧬</span>
+            <span class="svg-badge dna-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
+            </span>
             <div class="stat-body">
               <span class="stat-label">DNA</span>
               <span id="dna-display" class="stat-value mono">0</span>
@@ -41,8 +43,14 @@
 
         <div class="corner-row">
           <div class="ink-card pop-mini-pill" title="전 세계 100조 마리 남은 모기">
-            <span class="pop-mini-label">남은 모기</span>
-            <span id="remaining-display" class="remaining-value mono">100,000,000,000,000</span>
+            <div class="pop-mini-row">
+              <span class="pop-mini-ico" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.8v3.2M10 15v3.2M1.8 10H5M15 10h3.2" stroke-linecap="round"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/></svg>
+              </span>
+              <span class="pop-mini-label">남은 모기</span>
+              <span id="remaining-display" class="remaining-value mono">100,000,000,000,000</span>
+            </div>
+            <div class="pop-mini-bar" aria-hidden="true"><div id="pop-mini-fill"></div></div>
           </div>
         </div>
       </aside>
@@ -52,6 +60,7 @@
         <div class="corner-row right">
           <button id="btn-return-home" class="ink-btn home-return-btn" title="기지로 복귀 (ESC)">기지</button>
           <div class="ink-card stage-chip-pill">
+            <span id="stage-zone-dot" class="stage-zone-dot" aria-hidden="true"></span>
             <span id="stage-badge" class="stage-badge">Z1 · 자취방 여름밤</span>
             <span id="scale-badge" class="scale-badge mono">×1</span>
           </div>
@@ -64,7 +73,9 @@
             </span>
           </button>
           <button id="btn-bgm" class="ink-btn icon-only" title="배경음(BGM) 켜기/끄기">
-            <span id="bgm-icon" class="mono">♪</span>
+            <span id="bgm-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
           </button>
           <button id="btn-help" class="ink-btn icon-only" title="통계 및 설정">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -101,6 +112,7 @@
             <div class="boss-hp-track">
               <div id="boss-hp-trail"></div>
               <div id="boss-hp-fill"></div>
+              <span class="boss-hp-mid-notch" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -128,26 +140,31 @@
           </div>
           <div class="fever-track">
             <div id="fever-fill"></div>
+            <span class="track-tick" style="left:25%" aria-hidden="true"></span>
+            <span class="track-tick" style="left:50%" aria-hidden="true"></span>
+            <span class="track-tick" style="left:75%" aria-hidden="true"></span>
           </div>
         </div>
       </aside>
 
-      <!-- BOTTOM-RIGHT: Pulse Ring -->
+      <!-- BOTTOM-RIGHT: Interactive Pulse Ring -->
       <aside id="corner-br" class="hud-corner bottom right">
         <div class="corner-row right">
-          <div class="ink-card emp-indicator" id="emp-indicator" title="클릭 / SPACE 강타">
+          <button type="button" class="ink-card emp-indicator" id="emp-indicator" title="클릭 / SPACE 강타">
             <div class="emp-ring">
               <svg viewBox="0 0 36 36">
                 <circle class="emp-bg" cx="18" cy="18" r="14"></circle>
                 <circle id="emp-progress" class="emp-fg" cx="18" cy="18" r="14"></circle>
               </svg>
-              <span class="emp-icon mono">⚡</span>
+              <span class="emp-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+              </span>
             </div>
             <div class="emp-meta">
               <span class="emp-title" id="emp-title">양손 박수</span>
               <span class="emp-key mono">CLICK / SPACE</span>
             </div>
-          </div>
+          </button>
         </div>
       </aside>
 
@@ -162,9 +179,12 @@
       <!-- ================= 1. MINIMALIST HOME SCREEN ================= -->
       <section id="home-overlay" aria-label="ZAP 100T 홈 화면">
         <div class="home-card">
-          <div class="home-brand-row">
-            <span class="home-kicker mono">ZAP 100T</span>
-            <span id="home-remaining-chip" class="home-pop-chip mono">남은 모기 100,000,000,000,000</span>
+          <div class="home-brand-wrap">
+            <div class="home-brand-row">
+              <span class="home-kicker mono">ZAP 100T</span>
+              <span id="home-remaining-chip" class="home-pop-chip mono">남은 모기 100,000,000,000,000</span>
+            </div>
+            <div class="home-global-bar" aria-hidden="true"><div id="home-global-fill"></div></div>
           </div>
 
           <div id="home-hero-block" class="home-hero-grid">
@@ -174,7 +194,7 @@
             </div>
             <div class="home-hero-copy">
               <h1 class="home-title">지구 모기 100조 마리<br />멸종 작전</h1>
-              <p class="home-sub">매 판 <strong>ZONE 1</strong>부터 멈춤 없이 연속 돌파! 모은 <strong>🧬 DNA</strong>로 영구 강화를 올려 더 멀리 밀어붙이세요.</p>
+              <p class="home-sub">매 판 <strong>ZONE 1</strong>부터 멈춤 없이 연속 돌파! 모은 <strong>DNA</strong>로 영구 강화를 올려 더 멀리 밀어붙이세요.</p>
             </div>
           </div>
 
@@ -225,6 +245,16 @@
               <span id="home-boss-meta" class="home-boss-meta mono">보스 제한 14초</span>
             </div>
             <div id="home-stage-chips" class="home-stage-chips"></div>
+            <div id="home-boss-preview" class="home-boss-preview">
+              <div class="home-boss-preview-thumb" aria-hidden="true">
+                <canvas id="home-boss-preview-canvas" width="52" height="36"></canvas>
+              </div>
+              <div class="home-boss-preview-info">
+                <span id="home-boss-preview-tag" class="home-boss-preview-tag mono">Z1 TARGET</span>
+                <span id="home-boss-preview-name" class="home-boss-preview-name">방구석 대왕 집모기</span>
+              </div>
+              <div id="home-boss-preview-stats" class="home-boss-preview-stats mono">14초 · +48 DNA</div>
+            </div>
           </div>
 
           <div id="home-power-strip" class="home-power-strip mono">
@@ -234,11 +264,17 @@
 
           <div class="home-cta-row dual">
             <button id="btn-start-run" class="home-start-btn">
-              <span id="btn-start-run-label">▶ 출격!</span>
+              <span class="btn-svg-ico" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M3.5 2.4L13.5 8l-10 5.6V2.4z"/></svg>
+              </span>
+              <span id="btn-start-run-label">출격!</span>
               <span class="home-start-key mono">SPACE</span>
             </button>
             <button id="btn-open-meta" class="home-meta-btn">
-              <span>🧬 영구 강화</span>
+              <span class="btn-svg-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
+              </span>
+              <span>영구 강화</span>
               <span id="home-meta-badge" class="dock-badge hidden mono">0</span>
             </button>
           </div>
@@ -252,18 +288,25 @@
             <div class="meta-top-left">
               <button id="btn-meta-home" class="ink-btn small">← 홈</button>
               <div class="meta-title-group">
-                <h2>🧬 영구 강화</h2>
-                <span class="meta-sub-tag">판이 끝나도 유지되는 영구 성장</span>
+                <h2 class="meta-heading">
+                  <span class="meta-head-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
+                  </span>
+                  영구 강화
+                  <span id="meta-progress-pill" class="meta-progress-pill mono">0 / 70</span>
+                </h2>
+                <span class="meta-sub-tag">판이 끝나도 유지되는 영구 성장 · 카드를 눌러 즉시 강화</span>
               </div>
             </div>
 
             <div class="meta-top-right">
-              <div class="wallet-chip dna-chip">
-                <span>🧬</span>
+              <div id="meta-wallet-chip" class="wallet-chip dna-chip">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
                 <span id="meta-dna-display" class="mono">0</span>
               </div>
               <button id="btn-meta-start" class="meta-launch-btn">
-                <span>▶ 바로 출격!</span>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3.5 2.4L13.5 8l-10 5.6V2.4z"/></svg>
+                <span>바로 출격!</span>
                 <span class="home-start-key mono">SPACE</span>
               </button>
             </div>
@@ -286,6 +329,7 @@
         <button id="btn-weapon-evolve" class="dock-weapon-tile" aria-label="장비 진화">
           <span class="weapon-tier-tag mono" id="weapon-icon">T1</span>
           <canvas id="dock-weapon-canvas" width="46" height="42"></canvas>
+          <span id="weapon-ready-dot" class="weapon-ready-dot hidden" aria-hidden="true">▲</span>
           <span id="weapon-lock-dot" class="tile-corner-badge lock hidden" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"/></svg>
           </span>
@@ -293,14 +337,18 @@
 
         <div id="dock-list" class="dock-list"></div>
 
-        <!-- Floating Left-Side Detail Tooltip on Hover (Name + Level + Effect + Cost) -->
+        <!-- Floating Left-Side Detail Tooltip on Hover (Category + Name + Level + Bar + Effect + Cost) -->
         <div id="dock-tooltip" class="dock-tooltip hidden" role="tooltip">
           <div class="dtt-head">
-            <span id="dtt-name" class="dtt-name">화력 강화</span>
+            <div class="dtt-title-wrap">
+              <span id="dtt-branch" class="dtt-branch">화력</span>
+              <span id="dtt-name" class="dtt-name">화력 강화</span>
+            </div>
             <span id="dtt-lv" class="dtt-lv mono">Lv.0/20</span>
           </div>
-          <div id="dtt-effect" class="dtt-effect mono">화력 ×1 → ×1.42</div>
-          <div id="dtt-cost" class="dtt-cost mono">⚡20</div>
+          <div id="dtt-bar" class="dtt-bar" aria-hidden="true"><div id="dtt-bar-fill"></div></div>
+          <div id="dtt-effect" class="dtt-effect mono">화력 ×1 → ×1.24</div>
+          <div id="dtt-cost" class="dtt-cost mono">20</div>
         </div>
       </aside>
     </main>
@@ -317,28 +365,32 @@
         <div class="settings-section">
           <label class="setting-row">
             <span>효과음 볼륨</span>
-            <input type="range" id="volume-slider" min="0" max="100" value="65" />
+            <div class="setting-slider-wrap">
+              <input type="range" id="volume-slider" class="ink-range" min="0" max="100" value="65" />
+              <span id="volume-value" class="setting-val mono">65%</span>
+            </div>
           </label>
           <label class="setting-row">
             <span>배경음 (BGM)</span>
-            <input type="checkbox" id="bgm-toggle" checked />
+            <span class="ink-switch"><input type="checkbox" id="bgm-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
           <label class="setting-row">
             <span>화면 진동</span>
-            <input type="checkbox" id="shake-toggle" checked />
+            <span class="ink-switch"><input type="checkbox" id="shake-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
           <label class="setting-row">
             <span>데미지 / 볼트 숫자 팝업</span>
-            <input type="checkbox" id="numbers-toggle" checked />
+            <span class="ink-switch"><input type="checkbox" id="numbers-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
         </div>
         <div class="controls-guide">
           <h3>조작법</h3>
-          <ul>
-            <li><strong>마우스 이동</strong>: 모기를 스쳐 잡기 · 우측 아이콘 클릭으로 실시간 강화</li>
-            <li><strong>클릭 / SPACE</strong>: 강타 및 고압 펄스 발동</li>
-            <li><strong>E</strong>: 추천 강화 1클릭 구매 · <strong>ESC</strong>: 기지 복귀</li>
-          </ul>
+          <div class="controls-key-grid">
+            <div class="control-item"><kbd class="ink-kbd">마우스 이동</kbd><span>스쳐 잡기 · 우측 아이콘 강화</span></div>
+            <div class="control-item"><kbd class="ink-kbd">CLICK / SPACE</kbd><span>강타 및 고압 펄스 발동</span></div>
+            <div class="control-item"><kbd class="ink-kbd">E</kbd><span>추천 강화 1클릭 구매</span></div>
+            <div class="control-item"><kbd class="ink-kbd">ESC</kbd><span>기지 복귀 / 창 닫기</span></div>
+          </div>
         </div>
         <div class="danger-zone">
           <button id="btn-export-save" class="ink-btn small">세이브 복사</button>

@@ -1775,7 +1775,7 @@ window.ZAP = window.ZAP || {};
 
         if (m.type === 'boss' && !m.escaping && !(m.enterTimer > 0)) {
           m.x = clamp(m.x, 82, this.width - 102);
-          m.y = clamp(m.y, Math.max(145, this.height * 0.19), this.height - 96);
+          m.y = clamp(m.y, Math.max(166, this.height * 0.21), this.height - 96);
         }
 
         if (m.type === 'golden' || m.type === 'bomb' || m.type === 'fat' || (recordNormalTrails && m.type === 'normal')) {

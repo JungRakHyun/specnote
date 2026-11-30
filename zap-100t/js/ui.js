@@ -6,6 +6,17 @@ window.ZAP = window.ZAP || {};
   const SOUND_OFF_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
   const LOCK_BADGE_SVG = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"/></svg>';
+  const DNA_MINI_SVG = '<svg class="inline-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>';
+  const BOLT_MINI_SVG = '<svg class="inline-ico" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>';
+  const LOCK_MINI_SVG = '<svg class="inline-ico" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"/></svg>';
+  const BRANCH_LABELS = {
+    weapon: '진화',
+    voltage: '화력',
+    econ: '경제',
+    swarm: '대발생',
+    trap: '지원',
+    chain: '연쇄',
+  };
 
   // 8 High-Visibility, Bold-Contour Paper & Ink Upgrade Illustrations (34x34 crisp on white, yellow & dark!)
   const SKILL_ICON_SVGS = {
@@ -66,11 +77,68 @@ window.ZAP = window.ZAP || {};
     </svg>`,
   };
 
+  // 8 Bespoke Paper & Ink SVG Icons for Permanent Upgrade Lab Cards!
+  const META_ICON_SVGS = {
+    metaDamage: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <path d="M16 3l9 11h-5.2v14.5h-7.6V14H7l9-11z" fill="#ffca00" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M16 8.2l3.4 4.3h-2.1v11h-2.6v-11h-2.1L16 8.2z" fill="#e5383b"/>
+    </svg>`,
+    metaBossTime: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <path d="M12.5 3.5h7M16 3.5v3.5M23.5 9l2.4-2.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="16" cy="18" r="10" fill="#ffffff" stroke="currentColor" stroke-width="2.3"/>
+      <path d="M16 18v-5.5M16 18l4.5 2.5" stroke="#e5383b" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="16" cy="18" r="2" fill="currentColor"/>
+    </svg>`,
+    metaStartVolt: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <rect x="6" y="7" width="20" height="19" rx="4" fill="#ffca00" stroke="currentColor" stroke-width="2.3"/>
+      <rect x="11.5" y="3.5" width="9" height="3.5" rx="1.2" fill="currentColor"/>
+      <path d="M17.5 10.5l-5.8 7h4.2l-1.4 5.5 5.8-7h-4.2l1.4-5.5z" fill="#ffffff" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`,
+    metaEconomy: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <path d="M8.5 5c0 6.5 15 6.5 15 11s-15 4.5-15 11" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M23.5 5c0 6.5-15 6.5-15 11s15 4.5 15 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M10.5 8.5h11M10.5 23.5h11" stroke="#ffca00" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+    metaStartWeapon: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <ellipse cx="18.5" cy="12" rx="8.5" ry="9.5" transform="rotate(34 18.5 12)" fill="#ffca00" stroke="currentColor" stroke-width="2.3"/>
+      <ellipse cx="18.5" cy="12" rx="5.2" ry="6.2" transform="rotate(34 18.5 12)" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M14.5 9.5l7.5 5.5M19 6.8l-3.8 10.2" stroke="#0096c7" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M12.5 19.8L6 28" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    </svg>`,
+    metaCrit: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <path d="M16 2.5l3.6 8.2 8.9 1.2-6.5 6.1 1.7 9-7.7-4.5-7.7 4.5 1.7-9-6.5-6.1 8.9-1.2L16 2.5z" fill="#e5383b" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="3.4" fill="#ffca00" stroke="currentColor" stroke-width="1.6"/>
+    </svg>`,
+    metaDrones: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <path d="M3 10h7.5M21.5 10H29" stroke="#0096c7" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M7 10v3.5l3.2 2M25 10v3.5l-3.2 2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="16" cy="17.5" rx="7.5" ry="9" fill="#ffca00" stroke="currentColor" stroke-width="2.3"/>
+      <ellipse cx="16" cy="17.5" rx="4.4" ry="5.6" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M16 12v11M11.8 17.5h8.4" stroke="#0096c7" stroke-width="1.5"/>
+    </svg>`,
+    metaPopMult: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <circle cx="16" cy="16" r="9.5" fill="#7c3aed" fill-opacity="0.35" stroke="currentColor" stroke-width="2.3"/>
+      <ellipse cx="16" cy="16" rx="4.2" ry="9.5" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M6.8 16h18.4" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M16 2.2v5.5M16 24.3v5.5M2.2 16h5.5M24.3 16h5.5" stroke="#e5383b" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="3" fill="#e5383b"/>
+    </svg>`,
+  };
+
   const UI = {
     buyMode: '1', // '1' | 'max'
     lastDockWeaponKey: '',
+    lastBossPortraitKey: '',
     lastDockRenderKey: '',
     lastDisplayedVolts: 0,
+    lastDisplayedDna: 0,
+    lastDisplayedStage: -1,
+    lastDisplayedCombo: 0,
+    wasEmpReady: true,
+    lastPurchasedMetaId: null,
+    lastPurchasedSkillId: null,
+    metaAnimateIn: false,
+    previewStageId: 0,
     hoveredNodeId: null,
     hoveredAnchorY: 120,
     activeModal: null,
@@ -94,23 +162,27 @@ window.ZAP = window.ZAP || {};
         dnaPill: $('dna-pill'),
         dna: $('dna-display'),
         remaining: $('remaining-display'),
+        popMiniFill: $('pop-mini-fill'),
 
         weaponBtn: $('btn-weapon-evolve'),
         dockWeaponCanvas: $('dock-weapon-canvas'),
         weaponIcon: $('weapon-icon'),
+        weaponReadyDot: $('weapon-ready-dot'),
         weaponLockDot: $('weapon-lock-dot'),
 
         dockList: $('dock-list'),
         dockTooltip: $('dock-tooltip'),
+        dttBranch: $('dtt-branch'),
         dttName: $('dtt-name'),
         dttLv: $('dtt-lv'),
+        dttBar: $('dtt-bar'),
+        dttBarFill: $('dtt-bar-fill'),
         dttEffect: $('dtt-effect'),
         dttCost: $('dtt-cost'),
         btnBuyMode: $('btn-buy-mode'),
-        btnToggleDock: $('btn-toggle-dock'),
-        dockToggleIcon: $('dock-toggle-icon'),
-        dockSpecStrip: $('dock-spec-strip'),
 
+        stageChipPill: document.querySelector('.stage-chip-pill'),
+        stageZoneDot: $('stage-zone-dot'),
         stageBadge: $('stage-badge'),
         scaleBadge: $('scale-badge'),
         stageProgressFill: $('stage-progress-fill'),
@@ -122,14 +194,18 @@ window.ZAP = window.ZAP || {};
         comboDecayFill: $('combo-decay-fill'),
 
         bossHud: $('boss-hud'),
+        bossPortraitCanvas: $('boss-portrait-canvas'),
+        bossTag: $('boss-tag'),
         bossName: $('boss-name'),
         bossHpText: $('boss-hp-text'),
         bossHpFill: $('boss-hp-fill'),
+        bossHpTrail: $('boss-hp-trail'),
         bossTimerBadge: $('boss-timer-badge'),
 
         btnReturnHome: $('btn-return-home'),
         homeOverlay: $('home-overlay'),
         homeRemainingChip: $('home-remaining-chip'),
+        homeGlobalFill: $('home-global-fill'),
         homeHeroBlock: $('home-hero-block'),
         homeWeaponCanvas: $('home-weapon-canvas'),
         homeStartTierTag: $('home-start-tier-tag'),
@@ -138,6 +214,7 @@ window.ZAP = window.ZAP || {};
         receiptNewRecord: $('receipt-new-record'),
         receiptStage: $('receipt-stage'),
         receiptBossBarBox: $('receipt-boss-bar-box'),
+        receiptBossPortrait: $('receipt-boss-portrait'),
         receiptBossName: $('receipt-boss-name'),
         receiptBonusPill: $('receipt-bonus-pill'),
         receiptBossRemain: $('receipt-boss-remain'),
@@ -148,6 +225,11 @@ window.ZAP = window.ZAP || {};
         homeBestRecordLbl: $('home-best-record-lbl'),
         homeBossMeta: $('home-boss-meta'),
         homeStageChips: $('home-stage-chips'),
+        homeBossPreview: $('home-boss-preview'),
+        homeBossPreviewCanvas: $('home-boss-preview-canvas'),
+        homeBossPreviewTag: $('home-boss-preview-tag'),
+        homeBossPreviewName: $('home-boss-preview-name'),
+        homeBossPreviewStats: $('home-boss-preview-stats'),
         homePowerStrip: $('home-power-strip'),
         btnStartRun: $('btn-start-run'),
         btnStartRunLabel: $('btn-start-run-label'),
@@ -155,6 +237,8 @@ window.ZAP = window.ZAP || {};
         homeMetaBadge: $('home-meta-badge'),
 
         metaScreen: $('meta-screen'),
+        metaProgressPill: $('meta-progress-pill'),
+        metaWalletChip: $('meta-wallet-chip'),
         btnMetaHome: $('btn-meta-home'),
         btnMetaStart: $('btn-meta-start'),
         metaDnaDisplay: $('meta-dna-display'),
@@ -164,6 +248,7 @@ window.ZAP = window.ZAP || {};
         feverWidget: $('fever-widget'),
         feverPercent: $('fever-percent'),
         feverFill: $('fever-fill'),
+        empIndicator: $('emp-indicator'),
         empProgress: $('emp-progress'),
         empTitle: $('emp-title'),
 
@@ -177,6 +262,7 @@ window.ZAP = window.ZAP || {};
         settingsModal: $('settings-modal'),
         statsGrid: $('stats-grid'),
         volumeSlider: $('volume-slider'),
+        volumeValue: $('volume-value'),
         bgmToggle: $('bgm-toggle'),
         shakeToggle: $('shake-toggle'),
         numbersToggle: $('numbers-toggle'),
@@ -264,6 +350,7 @@ window.ZAP = window.ZAP || {};
         s.theme = s.theme === 'dark' ? 'light' : 'dark';
         this.applyTheme();
         this.lastDockWeaponKey = '';
+        this.lastBossPortraitKey = '';
         this.renderDock(true);
         if (window.ZAP.Engine.mode === 'home') this.renderHome(window.ZAP.Engine.run);
         if (window.ZAP.Engine.mode === 'meta') this.renderMetaLab();
@@ -274,18 +361,6 @@ window.ZAP = window.ZAP || {};
         e.stopPropagation();
         this.toggleModal('settings');
       });
-
-      if (this.el.btnToggleDock) {
-        this.el.btnToggleDock.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const collapsed = document.body.classList.toggle('dock-collapsed');
-          if (this.el.dockToggleIcon) this.el.dockToggleIcon.textContent = collapsed ? '«' : '»';
-          if (window.ZAP.syncPlayfieldSize) {
-            window.ZAP.syncPlayfieldSize();
-            setTimeout(() => window.ZAP.syncPlayfieldSize(), 210);
-          }
-        });
-      }
 
       this.el.btnBuyMode.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -321,14 +396,35 @@ window.ZAP = window.ZAP || {};
       });
 
       this.el.volumeSlider.addEventListener('input', (e) => {
-        const val = Number(e.target.value) / 100;
+        const pctVal = Number(e.target.value);
+        const val = pctVal / 100;
         window.ZAP.State.data.settings.volume = val;
         window.ZAP.State.data.settings.muted = val === 0;
         window.ZAP.Audio.setVolume(val);
         window.ZAP.Audio.setMuted(val === 0);
+        if (this.el.volumeValue) this.el.volumeValue.textContent = `${pctVal}%`;
         this.el.soundIcon.innerHTML = val === 0 ? SOUND_OFF_SVG : SOUND_ON_SVG;
         window.ZAP.State.save();
       });
+
+      if (this.el.empIndicator) {
+        this.el.empIndicator.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.ZAP.Audio.unlock();
+          if (window.ZAP.Engine.mode === 'playing') {
+            window.ZAP.Engine.triggerPulse();
+          }
+        });
+      }
+
+      if (this.el.homeStageChips) {
+        this.el.homeStageChips.addEventListener('pointerleave', () => {
+          const frontier = window.ZAP.State.data.unlockedStage || 0;
+          if (this.previewStageId !== frontier) {
+            this.renderHomeBossPreview(frontier);
+          }
+        });
+      }
 
       this.el.bgmToggle.addEventListener('change', (e) => {
         const on = e.target.checked;
@@ -402,7 +498,9 @@ window.ZAP = window.ZAP || {};
     refreshSettingsInputs() {
       const s = window.ZAP.State.data.settings;
       if (s.bgm === undefined) s.bgm = true;
-      this.el.volumeSlider.value = Math.round(s.volume * 100);
+      const pctVal = Math.round(s.volume * 100);
+      this.el.volumeSlider.value = pctVal;
+      if (this.el.volumeValue) this.el.volumeValue.textContent = `${pctVal}%`;
       this.el.bgmToggle.checked = !!s.bgm;
       this.el.bgmBtn.classList.toggle('bgm-off', !s.bgm);
       this.el.shakeToggle.checked = !!s.shake;
@@ -418,7 +516,10 @@ window.ZAP = window.ZAP || {};
       if (!state.buyNode(id)) return false;
 
       const isEvolution = id === 'weaponTier';
-      if (!silent) window.ZAP.Audio.playUpgrade(isEvolution);
+      if (!silent) {
+        window.ZAP.Audio.playUpgrade(isEvolution);
+        if (!isEvolution) this.lastPurchasedSkillId = id;
+      }
       if (isEvolution) {
         const w = state.getWeaponTier();
         this.showToast(`장비 진화 · ${w.name}`, 'gold');
@@ -520,49 +621,115 @@ window.ZAP = window.ZAP || {};
       }
       this.lastDisplayedVolts = curVolts;
       this.el.vps.textContent = `+${fmt(eng.currentVPS)}/s`;
-      this.el.dna.textContent = fmt(state.data.dna);
+      const curDna = state.data.dna;
+      this.el.dna.textContent = fmt(curDna);
+      if (this.el.dnaPill && curDna > this.lastDisplayedDna) {
+        this.el.dnaPill.classList.remove('bump');
+        void this.el.dnaPill.offsetWidth;
+        this.el.dnaPill.classList.add('bump');
+        setTimeout(() => this.el.dnaPill && this.el.dnaPill.classList.remove('bump'), 170);
+      }
+      this.lastDisplayedDna = curDna;
 
       const metaAffordable = state.countAffordableMeta();
       if (this.el.homeMetaBadge) {
         this.el.homeMetaBadge.textContent = metaAffordable;
         this.el.homeMetaBadge.classList.toggle('hidden', metaAffordable === 0);
       }
+      if (this.el.btnOpenMeta) {
+        this.el.btnOpenMeta.classList.toggle('has-upgrades', metaAffordable > 0);
+      }
 
       const curW = stats.weapon;
       const nextW = state.getNextWeaponTier();
       const weaponLock = state.getWeaponEvolutionLockReason();
       const canEvolve = state.canAffordNode('weaponTier');
+      const isWeaponMax = !nextW;
       this.el.weaponIcon.textContent = curW.tag;
       this.el.weaponBtn.classList.toggle('can-evolve', canEvolve);
-      this.el.weaponBtn.classList.toggle('evolve-locked', !!weaponLock);
+      this.el.weaponBtn.classList.toggle('evolve-locked', !!weaponLock && !isWeaponMax);
+      this.el.weaponBtn.classList.toggle('maxed', isWeaponMax);
+      if (this.el.weaponReadyDot) {
+        this.el.weaponReadyDot.classList.toggle('hidden', !canEvolve);
+      }
       if (this.el.weaponLockDot) {
-        this.el.weaponLockDot.classList.toggle('hidden', !weaponLock || !nextW);
+        if (isWeaponMax) {
+          this.el.weaponLockDot.className = 'tile-corner-badge check';
+          this.el.weaponLockDot.textContent = '✓';
+        } else if (weaponLock) {
+          this.el.weaponLockDot.className = 'tile-corner-badge lock';
+          this.el.weaponLockDot.innerHTML = LOCK_BADGE_SVG;
+        } else {
+          this.el.weaponLockDot.className = 'tile-corner-badge lock hidden';
+        }
       }
 
       const remaining = Math.max(0, window.ZAP.CONFIG.TARGET_POPULATION - state.data.totalPopKilled);
+      if (this.el.stageZoneDot) {
+        const zTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[stage.id]) || { accent: '#e5383b' };
+        this.el.stageZoneDot.style.background = zTheme.accent;
+      }
       this.el.stageBadge.textContent = `Z${stage.id + 1} · ${stage.name}`;
       this.el.scaleBadge.textContent = `×${fmt(stats.popPerKill)}`;
+      if (this.el.stageChipPill && this.lastDisplayedStage >= 0 && stage.id !== this.lastDisplayedStage) {
+        this.el.stageChipPill.classList.remove('zone-bump');
+        void this.el.stageChipPill.offsetWidth;
+        this.el.stageChipPill.classList.add('zone-bump');
+      }
+      this.lastDisplayedStage = stage.id;
       this.el.remaining.textContent = remaining === 0 ? '0 (멸종 완료!)' : window.ZAP.formatExactPop(remaining);
+      if (this.el.popMiniFill) {
+        this.el.popMiniFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
+      }
 
       const kills = state.data.stageKills[stage.id] || 0;
       const quota = state.getEffectiveBossQuota(stage.id);
       const isFast = state.isFastBreakZone(stage.id);
       const pct = Math.min(100, (kills / quota) * 100);
+      const progressTrack = this.el.stageProgressFill && this.el.stageProgressFill.parentElement;
       if (eng.boss && !eng.boss.dead) {
         this.el.stageProgressFill.style.width = '100%';
         this.el.stageProgressText.textContent = '보스 교전 중';
+        if (progressTrack) {
+          progressTrack.classList.add('boss-active');
+          progressTrack.classList.remove('near-boss');
+        }
       } else {
         this.el.stageProgressFill.style.width = `${pct}%`;
         this.el.stageProgressText.textContent = isFast
-          ? `⚡쾌속 보스 ${kills} / ${quota}`
+          ? `쾌속 보스 ${kills} / ${quota}`
           : `보스 ${kills} / ${quota}`;
+        if (progressTrack) {
+          progressTrack.classList.remove('boss-active');
+          progressTrack.classList.toggle('near-boss', pct >= 80);
+        }
       }
 
       if (eng.boss && !eng.boss.dead) {
+        const wasHidden = this.el.bossHud.classList.contains('hidden');
+        const bid = eng.boss.stageId !== undefined ? eng.boss.stageId : stage.id;
+        const bTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[bid]) || { accent: '#e5383b', tagBg: '#e5383b', tagInk: '#ffffff' };
+        this.el.bossHud.style.setProperty('--boss-accent', bTheme.accent);
+        this.el.bossHud.style.setProperty('--boss-tag-bg', eng.boss.phase2 ? '#e5383b' : bTheme.tagBg);
+        this.el.bossHud.style.setProperty('--boss-tag-ink', eng.boss.phase2 ? '#ffffff' : bTheme.tagInk);
+        this.el.bossHud.classList.toggle('phase2', !!eng.boss.phase2);
         this.el.bossHud.classList.remove('hidden');
+        if (wasHidden) {
+          this.el.bossHud.classList.remove('boss-pop');
+          void this.el.bossHud.offsetWidth;
+          this.el.bossHud.classList.add('boss-pop');
+        }
+        const themeKey = `${bid}|${state.data.settings.theme === 'dark' ? 'dark' : 'light'}`;
+        if (this.el.bossPortraitCanvas && themeKey !== this.lastBossPortraitKey) {
+          this.lastBossPortraitKey = themeKey;
+          window.ZAP.Renderer.drawBossPortrait(this.el.bossPortraitCanvas, bid);
+        }
+        if (this.el.bossTag) this.el.bossTag.textContent = eng.boss.phase2 ? '격노' : 'BOSS';
         this.el.bossName.textContent = stage.bossName;
         this.el.bossHpText.textContent = `${fmt(Math.max(0, eng.boss.hp))} / ${fmt(eng.boss.maxHp)}`;
-        this.el.bossHpFill.style.width = `${Math.max(0, (eng.boss.hp / eng.boss.maxHp) * 100)}%`;
+        const hpPct = `${Math.max(0, (eng.boss.hp / eng.boss.maxHp) * 100)}%`;
+        this.el.bossHpFill.style.width = hpPct;
+        if (this.el.bossHpTrail) this.el.bossHpTrail.style.width = hpPct;
         const tl = Math.max(0, eng.boss.timeLeft || 0);
         this.el.bossTimerBadge.textContent = `${tl.toFixed(1)}s`;
         this.el.bossTimerBadge.classList.toggle('urgent', tl <= 5.0);
@@ -572,24 +739,48 @@ window.ZAP = window.ZAP || {};
 
       if (eng.combo >= 3) {
         this.el.comboContainer.classList.remove('hidden');
+        this.el.comboContainer.classList.toggle('tier-1', eng.combo >= 20 && eng.combo < 50);
+        this.el.comboContainer.classList.toggle('tier-2', eng.combo >= 50 && eng.combo < 100);
+        this.el.comboContainer.classList.toggle('tier-3', eng.combo >= 100);
         this.el.comboCount.textContent = eng.combo;
+        if (eng.combo > this.lastDisplayedCombo && (eng.combo <= 20 || eng.combo % 10 === 0 || eng.combo - this.lastDisplayedCombo >= 8)) {
+          this.el.comboCount.classList.remove('combo-pop');
+          void this.el.comboCount.offsetWidth;
+          this.el.comboCount.classList.add('combo-pop');
+        }
+        this.lastDisplayedCombo = eng.combo;
         this.el.comboMult.textContent = `×${eng.getComboMultiplier().toFixed(1)}`;
         this.el.comboDecayFill.style.width = `${Math.max(0, (eng.comboTimer / stats.comboDecayTime) * 100)}%`;
       } else {
+        this.lastDisplayedCombo = 0;
         this.el.comboContainer.classList.add('hidden');
+        this.el.comboContainer.classList.remove('tier-1', 'tier-2', 'tier-3');
       }
 
       // Overdrive appears cleanly once unlocked (Z2+) — keeps Z1 whisper-clean!
       const odUnlocked = state.isOverdriveUnlocked();
       this.el.feverWidget.classList.toggle('hidden', !odUnlocked);
       if (odUnlocked) {
-        this.el.feverPercent.textContent = eng.feverActive ? 'MAX' : `${Math.floor(eng.fever)}%`;
+        this.el.feverPercent.textContent = eng.feverActive
+          ? `MAX · ${Math.max(0, eng.feverTimer).toFixed(1)}s`
+          : `${Math.floor(eng.fever)}%`;
         this.el.feverFill.style.width = `${eng.fever}%`;
       }
 
       const ratio = 1 - Math.min(1, eng.empTimer / Math.max(0.01, stats.empCooldown));
       this.el.empProgress.style.strokeDashoffset = (87.96 * (1 - ratio)).toFixed(2);
       this.el.empTitle.textContent = curW.pulseName;
+      if (this.el.empIndicator) {
+        const ready = eng.empTimer <= 0.02;
+        if (this.wasEmpReady && !ready) {
+          this.el.empIndicator.classList.remove('emp-fired');
+          void this.el.empIndicator.offsetWidth;
+          this.el.empIndicator.classList.add('emp-fired');
+        }
+        this.wasEmpReady = ready;
+        this.el.empIndicator.classList.toggle('emp-ready', ready);
+        this.el.empIndicator.classList.toggle('emp-charging', !ready);
+      }
 
       this.renderDock(false);
     },
@@ -613,10 +804,21 @@ window.ZAP = window.ZAP || {};
         this.renderHome(runSummary || window.ZAP.Engine.run);
       } else if (isMeta) {
         this.hideDockTooltip();
+        this.metaAnimateIn = true;
         this.renderMetaLab();
       } else if (isRun) {
         this.renderDock(true);
       }
+    },
+
+    _calcExtinctionBarPct(killed) {
+      const target = window.ZAP.CONFIG.TARGET_POPULATION;
+      if (killed <= 0) return 0;
+      if (killed >= target) return 100;
+      // Blend visual log progress (early feedback) with linear scale (late-game 100T surge!)
+      const linPct = (killed / target) * 100;
+      const logPct = (Math.log10(Math.max(1, killed)) / Math.log10(target)) * 100;
+      return Math.min(99.5, Math.max(linPct, logPct * 0.25 + linPct * 0.75));
     },
 
     renderMetaLab() {
@@ -632,11 +834,26 @@ window.ZAP = window.ZAP || {};
       const bTime = state.getBossTimeBonus();
       const drones = state.getMetaLevel('metaDrones');
       const startW = cfg.WEAPON_TIERS[state.getStartWeaponTier()];
-      this.el.metaSummaryBar.textContent =
-        `화력 ×${dmgX} · 보스 +${bTime}초 · 시작 ${startW.tag} / ⚡${startV} · 수익 ×${ecoX} · 드론 ${drones}기`;
+      this.el.metaSummaryBar.innerHTML =
+        `화력 ×${dmgX} · 보스 +${bTime}초 · 시작 ${startW.tag} / ${BOLT_MINI_SVG}${startV} · 수익 ×${ecoX} · 드론 ${drones}기`;
+
+      let totalMetaLv = 0;
+      let totalMetaMax = 0;
+      for (const mu of cfg.META_UPGRADES) {
+        totalMetaLv += state.getMetaLevel(mu.id);
+        totalMetaMax += mu.maxLevel;
+      }
+      if (this.el.metaProgressPill) {
+        this.el.metaProgressPill.textContent = `${totalMetaLv} / ${totalMetaMax}`;
+      }
+
+      const justBoughtId = this.lastPurchasedMetaId;
+      this.lastPurchasedMetaId = null;
+      const animateIn = this.metaAnimateIn;
+      this.metaAnimateIn = false;
 
       const frag = document.createDocumentFragment();
-      for (const mu of cfg.META_UPGRADES) {
+      cfg.META_UPGRADES.forEach((mu, idx) => {
         const lv = state.getMetaLevel(mu.id);
         const maxed = lv >= mu.maxLevel;
         const cost = state.getMetaCost(mu.id);
@@ -650,12 +867,14 @@ window.ZAP = window.ZAP || {};
         }
 
         const card = document.createElement('div');
-        card.className = `meta-card${maxed ? ' maxed' : ''}`;
+        card.className = `meta-card${maxed ? ' maxed' : canBuy ? ' can-buy' : ''}${justBoughtId === mu.id ? ' just-bought' : ''}${animateIn ? ' meta-enter' : ''}`;
         card.style.setProperty('--meta-col', mu.color || 'var(--ink)');
+        if (animateIn) card.style.setProperty('--stagger-i', idx);
+        const iconMarkup = META_ICON_SVGS[mu.id] || `<span class="mono">${mu.icon}</span>`;
         card.innerHTML = `
           <div>
             <div class="meta-card-top">
-              <span class="meta-icon-box mono">${mu.icon}</span>
+              <span class="meta-icon-box">${iconMarkup}</span>
               <div class="meta-card-titles">
                 <div class="meta-card-name-row">
                   <span class="meta-card-name">${mu.name}</span>
@@ -669,26 +888,80 @@ window.ZAP = window.ZAP || {};
           <div class="meta-card-footer">
             <span class="meta-effect mono">${mu.effectText(lv)}</span>
             <button type="button" class="meta-buy-btn" ${maxed || !canBuy ? 'disabled' : ''}>
-              ${maxed ? 'MAX' : `🧬 ${fmt(cost)}`}
+              ${maxed ? 'MAX' : `${DNA_MINI_SVG}<span>${fmt(cost)}</span>`}
             </button>
           </div>
         `;
 
         if (!maxed && canBuy) {
-          card.querySelector('.meta-buy-btn').addEventListener('click', (e) => {
+          const buyAction = (e) => {
             e.stopPropagation();
             window.ZAP.Audio.unlock();
             if (state.buyMeta(mu.id)) {
+              this.lastPurchasedMetaId = mu.id;
               window.ZAP.Audio.playUpgrade(mu.id === 'metaStartWeapon');
+              if (this.el.metaWalletChip) {
+                this.el.metaWalletChip.classList.remove('bump');
+                void this.el.metaWalletChip.offsetWidth;
+                this.el.metaWalletChip.classList.add('bump');
+              }
               this.renderMetaLab();
               this.updateHUD();
             }
-          });
+          };
+          card.addEventListener('click', buyAction);
+          card.querySelector('.meta-buy-btn').addEventListener('click', buyAction);
         }
         frag.appendChild(card);
-      }
+      });
       this.el.metaUpgradesGrid.innerHTML = '';
       this.el.metaUpgradesGrid.appendChild(frag);
+    },
+
+    renderHomeBossPreview(stageIdx) {
+      if (!this.el.homeBossPreview) return;
+      const state = window.ZAP.State;
+      const cfg = window.ZAP.CONFIG;
+      const fmt = window.ZAP.formatNum;
+      const idx = Math.max(0, Math.min(cfg.STAGES.length - 1, stageIdx));
+      this.previewStageId = idx;
+
+      const st = cfg.STAGES[idx];
+      const bestIdx = state.data.unlockedStage || 0;
+      const cleared = !!state.data.stageBossDefeated[idx];
+      const unlocked = idx <= bestIdx;
+      const bonusSec = state.getBossTimeBonus();
+      const dnaMult = state.getDnaMult();
+      const bTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[idx]) || { accent: '#e5383b', tagBg: '#e5383b', tagInk: '#ffffff' };
+
+      this.el.homeBossPreview.style.setProperty('--preview-accent', bTheme.accent);
+      this.el.homeBossPreview.classList.toggle('is-locked', !unlocked);
+      if (this.el.homeBossPreviewCanvas) {
+        window.ZAP.Renderer.drawBossPortrait(this.el.homeBossPreviewCanvas, idx);
+      }
+      if (this.el.homeBossPreviewTag) {
+        this.el.homeBossPreviewTag.textContent = !unlocked
+          ? `Z${idx + 1} LOCKED`
+          : idx === bestIdx
+            ? `Z${idx + 1} TARGET`
+            : cleared
+              ? `Z${idx + 1} CLEAR`
+              : `Z${idx + 1}`;
+        this.el.homeBossPreviewTag.style.background = !unlocked ? 'var(--surface-muted)' : bTheme.tagBg;
+        this.el.homeBossPreviewTag.style.color = !unlocked ? 'var(--ink-soft)' : bTheme.tagInk;
+      }
+      if (this.el.homeBossPreviewName) {
+        this.el.homeBossPreviewName.textContent = st.bossName;
+      }
+      if (this.el.homeBossPreviewStats) {
+        const rewardDna = Math.floor((st.bossDna || 50) * dnaMult);
+        this.el.homeBossPreviewStats.innerHTML = `${st.bossTimeLimit + bonusSec}초 · +${DNA_MINI_SVG}${fmt(rewardDna)}`;
+      }
+      if (this.el.homeStageChips) {
+        Array.from(this.el.homeStageChips.children).forEach((el, i) => {
+          el.classList.toggle('previewing', i === idx);
+        });
+      }
     },
 
     renderHome(run = null) {
@@ -699,6 +972,9 @@ window.ZAP = window.ZAP || {};
       const remaining = Math.max(0, cfg.TARGET_POPULATION - state.data.totalPopKilled);
       this.el.homeRemainingChip.textContent =
         remaining === 0 ? '멸종 완료!' : `남은 모기 ${window.ZAP.formatExactPop(remaining)}`;
+      if (this.el.homeGlobalFill) {
+        this.el.homeGlobalFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
+      }
 
       const startTier = state.getStartWeaponTier();
       const startW = cfg.WEAPON_TIERS[startTier] || cfg.WEAPON_TIERS[0];
@@ -720,12 +996,16 @@ window.ZAP = window.ZAP || {};
 
         if (isEscaped) {
           this.el.receiptBossBarBox.classList.remove('hidden');
+          const bid = run.bossStageId !== undefined ? run.bossStageId : endSt.id;
+          if (this.el.receiptBossPortrait) {
+            window.ZAP.Renderer.drawBossPortrait(this.el.receiptBossPortrait, bid);
+          }
           this.el.receiptBossName.textContent = run.bossName || endSt.bossName;
           this.el.receiptBossRemain.textContent = `남은 체력 ${run.bossRemainingPct}%`;
           this.el.receiptBossFill.style.width = `${Math.max(2, Math.min(100, run.bossRemainingPct))}%`;
           if (run.bossBonusDna > 0) {
             this.el.receiptBonusPill.classList.remove('hidden');
-            this.el.receiptBonusPill.textContent = `피해 +🧬${fmt(run.bossBonusDna)}`;
+            this.el.receiptBonusPill.innerHTML = `피해 +${DNA_MINI_SVG}${fmt(run.bossBonusDna)}`;
           } else {
             this.el.receiptBonusPill.classList.add('hidden');
           }
@@ -734,11 +1014,11 @@ window.ZAP = window.ZAP || {};
         }
 
         this.el.receiptKills.textContent = `${fmt(run.kills)}마리`;
-        this.el.receiptDna.textContent = `+🧬${fmt(run.dnaEarned || 0)}`;
+        this.el.receiptDna.innerHTML = `+${DNA_MINI_SVG}${fmt(run.dnaEarned || 0)}`;
         this.el.receiptCombo.textContent = `${run.maxCombo}`;
-        this.el.btnStartRunLabel.textContent = isEscaped ? '▶ 다시 도전!' : '▶ 재출격!';
+        this.el.btnStartRunLabel.textContent = isEscaped ? '다시 도전!' : '재출격!';
       } else {
-        this.el.btnStartRunLabel.textContent = '▶ 출격!';
+        this.el.btnStartRunLabel.textContent = '출격!';
       }
 
       const bestIdx = state.data.unlockedStage || 0;
@@ -749,7 +1029,7 @@ window.ZAP = window.ZAP || {};
         ? `최고 기록 · ZONE ${bestIdx + 1} (${bestStage.name})`
         : `목표 · ZONE 1 (${bestStage.name})`;
       this.el.homeBossMeta.textContent = clearedCount > 0
-        ? `클리어 구역 ⚡쾌속 돌파 · 제한 ${bestStage.bossTimeLimit + bonusSec}초`
+        ? `클리어 구역 쾌속 돌파 · 제한 ${bestStage.bossTimeLimit + bonusSec}초`
         : `보스 제한 ${bestStage.bossTimeLimit + bonusSec}초`;
 
       this.el.homeStageChips.innerHTML = '';
@@ -758,19 +1038,33 @@ window.ZAP = window.ZAP || {};
         const isFrontier = idx === bestIdx;
         const cleared = !!state.data.stageBossDefeated[idx];
         const fast = state.isFastBreakZone(idx);
-        const pill = document.createElement('div');
+        const bTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[idx]) || { accent: '#e5383b' };
+        const pill = document.createElement('button');
+        pill.type = 'button';
         pill.className = `home-stage-chip${isFrontier ? ' frontier' : cleared ? ' cleared' : !unlocked ? ' locked' : ''}`;
-        const rightTxt = !unlocked ? '🔒' : fast ? '⚡쾌속' : cleared ? '✓' : `${st.bossTimeLimit + bonusSec}s`;
-        pill.innerHTML = `<span>Z${idx + 1} ${st.shortName}</span><span class="mono">${rightTxt}</span>`;
+        const rightHtml = !unlocked
+          ? LOCK_MINI_SVG
+          : fast
+            ? `${BOLT_MINI_SVG}쾌속`
+            : cleared
+              ? '✓'
+              : `${st.bossTimeLimit + bonusSec}s`;
+        pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>Z${idx + 1} ${st.shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
+        pill.addEventListener('pointerenter', () => this.renderHomeBossPreview(idx));
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.renderHomeBossPreview(idx);
+        });
         this.el.homeStageChips.appendChild(pill);
       });
+      this.renderHomeBossPreview(bestIdx);
 
       const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
       const startV = fmt(state.getStartVolts());
       const drones = state.getMetaLevel('metaDrones');
       const dronePart = drones > 0 ? ` · 드론 ${drones}` : '';
       this.el.homePowerStrip.innerHTML =
-        `<span>영구 화력 ×${dmgX} · 보스 +${bonusSec}초${dronePart}</span><span>시작 ${startW.tag} · ⚡${startV}</span>`;
+        `<span>영구 화력 ×${dmgX} · 보스 +${bonusSec}초${dronePart}</span><span>시작 ${startW.tag} · ${BOLT_MINI_SVG}${startV}</span>`;
     },
 
     _calcMaxBuy(nodeId) {
@@ -820,6 +1114,10 @@ window.ZAP = window.ZAP || {};
       const maxed = lv >= node.maxLevel;
       const cost = state.getNodeCost(id);
 
+      if (this.el.dttBranch) {
+        this.el.dttBranch.textContent = BRANCH_LABELS[node.branch] || '강화';
+      }
+
       if (id === 'weaponTier') {
         const curW = state.getWeaponTier();
         const nextW = state.getNextWeaponTier();
@@ -831,13 +1129,13 @@ window.ZAP = window.ZAP || {};
         if (!nextW) {
           this.el.dttCost.textContent = '최종 진화 완료';
         } else if (lockReason) {
-          this.el.dttCost.textContent = `🔒 ${lockReason} (⚡${fmt(cost)})`;
+          this.el.dttCost.innerHTML = `${LOCK_MINI_SVG} ${lockReason} (${BOLT_MINI_SVG}${fmt(cost)})`;
           this.el.dttCost.classList.add('locked');
         } else if (state.canAffordNode(id)) {
-          this.el.dttCost.textContent = `클릭해 진화 · ⚡${fmt(cost)}`;
+          this.el.dttCost.innerHTML = `클릭해 진화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
           this.el.dttCost.classList.add('ready');
         } else {
-          this.el.dttCost.textContent = `필요 비용 · ⚡${fmt(cost)}`;
+          this.el.dttCost.innerHTML = `필요 비용 · ${BOLT_MINI_SVG}${fmt(cost)}`;
         }
       } else {
         const unlocked = state.isNodeUnlocked(id);
@@ -850,23 +1148,37 @@ window.ZAP = window.ZAP || {};
         if (maxed) {
           this.el.dttCost.textContent = '최고 레벨 달성';
         } else if (!unlocked) {
-          this.el.dttCost.textContent = `🔒 ${lockReason}`;
+          this.el.dttCost.innerHTML = `${LOCK_MINI_SVG} ${lockReason}`;
           this.el.dttCost.classList.add('locked');
         } else if (affordable) {
           if (this.buyMode === 'max') {
             const mb = this._calcMaxBuy(id);
-            this.el.dttCost.textContent = mb.count > 1 ? `클릭해 +${mb.count} 구매 · ⚡${fmt(mb.volts)}` : `클릭해 강화 · ⚡${fmt(cost)}`;
+            this.el.dttCost.innerHTML = mb.count > 1
+              ? `클릭해 +${mb.count} 구매 · ${BOLT_MINI_SVG}${fmt(mb.volts)}`
+              : `클릭해 강화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
           } else {
-            this.el.dttCost.textContent = `클릭해 강화 · ⚡${fmt(cost)}`;
+            this.el.dttCost.innerHTML = `클릭해 강화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
           }
           this.el.dttCost.classList.add('ready');
         } else {
-          this.el.dttCost.textContent = `필요 비용 · ⚡${fmt(cost)}`;
+          this.el.dttCost.innerHTML = `필요 비용 · ${BOLT_MINI_SVG}${fmt(cost)}`;
         }
       }
 
-      const clampedY = Math.max(16, Math.min(window.innerHeight - 118, this.hoveredAnchorY - 46));
+      if (this.el.dttBarFill) {
+        const barPct = node.maxLevel > 0 ? Math.min(100, Math.round((lv / node.maxLevel) * 100)) : 100;
+        this.el.dttBarFill.style.width = `${barPct}%`;
+      }
+
+      const ttAccent = id === 'weaponTier'
+        ? '#ffca00'
+        : (window.ZAP.CONFIG.BRANCH_COLORS[node.branch] || 'var(--ink)');
+      this.el.dockTooltip.style.setProperty('--tt-accent', ttAccent);
+
+      const clampedY = Math.max(16, Math.min(window.innerHeight - 130, this.hoveredAnchorY - 48));
+      const arrowY = Math.max(18, Math.min(86, this.hoveredAnchorY - clampedY));
       this.el.dockTooltip.style.top = `${Math.round(clampedY)}px`;
+      this.el.dockTooltip.style.setProperty('--tt-arrow-y', `${Math.round(arrowY)}px`);
       this.el.dockTooltip.classList.remove('hidden');
     },
 
@@ -874,8 +1186,6 @@ window.ZAP = window.ZAP || {};
       if (!this.el.dockList) return;
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
-      const fmt = window.ZAP.formatNum;
-      const stats = state.getStats();
       const curTier = state.getSkillLevel('weaponTier');
       const theme = state.data.settings.theme === 'dark' ? 'dark' : 'light';
 
@@ -885,11 +1195,7 @@ window.ZAP = window.ZAP || {};
         window.ZAP.Renderer.drawWeaponThumb(this.el.dockWeaponCanvas, curTier);
       }
 
-      if (this.el.dockSpecStrip) {
-        this.el.dockSpecStrip.textContent = `⚔ ${fmt(stats.baseDamage)}`;
-      }
-
-      let sig = `${this.buyMode}|${theme}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|`;
+      let sig = `${this.buyMode}|${theme}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|${this.lastPurchasedSkillId || ''}|`;
       for (const n of cfg.SKILL_NODES) {
         if (n.id === 'weaponTier') continue;
         const lv = state.getSkillLevel(n.id);
@@ -905,6 +1211,9 @@ window.ZAP = window.ZAP || {};
       }
       this.lastDockRenderKey = sig;
 
+      const poppedId = this.lastPurchasedSkillId;
+      this.lastPurchasedSkillId = null;
+
       const frag = document.createDocumentFragment();
       // Fixed, predictable 8-Icon Rail (Zero jumping, zero scrolling!)
       for (const node of cfg.SKILL_NODES) {
@@ -913,8 +1222,8 @@ window.ZAP = window.ZAP || {};
         const unlocked = state.isNodeUnlocked(node.id);
         const maxed = lv >= node.maxLevel;
         const affordable = unlocked && !maxed && state.canAffordNode(node.id);
-        const cost = state.getNodeCost(node.id);
         const branchCol = cfg.BRANCH_COLORS[node.branch] || 'var(--ink)';
+        const maxInfo = (this.buyMode === 'max' && affordable) ? this._calcMaxBuy(node.id) : null;
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -922,6 +1231,7 @@ window.ZAP = window.ZAP || {};
         if (!unlocked) cls += ' locked';
         else if (maxed) cls += ' maxed';
         else if (affordable) cls += ' affordable';
+        if (poppedId === node.id) cls += ' tile-pop';
         btn.className = cls;
         btn.style.setProperty('--branch-col', branchCol);
         btn.setAttribute('aria-label', node.name);
@@ -933,10 +1243,14 @@ window.ZAP = window.ZAP || {};
           : maxed
             ? '<span class="tile-corner-badge check" aria-hidden="true">✓</span>'
             : '';
+        const maxQtyBadge = (maxInfo && maxInfo.count >= 2)
+          ? `<span class="tile-max-qty mono" aria-hidden="true">+${maxInfo.count}</span>`
+          : '';
 
         btn.innerHTML = `
           <span class="dock-tile-svg">${svgMarkup}</span>
           ${unlocked && !maxed ? `<span class="tile-prog-track"><span class="tile-prog-fill" style="width:${pct}%"></span></span>` : ''}
+          ${maxQtyBadge}
           ${cornerBadge}
         `;
 

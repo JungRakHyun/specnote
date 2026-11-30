@@ -90,6 +90,42 @@
       "url": "https://link.coupang.com/a/i0F5rlRKAS",
       "provider": "coupang",
       "rocketDelivery": true
+    },
+    {
+      "id": "owc-envoy-ultra",
+      "name": "OWC Envoy Ultra (썬더볼트 5 외장 SSD · 국내 정발)",
+      "category": "tech-gear",
+      "keywords": ["OWC Envoy Ultra", "썬더볼트 5 SSD", "맥북 썬더볼트 SSD"],
+      "url": "https://link.coupang.com/a/i5E3kzkL8K",
+      "provider": "coupang",
+      "rocketDelivery": true
+    },
+    {
+      "id": "samsung-portable-ssd-p",
+      "name": "삼성전자 포터블 SSD P 시리즈 (P9 / P7 · USB4 국내 정발)",
+      "category": "tech-gear",
+      "keywords": ["삼성 P9", "삼성 P7", "삼성 USB4 외장 SSD", "포터블 SSD P9"],
+      "url": "https://link.coupang.com/a/i5E5j098Fw",
+      "provider": "coupang",
+      "rocketDelivery": true
+    },
+    {
+      "id": "owc-express-1m2",
+      "name": "OWC Express 1M2 (USB4 40Gbps 팬리스 NVMe 인클로저 · 국내 정발)",
+      "category": "tech-gear",
+      "keywords": ["OWC Express 1M2", "USB4 외장 SSD 케이스", "맥북 NVMe 인클로저"],
+      "url": "https://link.coupang.com/a/i5Fsr4UGoS",
+      "provider": "coupang",
+      "rocketDelivery": true
+    },
+    {
+      "id": "samsung-portable-ssd-t7",
+      "name": "삼성전자 포터블 SSD T7 / T7 Shield (USB 3.2 Gen 2 10Gbps · 국내 정발)",
+      "category": "tech-gear",
+      "keywords": ["삼성 T7", "삼성 T7 Shield", "10Gbps 외장 SSD", "맥북 가성비 SSD"],
+      "url": "https://link.coupang.com/a/i5FDLf6lzM",
+      "provider": "coupang",
+      "rocketDelivery": true
     }
   ]
 }
