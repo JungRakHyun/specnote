@@ -220,7 +220,7 @@ window.ZAP.formatExactPop = function formatExactPop(n) {
 
     getStartVolts() {
       const lv = this.getMetaLevel('metaStartVolt');
-      return lv <= 0 ? 0 : Math.floor(55 * Math.pow(3.0, lv - 1));
+      return lv <= 0 ? 0 : Math.floor(55 * Math.pow(2.8, lv - 1));
     },
 
     getStartWeaponTier() {
@@ -232,7 +232,7 @@ window.ZAP.formatExactPop = function formatExactPop(n) {
     },
 
     getDnaMult() {
-      return 1 + this.getMetaLevel('metaEconomy') * 0.28;
+      return 1 + this.getMetaLevel('metaEconomy') * 0.25;
     },
 
     // Fast-Break: Previously cleared zones summon their boss in 45% kills!
@@ -384,8 +384,8 @@ window.ZAP.formatExactPop = function formatExactPop(n) {
       const popLv = s('popBoost');
 
       // Permanent DNA Meta Multipliers
-      const metaDmgMult = Math.pow(1.42, this.getMetaLevel('metaDamage'));
-      const metaVoltMult = Math.pow(1.30, this.getMetaLevel('metaEconomy'));
+      const metaDmgMult = Math.pow(1.36, this.getMetaLevel('metaDamage'));
+      const metaVoltMult = Math.pow(1.28, this.getMetaLevel('metaEconomy'));
       const metaCritChance = this.getMetaLevel('metaCrit') * 0.04;
       const metaCritMult = this.getMetaLevel('metaCrit') * 0.20;
       const metaDroneCount = this.getMetaLevel('metaDrones');

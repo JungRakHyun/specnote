@@ -626,8 +626,8 @@ window.ZAP = window.ZAP || {};
 
       this.el.metaDnaDisplay.textContent = fmt(state.data.dna);
 
-      const dmgX = window.ZAP.formatMult(Math.pow(1.42, state.getMetaLevel('metaDamage')));
-      const ecoX = window.ZAP.formatMult(Math.pow(1.30, state.getMetaLevel('metaEconomy')));
+      const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
+      const ecoX = window.ZAP.formatMult(Math.pow(1.28, state.getMetaLevel('metaEconomy')));
       const startV = fmt(state.getStartVolts());
       const bTime = state.getBossTimeBonus();
       const drones = state.getMetaLevel('metaDrones');
@@ -765,7 +765,7 @@ window.ZAP = window.ZAP || {};
         this.el.homeStageChips.appendChild(pill);
       });
 
-      const dmgX = window.ZAP.formatMult(Math.pow(1.42, state.getMetaLevel('metaDamage')));
+      const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
       const startV = fmt(state.getStartVolts());
       const drones = state.getMetaLevel('metaDrones');
       const dronePart = drones > 0 ? ` · 드론 ${drones}` : '';

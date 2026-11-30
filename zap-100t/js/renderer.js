@@ -327,15 +327,18 @@ window.ZAP = window.ZAP || {};
         this._drawCapacitor(ctx, cap, eng.time, pal);
       }
 
-      // 9. Truly Airborne Flying Mosquitoes (Smart LOD for locked 60fps!) + Boss!
+      // 9. Truly Airborne Flying Mosquitoes (Smart LOD for locked 60fps!) — Boss renders cleanly on top!
       const mCount = eng.mosquitoes.length;
       const fastSwarm = mCount > 55;
       const fastNormal = mCount > 105;
       for (let i = 0; i < mCount; i++) {
         const m = eng.mosquitoes[i];
-        if (m.type === 'boss') this._drawBoss(ctx, m, eng.time, pal);
-        else if ((fastSwarm && m.type === 'swarm') || (fastNormal && m.type === 'normal')) this._drawFastSwarmMosquito(ctx, m, pal);
+        if (m.type === 'boss') continue;
+        if ((fastSwarm && m.type === 'swarm') || (fastNormal && m.type === 'normal')) this._drawFastSwarmMosquito(ctx, m, pal);
         else this._drawFlyingMosquito(ctx, m, eng.time, pal);
+      }
+      if (eng.boss && !eng.boss.dead) {
+        this._drawBoss(ctx, eng.boss, eng.time, pal);
       }
 
       // 10. Autonomous Mini Zapper Drones (Contract C-05)
@@ -862,33 +865,84 @@ window.ZAP = window.ZAP || {};
     },
 
     _drawDrone(ctx, dr, time, pal) {
-      ctx.save();
-      ctx.translate(dr.x, dr.y + Math.sin(dr.phase) * 3);
-      ctx.rotate(Math.atan2(dr.vy, dr.vx) * 0.15);
+      const bob = Math.sin(dr.phase) * 3;
+      const dx = dr.x;
+      const dy = dr.y + bob;
 
-      // Cute mini autonomous flying electric racket drone!
+      // Soft ground shadow far below
+      ctx.save();
+      ctx.fillStyle = pal.airShadow;
+      ctx.beginPath();
+      ctx.ellipse(dx + 3, dr.y + 26, 11, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(Math.max(-0.32, Math.min(0.32, dr.vx * 0.0012)));
+
+      // Connected twin rotor struts & spinning quad-style rotors
+      const rotorW = 6.5 + Math.sin(time * 46 + dr.phase) * 3.5;
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, -4); ctx.lineTo(-15, -7);
+      ctx.moveTo(10, -4); ctx.lineTo(15, -7);
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-15 - rotorW, -7); ctx.lineTo(-15 + rotorW, -7);
+      ctx.moveTo(15 - rotorW, -7); ctx.lineTo(15 + rotorW, -7);
+      ctx.stroke();
+
+      // Stubby tactical handle nub at base
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath();
+      ctx.roundRect(-2.8, 12, 5.6, 6.5, 2);
+      ctx.fill();
+
+      // Yellow electric racket outer frame
       ctx.fillStyle = pal.volt;
       ctx.strokeStyle = pal.ink;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 12, 15, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 11.5, 14, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = pal.surface;
+      // Inner crisp cyan-tinted mesh cavity + fine electric wire grid
+      ctx.save();
       ctx.beginPath();
-      ctx.ellipse(0, 0, 8, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 7.8, 10.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.dark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(255, 255, 255, 0.92)';
       ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let gx = -6; gx <= 6; gx += 4) { ctx.moveTo(gx, -11); ctx.lineTo(gx, 11); }
+      for (let gy = -8; gy <= 8; gy += 4) { ctx.moveTo(-9, gy); ctx.lineTo(9, gy); }
       ctx.stroke();
+      ctx.restore();
 
-      // Tiny buzzing side rotors
-      const rotorW = 6 + Math.sin(time * 40 + dr.phase) * 3;
       ctx.strokeStyle = pal.ink;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-15 - rotorW / 2, -6); ctx.lineTo(-15 + rotorW / 2, -6);
-      ctx.moveTo(15 - rotorW / 2, -6); ctx.lineTo(15 + rotorW / 2, -6);
+      ctx.ellipse(0, 0, 7.8, 10.2, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Tiny central electric core glint
+      ctx.fillStyle = pal.volt;
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.restore();
     },
 
@@ -1389,23 +1443,96 @@ window.ZAP = window.ZAP || {};
       }
     },
 
-    // ================= AIRBORNE BOSS: GIANT SLENDER STRIPED ADIDAS TIGER MOSQUITO =================
-    _drawBoss(ctx, m, time, pal) {
-      const hoverY = Math.sin(m.hoverPhase) * 6.5;
+    // Zone Boss Theme Palette (shared by Canvas + Boss HUD!)
+    BOSS_THEMES: [
+      { accent: '#e5383b', tagBg: '#e5383b', tagInk: '#ffffff' }, // Z1 Bloated Crimson King
+      { accent: '#d97706', tagBg: '#ffca00', tagInk: '#141414' }, // Z2 Gold-Chevron Captain
+      { accent: '#10b981', tagBg: '#10b981', tagInk: '#141414' }, // Z3 Wetland Adidas Tiger
+      { accent: '#059669', tagBg: '#10b981', tagInk: '#141414' }, // Z4 Amazon Rhino Titan
+      { accent: '#7c3aed', tagBg: '#7c3aed', tagInk: '#ffffff' }, // Z5 Stratosphere Queen
+      { accent: '#e5383b', tagBg: '#ffca00', tagInk: '#141414' }, // Z6 Solar Omega Giga
+    ],
+
+    // ================= 6 BESPOKE ZONE BOSS ILLUSTRATIONS (Z1 Bedroom -> Z6 Solar Omega!) =================
+    _drawBoss(ctx, m, time, pal, isPortrait = false) {
+      const bid = m.stageId !== undefined ? m.stageId : (window.ZAP.State.data.stageIndex || 0);
+      const hoverY = isPortrait ? 0 : Math.sin(m.hoverPhase) * 6.5;
       const drawX = m.x;
       const drawY = m.y + hoverY;
-      const facingLeft = m.vx < -8;
+      const facingLeft = isPortrait ? false : m.vx < -8;
+      const dark = pal.dark;
+      const outline = dark ? '#f3f2ec' : '#141414';
+
+      const bossConfigs = [
+        // Z1: 방구석 대왕 집모기 (Bloated Crimson Blood King)
+        {
+          scale: 0.96,
+          reticleCol: pal.red,
+          legBase: dark ? '#8c6b58' : '#3a2b22',
+          legStripe: null,
+          wingTint: dark ? 'rgba(255, 220, 210, 0.24)' : 'rgba(255, 250, 245, 0.78)',
+          accent: pal.red,
+        },
+        // Z2: 여의도 산모기 대장 (Sleek Tactical Gold-Chevron Captain)
+        {
+          scale: 1.03,
+          reticleCol: '#f59e0b',
+          legBase: dark ? '#334155' : '#1e293b',
+          legStripe: '#ffca00',
+          wingTint: dark ? 'rgba(255, 225, 110, 0.24)' : 'rgba(255, 232, 130, 0.34)',
+          accent: '#ffca00',
+        },
+        // Z3: 논두렁 아디다스 산모기 (Iconic Classic Black & White Adidas Tiger!)
+        {
+          scale: 1.10,
+          reticleCol: '#10b981',
+          legBase: dark ? '#27272a' : '#141414',
+          legStripe: '#ffffff',
+          wingTint: dark ? 'rgba(210, 255, 238, 0.22)' : 'rgba(255, 255, 255, 0.78)',
+          accent: '#10b981',
+        },
+        // Z4: 아마존 타이탄 아디다스 (Horned Armored Emerald Rainforest Behemoth)
+        {
+          scale: 1.16,
+          reticleCol: '#10b981',
+          legBase: dark ? '#1f2924' : '#141414',
+          legStripe: '#10b981',
+          wingTint: dark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(16, 185, 129, 0.28)',
+          accent: '#f59e0b',
+        },
+        // Z5: 성층권 퀸 모스키토 (Crowned Violet-Cyan Stratosphere Queen)
+        {
+          scale: 1.20,
+          reticleCol: dark ? '#a78bfa' : '#7c3aed',
+          legBase: dark ? '#5b21b6' : '#2e1065',
+          legStripe: '#38bdf8',
+          wingTint: dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.32)',
+          accent: '#7c3aed',
+        },
+        // Z6: 오메가 기가 아디다스 (Solar-Reactor Planetary Omega Titan)
+        {
+          scale: 1.28,
+          reticleCol: '#ffca00',
+          legBase: dark ? '#27272a' : '#141414',
+          legStripe: '#ffca00',
+          wingTint: dark ? 'rgba(255, 210, 50, 0.30)' : 'rgba(255, 202, 0, 0.34)',
+          accent: '#ffca00',
+        },
+      ];
+      const bc = bossConfigs[bid] || bossConfigs[2];
 
       // Distant soft floor shadow far below boss
-      ctx.save();
-      ctx.fillStyle = pal.airShadow;
-      ctx.beginPath();
-      ctx.ellipse(drawX + 6, m.y + 62, 42, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (!isPortrait) {
+        ctx.save();
+        ctx.fillStyle = pal.airShadow;
+        ctx.beginPath();
+        ctx.ellipse(drawX + 6, m.y + 62 * bc.scale, 42 * bc.scale, 10 * bc.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-      // Boss Telegraphed Crimson Hazard Lane + Animated Sliding Chevrons + Diamond Target Lock!
-      if (m.dashTelegraph > 0) {
+      // Boss Telegraphed Hazard Lane + Animated Sliding Chevrons + Diamond Target Lock!
+      if (!isPortrait && m.dashTelegraph > 0) {
         const dx = m.dashTargetX - drawX;
         const dy = m.dashTargetY - drawY;
         const dist = Math.hypot(dx, dy) || 1;
@@ -1413,21 +1540,18 @@ window.ZAP = window.ZAP || {};
         ctx.save();
         ctx.translate(drawX, drawY);
         ctx.rotate(ang);
-        // Tapered translucent crimson corridor
         ctx.fillStyle = 'rgba(229, 56, 59, 0.11)';
         ctx.beginPath();
         ctx.moveTo(0, -14); ctx.lineTo(dist, -5);
         ctx.lineTo(dist, 5); ctx.lineTo(0, 14);
         ctx.closePath();
         ctx.fill();
-        // Thin solid guiding rails
         ctx.strokeStyle = 'rgba(229, 56, 59, 0.55)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(0, -14); ctx.lineTo(dist, -5);
         ctx.moveTo(0, 14); ctx.lineTo(dist, 5);
         ctx.stroke();
-        // Animated sliding chevrons (`▸ ▸ ▸`)
         ctx.strokeStyle = pal.red;
         ctx.lineWidth = 2.2;
         const slide = (time * 180) % 36;
@@ -1438,7 +1562,6 @@ window.ZAP = window.ZAP || {};
         }
         ctx.restore();
 
-        // Rotating crimson diamond target lock at destination
         ctx.save();
         ctx.translate(m.dashTargetX, m.dashTargetY);
         ctx.rotate(time * 3);
@@ -1452,8 +1575,8 @@ window.ZAP = window.ZAP || {};
       ctx.save();
       ctx.translate(drawX, drawY);
 
-      // Boss Rocket Escape Vertical Speed-Lines when fleeing on Time-Up!
-      if (m.escaping) {
+      // Boss Rocket Escape Speed-Lines
+      if (!isPortrait && m.escaping) {
         ctx.save();
         ctx.strokeStyle = pal.red;
         ctx.lineCap = 'round';
@@ -1468,13 +1591,104 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // Boss Phase-2 Rage Crimson Aura Streaks (< 50% HP)!
-      if (m.phase2 && !m.escaping) {
+      // Unique Boss Environmental Auras (behind body!)
+      if (!m.escaping) {
+        if (bid === 2) {
+          // Z3 Wetland Swamp Mist Halo + Drifting Emerald Spores!
+          ctx.save();
+          ctx.rotate(time * 0.7);
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.52)';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) {
+            ctx.rotate((Math.PI * 2) / 3);
+            ctx.beginPath();
+            ctx.arc(0, 0, m.radius * 1.28, 0, 0.85);
+            ctx.stroke();
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(Math.cos(0.95) * m.radius * 1.28, Math.sin(0.95) * m.radius * 1.28, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (bid === 4) {
+          // Z5 Stratosphere Queen: Dual Tilted Ionic Orbital Guard Rings + Orbiting Cyan Pearls!
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.1;
+          ctx.globalAlpha = 0.82;
+          ctx.save();
+          ctx.rotate(time * 0.85);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.radius * 1.56, m.radius * 0.54, 0.4, 0, Math.PI * 2);
+          ctx.stroke();
+          // Orbiting pearl along ring 1
+          const p1 = time * 2.4;
+          const r1x = Math.cos(p1) * m.radius * 1.56;
+          const r1y = Math.sin(p1) * m.radius * 0.54;
+          const ox1 = r1x * Math.cos(0.4) - r1y * Math.sin(0.4);
+          const oy1 = r1x * Math.sin(0.4) + r1y * Math.cos(0.4);
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(ox1, oy1, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = dark ? '#a78bfa' : '#7c3aed';
+          ctx.lineWidth = 2.0;
+          ctx.rotate(-time * 0.7);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.radius * 1.46, m.radius * 0.50, -0.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        } else if (bid === 5) {
+          // Z6 Omega Giga Adidas: Blazing Planetary Solar Corona + Orbiting Solar Flares!
+          ctx.save();
+          ctx.rotate(time * 0.65);
+          ctx.strokeStyle = '#ffca00';
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const r1 = m.radius * 1.12;
+            const r2 = m.radius * (i % 2 === 0 ? 1.66 : 1.38);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+            ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = pal.red;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, m.radius * 1.24, 0, Math.PI * 2);
+          ctx.stroke();
+          // 4 orbiting solar flare nodes
+          for (let k = 0; k < 4; k++) {
+            const ka = (k / 4) * Math.PI * 2 - time * 1.5;
+            ctx.fillStyle = k % 2 === 0 ? '#ffca00' : pal.red;
+            ctx.strokeStyle = outline;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ka) * m.radius * 1.24, Math.sin(ka) * m.radius * 1.24, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // Boss Phase-2 Rage Crimson Aura Streaks (< 50% HP)
+      if (!isPortrait && m.phase2 && !m.escaping) {
         ctx.save();
         ctx.rotate(-time * 2.4);
         ctx.strokeStyle = pal.red;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = 2.0;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 2.4;
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2;
           const r1 = m.radius * 1.18;
@@ -1487,161 +1701,505 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // Boss Architectural Corner-Lock Reticle (ZERO cheap dashed circle!)
-      const pulse = 1 + Math.sin(time * 6) * 0.05;
-      const br = m.radius * 1.46 * pulse;
-      ctx.save();
-      ctx.rotate(time * 0.45);
-      ctx.strokeStyle = pal.red;
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = 'square';
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        ctx.beginPath();
-        ctx.arc(0, 0, br, a - 0.24, a + 0.24);
-        ctx.stroke();
-        // Inward precision lock tick
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (br - 7), Math.sin(a) * (br - 7));
-        ctx.lineTo(Math.cos(a) * (br + 3), Math.sin(a) * (br + 3));
-        ctx.stroke();
+      // Boss Architectural Corner-Lock Reticle (Zone-tinted!)
+      if (!isPortrait) {
+        const pulse = 1 + Math.sin(time * 6) * 0.05;
+        const br = m.radius * 1.44 * pulse;
+        ctx.save();
+        ctx.rotate(time * 0.45);
+        ctx.strokeStyle = m.phase2 ? pal.red : bc.reticleCol;
         ctx.lineWidth = 2.4;
+        ctx.lineCap = 'square';
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, br, a - 0.24, a + 0.24);
+          ctx.stroke();
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (br - 7), Math.sin(a) * (br - 7));
+          ctx.lineTo(Math.cos(a) * (br + 3), Math.sin(a) * (br + 3));
+          ctx.stroke();
+          ctx.lineWidth = 2.4;
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
-      if (facingLeft) ctx.scale(-1, 1);
-      ctx.rotate(Math.max(-0.2, Math.min(0.2, m.vy * 0.0016)));
+      ctx.scale((facingLeft ? -1 : 1) * bc.scale, bc.scale);
+      if (!isPortrait) ctx.rotate(Math.max(-0.2, Math.min(0.2, m.vy * 0.0016)));
 
-      const flap = Math.sin(m.wingPhase);
-      const isFlash = m.hitFlash > 0;
+      const flap = isPortrait ? 0.22 : Math.sin(m.wingPhase);
+      const isFlash = !isPortrait && m.hitFlash > 0;
 
-      // Back Narrow Lance Wing
-      ctx.save();
-      ctx.translate(2, -13);
-      ctx.rotate(-0.42 + flap * 0.4);
-      ctx.fillStyle = pal.wingFill;
-      ctx.strokeStyle = pal.inkSoft;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-24, -18, -54, -10);
-      ctx.quadraticCurveTo(-28, -2, 0, 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      // Helper for Lance / Double / Serrated Boss Wings
+      const drawBossWing = (ox, oy, rot, lenScale, isFront) => {
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(rot);
+        ctx.fillStyle = isFlash && isFront ? 'rgba(255,255,255,0.88)' : bc.wingTint;
+        ctx.strokeStyle = isFront ? outline : pal.inkSoft;
+        ctx.lineWidth = isFront ? 1.9 : 1.35;
+        ctx.beginPath();
+        if (bid === 5) {
+          // Z6 Serrated Plasma Wing!
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-22 * lenScale, -18);
+          ctx.lineTo(-34 * lenScale, -10);
+          ctx.lineTo(-64 * lenScale, -14);
+          ctx.lineTo(-42 * lenScale, 2);
+          ctx.lineTo(-56 * lenScale, 8);
+          ctx.lineTo(0, 4);
+        } else {
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-26 * lenScale, -16, -58 * lenScale, -6);
+          ctx.quadraticCurveTo(-30 * lenScale, 5, 0, 3);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Wing accent vein
+        ctx.strokeStyle = bid === 5 ? '#ffca00' : bid === 4 ? '#38bdf8' : bid === 3 ? '#10b981' : bid === 1 ? '#f59e0b' : pal.inkSoft;
+        ctx.lineWidth = isFront ? 1.25 : 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-2, 0); ctx.lineTo(-50 * lenScale, -5);
+        ctx.stroke();
+        ctx.restore();
+      };
 
-      // 6 Extra-Long BLACK-AND-WHITE BANDED ADIDAS TIGER LEGS (High knees + upturned trailing hind legs!)
+      // Back Wing(s) — Z4 Titan & Z5 Queen have majestic DOUBLE pairs of wings!
+      drawBossWing(2, -13, -0.42 + flap * 0.4, bid === 4 ? 1.12 : bid === 5 ? 1.16 : 0.96, false);
+      if (bid === 3 || bid === 4) {
+        drawBossWing(-2, -10, -0.72 + flap * 0.34, 0.88, false);
+      }
+
+      // 6 Sculpted Boss Legs (Theme-contrasted in Dark Mode too!)
       const legChains = [
-        [[11, 1], [29, -8], [36, 28], [46, 36]],       // Front high-knee leg
-        [[4, 2], [9, 22], [-7, 48], [-17, 55]],        // Mid steep hanging leg
-        [[-3, 1], [-26, -11], [-58, 28], [-74, 20]],   // Signature giant curled hind leg!
-        [[-5, 0], [-22, -7], [-50, 22], [-64, 15]],    // Far hind leg
+        [[11, 1], [29, -8], [36, 28], [46, 36]],
+        [[4, 2], [9, 22], [-7, 48], [-17, 55]],
+        [[-3, 1], [-26, -11], [-58, 28], [-74, 20]],
+        [[-5, 0], [-22, -7], [-50, 22], [-64, 15]],
       ];
       for (const pts of legChains) {
-        ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 3.8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+        if (dark) {
+          ctx.strokeStyle = 'rgba(243, 242, 236, 0.42)';
+          ctx.lineWidth = (bid === 3 || bid === 5 ? 4.6 : 3.8) + 2.0;
+          ctx.stroke();
+        }
+        ctx.strokeStyle = bc.legBase;
+        ctx.lineWidth = bid === 3 || bid === 5 ? 4.4 : 3.6;
         ctx.stroke();
-        // Crisp white Adidas stripes along every leg segment!
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([5, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        if (bc.legStripe) {
+          ctx.strokeStyle = bc.legStripe;
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([5, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       }
 
-      // Giant Slender Tapered Black-and-White Striped Abdomen!
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(-4, -5);
-      ctx.quadraticCurveTo(-28, -2, -56, 17);
-      ctx.quadraticCurveTo(-30, 14, -4, 4);
-      ctx.closePath();
-      ctx.clip();
-      ctx.fillStyle = isFlash ? pal.red : '#141414';
-      ctx.fillRect(-62, -12, 64, 38);
-      ctx.fillStyle = '#ffffff';
-      for (let sx = -50; sx <= -8; sx += 9) {
-        ctx.fillRect(sx, -12, 4, 38);
+      // ==================== DISTINCT ABDOMEN PER BOSS ====================
+      if (bid === 0) {
+        // Z1: Heavy Plump Pulsing Crimson Blood-Sac Belly (Drank Your Blood All Night!)
+        const thump = isPortrait ? 1 : 1 + Math.sin(time * 9) * 0.045;
+        ctx.save();
+        ctx.scale(thump, thump);
+        ctx.fillStyle = isFlash ? '#ffffff' : pal.red;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.bezierCurveTo(-18, -17, -48, -6, -57, 16);
+        ctx.bezierCurveTo(-41, 33, -11, 24, -4, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Curved blood-sac ribs for extra visual character
+        ctx.strokeStyle = 'rgba(85, 8, 12, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-18, -8); ctx.quadraticCurveTo(-22, 6, -16, 17);
+        ctx.moveTo(-32, -6); ctx.quadraticCurveTo(-36, 9, -29, 22);
+        ctx.moveTo(-45, 1); ctx.quadraticCurveTo(-48, 12, -42, 22);
+        ctx.stroke();
+        // Glossy double blood sheen highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.74)';
+        ctx.beginPath();
+        ctx.ellipse(-28, 1.5, 11, 3.8, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-42, 8.5, 4, 1.8, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (bid === 1) {
+        // Z2: Sleek Gold-Banded Captain Abdomen!
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-28, -4, -56, 14);
+        ctx.quadraticCurveTo(-28, 13, -4, 4);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = isFlash ? pal.red : dark ? '#334155' : '#1e293b';
+        ctx.fillRect(-62, -12, 64, 34);
+        ctx.fillStyle = '#ffca00';
+        for (let sx = -48; sx <= -10; sx += 11) ctx.fillRect(sx, -12, 4.6, 34);
+        ctx.restore();
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-28, -4, -56, 14);
+        ctx.quadraticCurveTo(-28, 13, -4, 4);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (bid === 3) {
+        // Z4: Heavy Spiked Emerald-and-Amber Armored Jungle Titan Abdomen!
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-4, -6);
+        ctx.bezierCurveTo(-22, -12, -46, -2, -62, 18);
+        ctx.bezierCurveTo(-42, 22, -16, 14, -4, 5);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = isFlash ? pal.red : dark ? '#1c2620' : '#141414';
+        ctx.fillRect(-66, -16, 68, 44);
+        ctx.fillStyle = '#10b981';
+        for (let sx = -54; sx <= -10; sx += 12) ctx.fillRect(sx, -16, 5.5, 44);
+        ctx.fillStyle = '#f59e0b';
+        for (let sx = -48; sx <= -12; sx += 12) ctx.fillRect(sx, 2, 2.6, 22);
+        ctx.restore();
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-4, -6);
+        ctx.bezierCurveTo(-22, -12, -46, -2, -62, 18);
+        ctx.bezierCurveTo(-42, 22, -16, 14, -4, 5);
+        ctx.closePath();
+        ctx.stroke();
+        // Spiky carapace ridge spikes along upper tail!
+        ctx.fillStyle = '#10b981';
+        for (const [sx, sy] of [[-16, -8], [-29, -5], [-42, 1]]) {
+          ctx.beginPath();
+          ctx.moveTo(sx + 4, sy + 2); ctx.lineTo(sx - 2, sy - 9); ctx.lineTo(sx - 5, sy + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (bid === 4) {
+        // Z5: Jeweled Royal Violet & Electric Cyan Elongated Queen Abdomen!
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-30, -3, -64, 15);
+        ctx.quadraticCurveTo(-32, 14, -4, 4);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = isFlash ? '#ffffff' : '#5b21b6';
+        ctx.fillRect(-68, -12, 70, 36);
+        ctx.fillStyle = '#38bdf8';
+        for (let sx = -56; sx <= -10; sx += 10) ctx.fillRect(sx, -12, 3.6, 36);
+        ctx.restore();
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-30, -3, -64, 15);
+        ctx.quadraticCurveTo(-32, 14, -4, 4);
+        ctx.closePath();
+        ctx.stroke();
+        // Glowing Queen Cyan-Gold Tail Gem
+        ctx.fillStyle = '#ffca00';
+        ctx.beginPath();
+        ctx.arc(-60, 14, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-60, 14, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Z3 (Classic Adidas) & Z6 (Solar Omega Adidas): Tapered Striped Exoskeleton!
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-28, -2, -58, 17);
+        ctx.quadraticCurveTo(-30, 15, -4, 4);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = isFlash ? pal.red : dark ? '#242730' : '#141414';
+        ctx.fillRect(-64, -12, 66, 38);
+        ctx.fillStyle = bid === 5 ? '#ffca00' : '#ffffff';
+        for (let sx = -52; sx <= -8; sx += 9) ctx.fillRect(sx, -12, 4.2, 38);
+        ctx.restore();
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.quadraticCurveTo(-28, -2, -58, 17);
+        ctx.quadraticCurveTo(-30, 15, -4, 4);
+        ctx.closePath();
+        ctx.stroke();
       }
-      ctx.restore();
 
-      ctx.strokeStyle = '#141414';
+      // ==================== DISTINCT THORAX & EMBLEM PER BOSS ====================
+      const thoraxFill = isFlash ? pal.red
+        : bid === 0 ? (dark ? '#5c4336' : '#3a2b22')
+        : bid === 1 ? (dark ? '#334155' : '#1e293b')
+        : bid === 4 ? '#4c1d95'
+        : (dark ? '#242730' : '#141414');
+      ctx.fillStyle = thoraxFill;
+      ctx.strokeStyle = outline;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(-4, -5);
-      ctx.quadraticCurveTo(-28, -2, -56, 17);
-      ctx.quadraticCurveTo(-30, 14, -4, 4);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Prominent Humpback Thorax with True Aedes White Dorsal Stripe!
-      ctx.fillStyle = isFlash ? pal.red : '#141414';
-      ctx.beginPath();
-      ctx.ellipse(5, -6, 12.5, 9.5, -0.32, 0, Math.PI * 2);
+      ctx.ellipse(5, -6, bid === 3 || bid === 5 ? 14 : 12.5, bid === 3 || bid === 5 ? 10.5 : 9.5, -0.32, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.moveTo(-5, -8); ctx.lineTo(14, -10);
-      ctx.stroke();
 
-      // Petite Fierce Head + Crimson Eye + Feathered Antennae + Giant Syringe Needle!
-      ctx.fillStyle = '#141414';
+      if (bid === 0) {
+        // Z1 House-Mosquito Subtle Warm Tan Thorax Ribbing
+        ctx.strokeStyle = 'rgba(245, 222, 195, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-2, -9); ctx.lineTo(10, -11);
+        ctx.moveTo(-1, -5); ctx.lineTo(11, -7);
+        ctx.stroke();
+      } else if (bid === 1) {
+        // Z2 Gold Captain Chevrons (`>>`) on Thorax!
+        ctx.strokeStyle = '#ffca00';
+        ctx.lineWidth = 2.7;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-1, -10); ctx.lineTo(4.5, -6); ctx.lineTo(-1, -2);
+        ctx.moveTo(5.5, -10); ctx.lineTo(11, -6); ctx.lineTo(5.5, -2);
+        ctx.stroke();
+      } else if (bid === 2) {
+        // Z3 Classic Aedes Triple White Dorsal Stripes!
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-5, -10); ctx.lineTo(12, -12);
+        ctx.moveTo(-4, -6.5); ctx.lineTo(14, -8.5);
+        ctx.moveTo(-2, -3); ctx.lineTo(12, -5);
+        ctx.stroke();
+      } else if (bid === 3) {
+        // Z4 Emerald Armored Shoulder Plate!
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(5, -10, 11.5, 5.4, -0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (bid === 4) {
+        // Z5 Cyan Diamond Brooch on Queen Thorax!
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(5, -12.5); ctx.lineTo(10.5, -6); ctx.lineTo(5, 0.5); ctx.lineTo(-0.5, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (bid === 5) {
+        // Z6 Blazing Pulsing Solar Reactor Core Inside Thorax!!
+        const cr = 5.5 + (isPortrait ? 0.5 : Math.sin(time * 16) * 1.4);
+        ctx.fillStyle = '#e5383b';
+        ctx.beginPath();
+        ctx.arc(5, -6, cr + 3.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffca00';
+        ctx.beginPath();
+        ctx.arc(5, -6, cr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(5, -6, cr * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ==================== DISTINCT HEAD, CROWN / HORN, EYES & PROBOSCIS ====================
+      ctx.fillStyle = bid === 4 ? '#4c1d95' : bid === 0 ? (dark ? '#5c4336' : '#3a2b22') : (dark ? '#242730' : '#141414');
       ctx.beginPath();
       ctx.arc(19, -1, 6.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = bid === 5 ? '#ffca00' : outline;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.fillStyle = pal.red;
+      // Head Special Crown / Horn / Officer Cap!
+      if (bid === 1) {
+        // Z2 Tactical Officer Peaked Cap + Gold Emblem & Brim!
+        ctx.fillStyle = dark ? '#334155' : '#1e293b';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(13, -7); ctx.lineTo(15, -14); ctx.lineTo(25, -13); ctx.lineTo(24, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Gold visor brim
+        ctx.fillStyle = '#ffca00';
+        ctx.beginPath();
+        ctx.moveTo(14, -7); ctx.lineTo(30, -9.5); ctx.lineTo(26, -4.5); ctx.lineTo(15, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Tiny gold star pip on cap front
+        ctx.fillStyle = '#ffca00';
+        ctx.beginPath();
+        ctx.arc(20.5, -10.2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bid === 3) {
+        // Z4 Amazon Titan Giant Curved Rhino-Beetle Horn!
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(22, -6);
+        ctx.quadraticCurveTo(35, -15, 39, -25);
+        ctx.quadraticCurveTo(28, -14, 18, -8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (bid === 4) {
+        // Z5 Stratosphere Queen Floating 3-Pointed Royal Gold Crown + Cyan Center Jewel!
+        const cFloat = isPortrait ? 0 : Math.sin(time * 6) * 2;
+        ctx.fillStyle = '#ffca00';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(12, -11 + cFloat);
+        ctx.lineTo(13, -21 + cFloat);
+        ctx.lineTo(17, -15 + cFloat);
+        ctx.lineTo(20, -24 + cFloat);
+        ctx.lineTo(23, -15 + cFloat);
+        ctx.lineTo(27, -20 + cFloat);
+        ctx.lineTo(26, -11 + cFloat);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(19.6, -15.2 + cFloat, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bid === 5) {
+        // Z6 Omega Giga Twin Crimson-Gold Crown Horns!
+        ctx.fillStyle = '#e5383b';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(15, -7); ctx.lineTo(9, -23); ctx.lineTo(20, -10);
+        ctx.lineTo(28, -24); ctx.lineTo(25, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Gold horn edge glint
+        ctx.strokeStyle = '#ffca00';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(11.5, -19); ctx.lineTo(18, -11);
+        ctx.moveTo(26.5, -20); ctx.lineTo(23.5, -9);
+        ctx.stroke();
+      }
+
+      // Fierce Glowing Boss Eye (Zone-specific hue!)
+      ctx.fillStyle = bid === 1 ? '#ffca00' : bid === 3 ? '#f59e0b' : bid === 4 ? '#38bdf8' : bid === 5 ? '#ffca00' : pal.red;
       ctx.beginPath();
-      ctx.ellipse(21.5, -2.5, 3.0, 1.9, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(21.5, -2.5, 3.3, 2.1, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      // White fierce pupil glint
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(22.6, -3.1, 0.9, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = pal.ink;
+      // Antennae
+      ctx.strokeStyle = outline;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(23, -6); ctx.lineTo(38, -18);
       ctx.moveTo(24, -4); ctx.lineTo(41, -11);
       ctx.stroke();
 
-      // Extra-long deadly syringe proboscis!
-      ctx.lineWidth = 2.8;
+      // Deadly Syringe Proboscis (Z1 Blood Drop / Z4 Venom Drop / Z6 Triple-Barbed Omega Lance!)
+      ctx.strokeStyle = bid === 5 ? pal.red : outline;
+      ctx.lineWidth = bid === 5 ? 3.5 : 2.8;
+      const tipX = (bid === 5 ? 68 : 62) + (isPortrait ? 0 : Math.sin(time * 22) * 2);
       ctx.beginPath();
       ctx.moveTo(25, 1.5);
-      ctx.lineTo(62 + Math.sin(time * 22) * 2, 16);
+      ctx.lineTo(tipX, 16);
+      if (bid === 5) {
+        ctx.moveTo(tipX - 12, 12); ctx.lineTo(tipX - 20, 6);
+        ctx.moveTo(tipX - 12, 12); ctx.lineTo(tipX - 18, 19);
+      }
       ctx.stroke();
 
-      // Front Narrow Veined Lance Wing
-      ctx.save();
-      ctx.translate(4, -13);
-      ctx.rotate(-0.18 - flap * 0.54);
-      ctx.fillStyle = isFlash ? 'rgba(255,255,255,0.88)' : pal.wingFill;
-      ctx.strokeStyle = pal.ink;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-26, -15, -58, -5);
-      ctx.quadraticCurveTo(-30, 4, 0, 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = pal.inkSoft;
-      ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.moveTo(-2, 0); ctx.lineTo(-52, -5);
-      ctx.stroke();
+      // Z1 Glistening Crimson Blood Drop / Z4 Emerald Venom Drop hanging from needle tip!
+      if (bid === 0 || bid === 3) {
+        const dropBob = isPortrait ? 0 : Math.sin(time * 8) * 1.2;
+        ctx.fillStyle = bid === 0 ? pal.red : '#10b981';
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(tipX, 16.5 + dropBob);
+        ctx.quadraticCurveTo(tipX + 3.8, 22 + dropBob, tipX, 24.5 + dropBob);
+        ctx.quadraticCurveTo(tipX - 3.8, 22 + dropBob, tipX, 16.5 + dropBob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Front Wing(s)
+      drawBossWing(4, -13, -0.18 - flap * 0.54, bid === 4 ? 1.12 : bid === 5 ? 1.18 : 1.0, true);
+      if (bid === 3 || bid === 4) {
+        drawBossWing(1, -10, -0.45 - flap * 0.44, 0.88, true);
+      }
+
       ctx.restore();
+    },
 
+    // Public Helper: Draw live crisp miniature Boss Portrait inside Boss HUD & Run Receipt!
+    drawBossPortrait(canvas, stageId) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || Number(canvas.getAttribute('width')) || 52;
+      const h = canvas.clientHeight || Number(canvas.getAttribute('height')) || 38;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pal = this._palette();
+
+      ctx.clearRect(0, 0, w, h);
+      const mock = {
+        type: 'boss',
+        stageId: stageId || 0,
+        x: 0,
+        y: 0,
+        vx: 100,
+        vy: 0,
+        radius: 26,
+        hp: 100,
+        maxHp: 100,
+        wingPhase: 0.4,
+        hoverPhase: 0.2,
+        hitFlash: 0,
+        phase2: false,
+        escaping: false,
+        dashTelegraph: 0,
+      };
+      ctx.save();
+      ctx.translate(w * 0.48, h * 0.54);
+      const sc = Math.min(w / 155, h / 115);
+      ctx.scale(sc, sc);
+      this._drawBoss(ctx, mock, 0.8, pal, true);
       ctx.restore();
     },
 

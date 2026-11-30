@@ -159,6 +159,7 @@ window.ZAP = window.ZAP || {};
         maxCombo: 0,
         outcome: 'idle',
         bossName: '',
+        bossStageId: 0,
         bossRemainingPct: 0,
         isNewRecord: false,
       };
@@ -197,6 +198,7 @@ window.ZAP = window.ZAP || {};
       this.run.endStage = state.data.stageIndex;
       this.run.outcome = outcome;
       this.run.bossName = extra.bossName || '';
+      this.run.bossStageId = extra.bossStageId !== undefined ? extra.bossStageId : state.data.stageIndex;
       this.run.bossRemainingPct = extra.bossRemainingPct || 0;
       this.run.bossBonusDna = bossBonusDna;
 
@@ -521,14 +523,16 @@ window.ZAP = window.ZAP || {};
       const state = window.ZAP.State;
       const stage = state.getStage();
       const bossLimit = (stage.bossTimeLimit || 14) + state.getBossTimeBonus();
+      const bossRadii = [36, 38, 40, 44, 45, 48];
       const boss = {
         id: Math.random(),
         type: 'boss',
+        stageId: stage.id,
         x: this.width / 2,
-        y: -72,
-        vx: rand(-40, 40),
-        vy: 420,
-        radius: 38,
+        y: -64,
+        vx: rand(-36, 36),
+        vy: Math.max(580, this.height * 0.72),
+        radius: bossRadii[stage.id] || 38,
         hp: stage.bossHp,
         maxHp: stage.bossHp,
         timeLimit: bossLimit,
@@ -1341,6 +1345,7 @@ window.ZAP = window.ZAP || {};
             this.boss.vy = -860;
             this.boss.escapeMeta = {
               bossName: curStage.bossName,
+              bossStageId: this.boss.stageId !== undefined ? this.boss.stageId : curStage.id,
               bossRemainingPct: remainPct,
               dealtRatio,
             };
@@ -1694,17 +1699,29 @@ window.ZAP = window.ZAP || {};
               if (m.dashTimer <= 0) {
                 m.dashTimer = m.phase2 ? rand(1.5, 2.2) : rand(2.1, 3.0);
                 m.dashTelegraph = m.phase2 ? 0.42 : 0.50;
-                // Keep boss dashes inside the clean central combat zone (never hiding behind corner HUDs!)
-                m.dashTargetX = rand(this.width * 0.22, this.width * 0.78);
-                m.dashTargetY = rand(this.height * 0.22, this.height * 0.76);
+                // Keep boss dashes inside the clean central combat zone (never behind HUD or right icon stack!)
+                m.dashTargetX = rand(this.width * 0.20, this.width * 0.76);
+                m.dashTargetY = rand(Math.max(165, this.height * 0.25), this.height * 0.76);
               }
               m.vx *= Math.pow(0.35, dt);
               m.vy *= Math.pow(0.35, dt);
             }
             if (m.spawnMinionTimer <= 0 && this.mosquitoes.length < maxPop + 10) {
-              m.spawnMinionTimer = m.phase2 ? 2.3 : 3.0;
-              for (let k = 0; k < 4; k++) {
-                this.spawnMosquito('swarm', m.x + rand(-28, 28), m.y + rand(-28, 28));
+              m.spawnMinionTimer = m.phase2 ? 2.4 : 3.1;
+              const bid = m.stageId || 0;
+              if (bid === 0) {
+                for (let k = 0; k < 3; k++) this.spawnMosquito('normal', m.x + rand(-30, 30), m.y + rand(-30, 30));
+              } else if (bid === 2 || bid === 5) {
+                for (let k = 0; k < 3; k++) this.spawnMosquito('swarm', m.x + rand(-30, 30), m.y + rand(-30, 30));
+                this.spawnMosquito('bomb', m.x + rand(-36, 36), m.y + rand(-24, 24));
+              } else if (bid === 3) {
+                for (let k = 0; k < 4; k++) this.spawnMosquito('swarm', m.x + rand(-32, 32), m.y + rand(-32, 32));
+                this.spawnMosquito('fat', m.x + rand(-34, 34), m.y + rand(-24, 24));
+              } else if (bid === 4) {
+                for (let k = 0; k < 4; k++) this.spawnMosquito('swarm', m.x + rand(-32, 32), m.y + rand(-32, 32));
+                if (Math.random() < 0.3) this.spawnMosquito('golden', m.x + rand(-30, 30), m.y + rand(-24, 24));
+              } else {
+                for (let k = 0; k < 4; k++) this.spawnMosquito('swarm', m.x + rand(-28, 28), m.y + rand(-28, 28));
               }
             }
           }
@@ -1757,8 +1774,8 @@ window.ZAP = window.ZAP || {};
         m.y += m.vy * dt * slowFactor;
 
         if (m.type === 'boss' && !m.escaping && !(m.enterTimer > 0)) {
-          m.x = clamp(m.x, 70, this.width - 70);
-          m.y = clamp(m.y, 90, this.height - 90);
+          m.x = clamp(m.x, 82, this.width - 102);
+          m.y = clamp(m.y, Math.max(145, this.height * 0.19), this.height - 96);
         }
 
         if (m.type === 'golden' || m.type === 'bomb' || m.type === 'fat' || (recordNormalTrails && m.type === 'normal')) {

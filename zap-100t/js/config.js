@@ -178,7 +178,7 @@ window.ZAP.CONFIG = {
     swarm: '#e5383b',
   },
 
-  // 6 Seamless Single-Map Zones: Playtest-Balanced Curves (Every Zone Shines, Meta Bridges Each Boss!)
+  // 6 Seamless Single-Map Zones: Playtest-Balanced Curves (Every Single Zone Boss Shines!)
   STAGES: [
     {
       id: 0,
@@ -187,7 +187,7 @@ window.ZAP.CONFIG = {
       popScale: 1,
       voltMult: 1,
       dnaBase: 0.9,
-      bossDna: 46,
+      bossDna: 48,
       hpMult: 1.15,
       densityMult: 0.80,
       baseCap: 16,
@@ -195,7 +195,7 @@ window.ZAP.CONFIG = {
       bossQuota: 32,
       bossTimeLimit: 14,
       bossName: '방구석 대왕 집모기',
-      bossHp: 580,
+      bossHp: 560,
     },
     {
       id: 1,
@@ -203,16 +203,16 @@ window.ZAP.CONFIG = {
       shortName: '한강공원',
       popScale: 55,
       voltMult: 4.5,
-      dnaBase: 2.0,
-      bossDna: 135,
-      hpMult: 7.2,
+      dnaBase: 1.7,
+      bossDna: 115,
+      hpMult: 7.0,
       densityMult: 1.38,
       baseCap: 46,
       floodSize: 10,
       bossQuota: 56,
       bossTimeLimit: 15,
       bossName: '여의도 산모기 대장',
-      bossHp: 9_500,
+      bossHp: 11_500,
     },
     {
       id: 2,
@@ -220,16 +220,16 @@ window.ZAP.CONFIG = {
       shortName: '논두렁',
       popScale: 3_500,
       voltMult: 22,
-      dnaBase: 4.6,
-      bossDna: 380,
-      hpMult: 52,
+      dnaBase: 3.4,
+      bossDna: 280,
+      hpMult: 50,
       densityMult: 2.1,
       baseCap: 88,
       floodSize: 18,
       bossQuota: 86,
       bossTimeLimit: 16,
       bossName: '논두렁 아디다스 산모기',
-      bossHp: 210_000,
+      bossHp: 290_000,
     },
     {
       id: 3,
@@ -237,16 +237,16 @@ window.ZAP.CONFIG = {
       shortName: '아마존',
       popScale: 240_000,
       voltMult: 120,
-      dnaBase: 11,
-      bossDna: 1_100,
-      hpMult: 420,
+      dnaBase: 7.0,
+      bossDna: 700,
+      hpMult: 400,
       densityMult: 2.9,
       baseCap: 128,
       floodSize: 26,
       bossQuota: 118,
       bossTimeLimit: 17,
       bossName: '아마존 타이탄 아디다스',
-      bossHp: 9_500_000,
+      bossHp: 14_500_000,
     },
     {
       id: 4,
@@ -254,33 +254,33 @@ window.ZAP.CONFIG = {
       shortName: '성층권',
       popScale: 14_000_000,
       voltMult: 720,
-      dnaBase: 28,
-      bossDna: 3_400,
-      hpMult: 3_600,
+      dnaBase: 15,
+      bossDna: 1_800,
+      hpMult: 3_400,
       densityMult: 3.8,
       baseCap: 162,
       floodSize: 34,
       bossQuota: 150,
       bossTimeLimit: 18,
       bossName: '성층권 퀸 모스키토',
-      bossHp: 340_000_000,
+      bossHp: 1_350_000_000,
     },
     {
       id: 5,
       name: '전 지구 멸종 프로토콜',
       shortName: '전지구',
-      popScale: 360_000_000,
+      popScale: 300_000_000,
       voltMult: 4_800,
-      dnaBase: 72,
-      bossDna: 11_000,
-      hpMult: 34_000,
+      dnaBase: 34,
+      bossDna: 4_800,
+      hpMult: 32_000,
       densityMult: 4.8,
       baseCap: 195,
       floodSize: 42,
       bossQuota: 185,
       bossTimeLimit: 19,
       bossName: '오메가 기가 아디다스',
-      bossHp: 16_000_000_000,
+      bossHp: 45_000_000_000,
     },
   ],
 
@@ -293,9 +293,13 @@ window.ZAP.CONFIG = {
       color: '#ffca00',
       maxLevel: 15,
       baseCost: 18,
-      costMult: 2.08,
+      costMult: 2.05,
       desc: '모든 공격과 장비의 기본 화력을 영구 증폭합니다.',
-      effectText: (lv) => `화력 ×${window.ZAP.formatMult(Math.pow(1.42, lv))} → ×${window.ZAP.formatMult(Math.pow(1.42, lv + 1))}`,
+      effectText: (lv) => {
+        const cur = window.ZAP.formatMult(Math.pow(1.36, lv));
+        if (lv >= 15) return `화력 ×${cur} (MAX)`;
+        return `화력 ×${cur} → ×${window.ZAP.formatMult(Math.pow(1.36, lv + 1))}`;
+      },
     },
     {
       id: 'metaBossTime',
@@ -304,9 +308,9 @@ window.ZAP.CONFIG = {
       color: '#e5383b',
       maxLevel: 8,
       baseCost: 22,
-      costMult: 2.30,
+      costMult: 2.25,
       desc: '모든 구역 보스 타임어택 제한시간을 늘려줍니다.',
-      effectText: (lv) => `보스 시간 +${lv * 2}초 → +${(lv + 1) * 2}초`,
+      effectText: (lv) => (lv >= 8 ? `보스 시간 +${lv * 2}초 (MAX)` : `보스 시간 +${lv * 2}초 → +${(lv + 1) * 2}초`),
     },
     {
       id: 'metaStartVolt',
@@ -315,11 +319,12 @@ window.ZAP.CONFIG = {
       color: '#d97706',
       maxLevel: 10,
       baseCost: 20,
-      costMult: 2.35,
+      costMult: 2.30,
       desc: '출격 즉시 볼트를 들고 시작해 초반을 빠르게 밀어냅니다.',
       effectText: (lv) => {
-        const cur = lv === 0 ? 0 : Math.floor(55 * Math.pow(3.0, lv - 1));
-        const nxt = Math.floor(55 * Math.pow(3.0, lv));
+        const cur = lv === 0 ? 0 : Math.floor(55 * Math.pow(2.8, lv - 1));
+        if (lv >= 10) return `시작 ⚡${window.ZAP.formatNum(cur)} (MAX)`;
+        const nxt = Math.floor(55 * Math.pow(2.8, lv));
         return `시작 ⚡${window.ZAP.formatNum(cur)} → ⚡${window.ZAP.formatNum(nxt)}`;
       },
     },
@@ -330,9 +335,12 @@ window.ZAP.CONFIG = {
       color: '#10b981',
       maxLevel: 12,
       baseCost: 24,
-      costMult: 2.25,
+      costMult: 2.20,
       desc: '전투 VOLT 수익과 영구 DNA 획득량을 함께 끌어올립니다.',
-      effectText: (lv) => `VOLT ×${window.ZAP.formatMult(Math.pow(1.30, lv))} · DNA +${lv * 28}%`,
+      effectText: (lv) => {
+        const base = `VOLT ×${window.ZAP.formatMult(Math.pow(1.28, lv))} · DNA +${lv * 25}%`;
+        return lv >= 12 ? `${base} (MAX)` : base;
+      },
     },
     {
       id: 'metaStartWeapon',
@@ -340,11 +348,12 @@ window.ZAP.CONFIG = {
       icon: 'T+',
       color: '#141414',
       maxLevel: 4,
-      baseCost: 110,
-      costMult: 4.50,
+      baseCost: 105,
+      costMult: 4.00,
       desc: '출격 즉시 상위 살충 장비를 기본 장착한 채 시작합니다.',
       effectText: (lv) => {
         const names = ['T1 맨손', 'T2 파리채', 'T3 스프레이', 'T4 전기모기채', 'T5 테슬라채'];
+        if (lv >= 4) return `${names[4]} (MAX)`;
         return `${names[Math.min(lv, 4)]} → ${names[Math.min(lv + 1, 4)]}`;
       },
     },
@@ -355,9 +364,12 @@ window.ZAP.CONFIG = {
       color: '#e5383b',
       maxLevel: 8,
       baseCost: 28,
-      costMult: 2.20,
+      costMult: 2.15,
       desc: '기본 치명타 확률과 치명타 배율을 영구 강화합니다.',
-      effectText: (lv) => `치명타 +${lv * 4}% · 배율 +${(lv * 0.2).toFixed(1)}×`,
+      effectText: (lv) => {
+        const base = `치명타 +${lv * 4}% · 배율 +${(lv * 0.2).toFixed(1)}×`;
+        return lv >= 8 ? `${base} (MAX)` : base;
+      },
     },
     {
       id: 'metaDrones',
@@ -365,10 +377,10 @@ window.ZAP.CONFIG = {
       icon: '⌖',
       color: '#0096c7',
       maxLevel: 3,
-      baseCost: 90,
-      costMult: 4.20,
+      baseCost: 85,
+      costMult: 3.80,
       desc: '출격 즉시 황금 모기와 보스를 우선 저격하는 전기채 드론이 합류합니다.',
-      effectText: (lv) => `전기 드론 ${lv}기 → ${lv + 1}기 상시 지원`,
+      effectText: (lv) => (lv >= 3 ? `전기 드론 3기 상시 지원 (MAX)` : `전기 드론 ${lv}기 → ${lv + 1}기 상시 지원`),
     },
     {
       id: 'metaPopMult',
@@ -377,9 +389,13 @@ window.ZAP.CONFIG = {
       color: '#7c3aed',
       maxLevel: 10,
       baseCost: 45,
-      costMult: 2.40,
+      costMult: 2.35,
       desc: '지구 남은 모기 100조 마리 환산 차감 배율을 영구 증폭합니다.',
-      effectText: (lv) => `멸종 ×${window.ZAP.formatMult(Math.pow(1.75, lv))} → ×${window.ZAP.formatMult(Math.pow(1.75, lv + 1))}`,
+      effectText: (lv) => {
+        const cur = window.ZAP.formatMult(Math.pow(1.75, lv));
+        if (lv >= 10) return `멸종 ×${cur} (MAX)`;
+        return `멸종 ×${cur} → ×${window.ZAP.formatMult(Math.pow(1.75, lv + 1))}`;
+      },
     },
   ],
 
@@ -393,7 +409,7 @@ window.ZAP.CONFIG = {
       maxLevel: 9,
       baseCost: 95,
       costMult: 8,
-      customCosts: [95, 820, 5_600, 42_000, 350_000, 3_300_000, 30_000_000, 175_000_000, 520_000_000],
+      customCosts: [95, 820, 5_600, 42_000, 350_000, 3_300_000, 30_000_000, 165_000_000, 340_000_000],
       effectText: (lv) => {
         const tiers = window.ZAP.CONFIG.WEAPON_TIERS;
         const cur = tiers[Math.min(lv, tiers.length - 1)];
@@ -411,7 +427,11 @@ window.ZAP.CONFIG = {
       maxLevel: 20,
       baseCost: 20,
       costMult: 2.65,
-      effectText: (lv) => `화력 ×${window.ZAP.formatMult(Math.pow(1.24, lv))} → ×${window.ZAP.formatMult(Math.pow(1.24, lv + 1))}`,
+      effectText: (lv) => {
+        const cur = window.ZAP.formatMult(Math.pow(1.24, lv));
+        if (lv >= 20) return `화력 ×${cur} (MAX)`;
+        return `화력 ×${cur} → ×${window.ZAP.formatMult(Math.pow(1.24, lv + 1))}`;
+      },
     },
     {
       id: 'radius',

@@ -84,18 +84,24 @@
       <!-- TOP-CENTER: Clean Active Boss Bar ONLY (Zero Spam Banners!) -->
       <div id="top-event-rail">
         <div id="boss-hud" class="hidden">
-          <div class="boss-header">
-            <div class="boss-header-left">
-              <span class="boss-tag">BOSS</span>
-              <span id="boss-name">방구석 대왕 집모기</span>
-            </div>
-            <div class="boss-header-right">
-              <span id="boss-hp-text" class="mono">950 / 950</span>
-              <span id="boss-timer-badge" class="boss-timer-badge mono">13.0s</span>
-            </div>
+          <div class="boss-portrait-wrap" aria-hidden="true">
+            <canvas id="boss-portrait-canvas" width="54" height="38"></canvas>
           </div>
-          <div class="boss-hp-track">
-            <div id="boss-hp-fill"></div>
+          <div class="boss-info-col">
+            <div class="boss-header">
+              <div class="boss-header-left">
+                <span id="boss-tag" class="boss-tag">BOSS</span>
+                <span id="boss-name">방구석 대왕 집모기</span>
+              </div>
+              <div class="boss-header-right">
+                <span id="boss-hp-text" class="mono">560 / 560</span>
+                <span id="boss-timer-badge" class="boss-timer-badge mono">14.0s</span>
+              </div>
+            </div>
+            <div class="boss-hp-track">
+              <div id="boss-hp-trail"></div>
+              <div id="boss-hp-fill"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -181,15 +187,20 @@
               <span id="receipt-stage" class="receipt-stage">도달 · ZONE 1</span>
             </div>
             <div id="receipt-boss-bar-box" class="receipt-boss-box hidden">
-              <div class="receipt-boss-meta">
-                <span id="receipt-boss-name">방구석 대왕 집모기</span>
-                <div class="receipt-boss-right">
-                  <span id="receipt-bonus-pill" class="receipt-bonus-pill mono hidden">피해 +🧬0</span>
-                  <span id="receipt-boss-remain" class="mono">남은 체력 24%</span>
+              <div class="receipt-boss-row">
+                <canvas id="receipt-boss-portrait" class="receipt-boss-portrait" width="46" height="32"></canvas>
+                <div class="receipt-boss-col">
+                  <div class="receipt-boss-meta">
+                    <span id="receipt-boss-name">방구석 대왕 집모기</span>
+                    <div class="receipt-boss-right">
+                      <span id="receipt-bonus-pill" class="receipt-bonus-pill mono hidden">피해 +🧬0</span>
+                      <span id="receipt-boss-remain" class="mono">남은 체력 24%</span>
+                    </div>
+                  </div>
+                  <div class="receipt-boss-track">
+                    <div id="receipt-boss-fill"></div>
+                  </div>
                 </div>
-              </div>
-              <div class="receipt-boss-track">
-                <div id="receipt-boss-fill"></div>
               </div>
             </div>
             <div class="receipt-grid triple">
@@ -211,7 +222,7 @@
           <div class="home-stage-box">
             <div class="home-stage-top">
               <span id="home-best-record-lbl" class="home-section-lbl">최고 기록 · ZONE 1 (자취방 여름밤)</span>
-              <span id="home-boss-meta" class="home-boss-meta mono">보스 제한 13초</span>
+              <span id="home-boss-meta" class="home-boss-meta mono">보스 제한 14초</span>
             </div>
             <div id="home-stage-chips" class="home-stage-chips"></div>
           </div>
@@ -317,14 +328,14 @@
             <input type="checkbox" id="shake-toggle" checked />
           </label>
           <label class="setting-row">
-            <span>효과음 / 숫자 팝업</span>
+            <span>데미지 / 볼트 숫자 팝업</span>
             <input type="checkbox" id="numbers-toggle" checked />
           </label>
         </div>
         <div class="controls-guide">
           <h3>조작법</h3>
           <ul>
-            <li><strong>마우스 이동</strong>: 모기를 스쳐 잡기 · 우측 패널 클릭으로 실시간 강화</li>
+            <li><strong>마우스 이동</strong>: 모기를 스쳐 잡기 · 우측 아이콘 클릭으로 실시간 강화</li>
             <li><strong>클릭 / SPACE</strong>: 강타 및 고압 펄스 발동</li>
             <li><strong>E</strong>: 추천 강화 1클릭 구매 · <strong>ESC</strong>: 기지 복귀</li>
           </ul>
