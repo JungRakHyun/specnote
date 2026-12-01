@@ -14,22 +14,48 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 {tocHeadings.length > 0 && (
-  <nav aria-label="목차" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4">
-    <h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-2.5">
-      목차
-    </h2>
-    <ul class="space-y-1 text-[13px] max-h-[calc(100vh-16rem)] overflow-y-auto pr-1">
-      {tocHeadings.map((h) => (
-        <li class:list={[h.depth === 3 ? 'pl-3' : '']}>
-          <a
-            href={`#${h.slug}`}
-            data-toc-link={h.slug}
-            class="block rounded-lg py-1.5 px-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug"
-          >
-            {h.text}
-          </a>
-        </li>
-      ))}
+  <nav
+    aria-label="목차"
+    class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+  >
+    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800">
+      <h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+        목차
+      </h2>
+      <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+        {tocHeadings.filter((h) => h.depth === 2).length}개 섹션
+      </span>
+    </div>
+
+    <ul
+      id="desktop-toc-list"
+      class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"
+    >
+      {tocHeadings.map((h) =>
+        h.depth === 2 ? (
+          <li class="pt-1.5 first:pt-0">
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              data-toc-depth="2"
+              class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug"
+            >
+              {h.text}
+            </a>
+          </li>
+        ) : (
+          <li class="ml-2.5 border-l border-slate-200 dark:border-slate-800">
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              data-toc-depth="3"
+              class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug"
+            >
+              {h.text}
+            </a>
+          </li>
+        )
+      )}
     </ul>
   </nav>
 )}
@@ -38,27 +64,62 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
   (() => {
     const links = Array.from(document.querySelectorAll('[data-toc-link]'));
     if (!links.length) return;
-    const headings = links
-      .map((l) => document.getElementById(l.getAttribute('data-toc-link') || ''))
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
       .filter(Boolean);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            links.forEach((l) =>
-              l.classList.remove('bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-700', 'dark:text-blue-300', 'font-semibold')
-            );
-            const active = links.find((l) => l.getAttribute('data-toc-link') === entry.target.id);
-            if (active) {
-              active.classList.add('bg-blue-50', 'dark:bg-blue-950/60', 'text-blue-700', 'dark:text-blue-300', 'font-semibold');
-            }
-          }
-        }
-      },
-      { rootMargin: '-80px 0px -70% 0px' }
-    );
+    if (!items.length) return;
 
-    headings.forEach((h) => observer.observe(h));
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
   })();
 </script>
