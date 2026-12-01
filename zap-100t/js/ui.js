@@ -1130,12 +1130,14 @@ window.ZAP = window.ZAP || {};
         }
       }
 
+      const i18n = window.ZAP.I18N;
       const remaining = Math.max(0, window.ZAP.CONFIG.TARGET_POPULATION - state.data.totalPopKilled);
       if (this.el.stageZoneDot) {
         const zTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[stage.id]) || { accent: '#e5383b' };
         this.el.stageZoneDot.style.background = zTheme.accent;
       }
-      this.el.stageBadge.textContent = `Z${stage.id + 1} · ${stage.name}`;
+      const stName = i18n ? i18n.stageName(stage) : stage.name;
+      this.el.stageBadge.textContent = `Z${stage.id + 1} · ${stName}`;
       this.el.scaleBadge.textContent = `×${fmt(stats.popPerKill)}`;
       if (this.el.stageChipPill && this.lastDisplayedStage >= 0 && stage.id !== this.lastDisplayedStage) {
         this.el.stageChipPill.classList.remove('zone-bump');
@@ -1143,7 +1145,7 @@ window.ZAP = window.ZAP || {};
         this.el.stageChipPill.classList.add('zone-bump');
       }
       this.lastDisplayedStage = stage.id;
-      this.el.remaining.textContent = remaining === 0 ? '0 (멸종 완료!)' : window.ZAP.formatExactPop(remaining);
+      this.el.remaining.textContent = remaining === 0 ? tr('extinctDone') : window.ZAP.formatExactPop(remaining);
       if (this.el.popMiniFill) {
         this.el.popMiniFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
       }
@@ -1155,7 +1157,7 @@ window.ZAP = window.ZAP || {};
       const progressTrack = this.el.stageProgressFill && this.el.stageProgressFill.parentElement;
       if (eng.boss && !eng.boss.dead) {
         this.el.stageProgressFill.style.width = '100%';
-        this.el.stageProgressText.textContent = '보스 교전 중';
+        this.el.stageProgressText.textContent = tr('bossFighting');
         if (progressTrack) {
           progressTrack.classList.add('boss-active');
           progressTrack.classList.remove('near-boss');
@@ -1163,8 +1165,8 @@ window.ZAP = window.ZAP || {};
       } else {
         this.el.stageProgressFill.style.width = `${pct}%`;
         this.el.stageProgressText.textContent = isFast
-          ? `쾌속 보스 ${kills} / ${quota}`
-          : `보스 ${kills} / ${quota}`;
+          ? tr('bossQuotaFast', { k: kills, q: quota })
+          : tr('bossQuota', { k: kills, q: quota });
         if (progressTrack) {
           progressTrack.classList.remove('boss-active');
           progressTrack.classList.toggle('near-boss', pct >= 80);
@@ -1190,8 +1192,8 @@ window.ZAP = window.ZAP || {};
           this.lastBossPortraitKey = themeKey;
           window.ZAP.Renderer.drawBossPortrait(this.el.bossPortraitCanvas, bid);
         }
-        if (this.el.bossTag) this.el.bossTag.textContent = eng.boss.phase2 ? '격노' : 'BOSS';
-        this.el.bossName.textContent = stage.bossName;
+        if (this.el.bossTag) this.el.bossTag.textContent = eng.boss.phase2 ? tr('bossEnrage') : tr('bossTag');
+        this.el.bossName.textContent = i18n ? i18n.bossName(stage) : stage.bossName;
         this.el.bossHpText.textContent = `${fmt(Math.max(0, eng.boss.hp))} / ${fmt(eng.boss.maxHp)}`;
         const hpPct = `${Math.max(0, (eng.boss.hp / eng.boss.maxHp) * 100)}%`;
         this.el.bossHpFill.style.width = hpPct;
@@ -1235,7 +1237,7 @@ window.ZAP = window.ZAP || {};
 
       const ratio = 1 - Math.min(1, eng.empTimer / Math.max(0.01, stats.empCooldown));
       this.el.empProgress.style.strokeDashoffset = (87.96 * (1 - ratio)).toFixed(2);
-      this.el.empTitle.textContent = curW.pulseName;
+      this.el.empTitle.textContent = i18n ? i18n.weaponPulse(curW) : curW.pulseName;
       if (this.el.empIndicator) {
         const ready = eng.empTimer <= 0.02;
         if (this.wasEmpReady && !ready) {
@@ -1291,6 +1293,7 @@ window.ZAP = window.ZAP || {};
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
       const fmt = window.ZAP.formatNum;
+      const i18n = window.ZAP.I18N;
 
       this.el.metaDnaDisplay.textContent = fmt(state.data.dna);
 
@@ -1300,8 +1303,15 @@ window.ZAP = window.ZAP || {};
       const bTime = state.getBossTimeBonus();
       const drones = state.getMetaLevel('metaDrones');
       const startW = cfg.WEAPON_TIERS[state.getStartWeaponTier()];
-      this.el.metaSummaryBar.innerHTML =
-        `화력 ×${dmgX} · 보스 +${bTime}초 · 시작 ${startW.tag} / ${BOLT_MINI_SVG}${startV} · 수익 ×${ecoX} · 드론 ${drones}기`;
+      this.el.metaSummaryBar.innerHTML = tr('metaSummary', {
+        dmg: dmgX,
+        sec: bTime,
+        tag: startW.tag,
+        ico: BOLT_MINI_SVG,
+        volt: startV,
+        eco: ecoX,
+        drones,
+      });
 
       let totalMetaLv = 0;
       let totalMetaMax = 0;
@@ -1337,22 +1347,25 @@ window.ZAP = window.ZAP || {};
         card.style.setProperty('--meta-col', mu.color || 'var(--ink)');
         if (animateIn) card.style.setProperty('--stagger-i', idx);
         const iconMarkup = META_ICON_SVGS[mu.id] || `<span class="mono">${mu.icon}</span>`;
+        const mName = i18n ? i18n.metaName(mu) : mu.name;
+        const mDesc = i18n ? i18n.metaDesc(mu) : mu.desc;
+        const mEff = i18n ? i18n.metaEffect(mu, lv) : mu.effectText(lv);
         card.innerHTML = `
           <div>
             <div class="meta-card-top">
               <span class="meta-icon-box">${iconMarkup}</span>
               <div class="meta-card-titles">
                 <div class="meta-card-name-row">
-                  <span class="meta-card-name">${mu.name}</span>
+                  <span class="meta-card-name">${mName}</span>
                   <span class="meta-lv-label mono">Lv.${lv}/${mu.maxLevel}</span>
                 </div>
                 <div class="meta-pips">${pips.join('')}</div>
               </div>
             </div>
-            <p class="meta-desc">${mu.desc}</p>
+            <p class="meta-desc">${mDesc}</p>
           </div>
           <div class="meta-card-footer">
-            <span class="meta-effect mono">${mu.effectText(lv)}</span>
+            <span class="meta-effect mono">${mEff}</span>
             <button type="button" class="meta-buy-btn" ${maxed || !canBuy ? 'disabled' : ''}>
               ${maxed ? 'MAX' : `${DNA_MINI_SVG}<span>${fmt(cost)}</span>`}
             </button>
@@ -1366,6 +1379,7 @@ window.ZAP = window.ZAP || {};
             if (state.buyMeta(mu.id)) {
               this.lastPurchasedMetaId = mu.id;
               window.ZAP.Audio.playUpgrade(mu.id === 'metaStartWeapon');
+              window.ZAP.Engine._checkAchievements();
               if (this.el.metaWalletChip) {
                 this.el.metaWalletChip.classList.remove('bump');
                 void this.el.metaWalletChip.offsetWidth;
@@ -1389,6 +1403,7 @@ window.ZAP = window.ZAP || {};
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
       const fmt = window.ZAP.formatNum;
+      const i18n = window.ZAP.I18N;
       const idx = Math.max(0, Math.min(cfg.STAGES.length - 1, stageIdx));
       this.previewStageId = idx;
 
@@ -1407,21 +1422,25 @@ window.ZAP = window.ZAP || {};
       }
       if (this.el.homeBossPreviewTag) {
         this.el.homeBossPreviewTag.textContent = !unlocked
-          ? `Z${idx + 1} LOCKED`
+          ? tr('lockedTag', { n: idx + 1 })
           : idx === bestIdx
-            ? `Z${idx + 1} TARGET`
+            ? tr('targetTag', { n: idx + 1 })
             : cleared
-              ? `Z${idx + 1} CLEAR`
+              ? tr('clearTag', { n: idx + 1 })
               : `Z${idx + 1}`;
         this.el.homeBossPreviewTag.style.background = !unlocked ? 'var(--surface-muted)' : bTheme.tagBg;
         this.el.homeBossPreviewTag.style.color = !unlocked ? 'var(--ink-soft)' : bTheme.tagInk;
       }
       if (this.el.homeBossPreviewName) {
-        this.el.homeBossPreviewName.textContent = st.bossName;
+        this.el.homeBossPreviewName.textContent = i18n ? i18n.bossName(st) : st.bossName;
       }
       if (this.el.homeBossPreviewStats) {
         const rewardDna = Math.floor((st.bossDna || 50) * dnaMult);
-        this.el.homeBossPreviewStats.innerHTML = `${st.bossTimeLimit + bonusSec}초 · +${DNA_MINI_SVG}${fmt(rewardDna)}`;
+        this.el.homeBossPreviewStats.innerHTML = tr('bossPreviewStats', {
+          s: st.bossTimeLimit + bonusSec,
+          ico: DNA_MINI_SVG,
+          dna: fmt(rewardDna),
+        });
       }
       if (this.el.homeStageChips) {
         Array.from(this.el.homeStageChips.children).forEach((el, i) => {
@@ -1434,10 +1453,25 @@ window.ZAP = window.ZAP || {};
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
       const fmt = window.ZAP.formatNum;
+      const i18n = window.ZAP.I18N;
+
+      const achTotal = (cfg.ACHIEVEMENTS || []).length;
+      const achBonus = state.getAchievementBonus();
+      if (this.el.trophyCountChip) {
+        this.el.trophyCountChip.textContent = `${achBonus.count}/${achTotal}`;
+      }
+
+      const protocol = state.getProtocol();
+      if (this.el.homeProtocolPill) {
+        this.el.homeProtocolPill.classList.toggle('hidden', protocol <= 1);
+        if (protocol > 1) {
+          this.el.homeProtocolPill.textContent = tr('protocolBanner', { rom: i18n ? i18n.roman(protocol) : protocol });
+        }
+      }
 
       const remaining = Math.max(0, cfg.TARGET_POPULATION - state.data.totalPopKilled);
       this.el.homeRemainingChip.textContent =
-        remaining === 0 ? '멸종 완료!' : `남은 모기 ${window.ZAP.formatExactPop(remaining)}`;
+        remaining === 0 ? tr('extinctDoneShort') : tr('remainingChip', { pop: window.ZAP.formatExactPop(remaining) });
       if (this.el.homeGlobalFill) {
         this.el.homeGlobalFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
       }
@@ -1445,7 +1479,7 @@ window.ZAP = window.ZAP || {};
       const startTier = state.getStartWeaponTier();
       const startW = cfg.WEAPON_TIERS[startTier] || cfg.WEAPON_TIERS[0];
       window.ZAP.Renderer.drawWeaponThumb(this.el.homeWeaponCanvas, startTier);
-      this.el.homeStartTierTag.textContent = `시작 ${startW.tag}`;
+      this.el.homeStartTierTag.textContent = tr('startTag', { tag: startW.tag });
 
       const showReceipt = run && (run.outcome === 'boss_escaped' || run.outcome === 'manual_retreat');
       this.el.homeHeroBlock.classList.toggle('hidden', !!showReceipt);
@@ -1453,25 +1487,27 @@ window.ZAP = window.ZAP || {};
 
       if (showReceipt) {
         const isEscaped = run.outcome === 'boss_escaped';
-        this.el.receiptBadge.textContent = isEscaped ? 'TIME UP · 보스 도주' : '기지 복귀';
+        this.el.receiptBadge.textContent = isEscaped ? tr('receiptEscaped') : tr('receiptRetreat');
         this.el.receiptBadge.classList.toggle('retreat', !isEscaped);
         this.el.receiptNewRecord.classList.toggle('hidden', !run.isNewRecord);
 
         const endSt = cfg.STAGES[run.endStage] || cfg.STAGES[0];
-        this.el.receiptStage.textContent = `도달 · ZONE ${endSt.id + 1} (${endSt.name})`;
+        const endStName = i18n ? i18n.stageName(endSt) : endSt.name;
+        this.el.receiptStage.textContent = tr('receiptStage', { n: endSt.id + 1, name: endStName });
 
         if (isEscaped) {
           this.el.receiptBossBarBox.classList.remove('hidden');
           const bid = run.bossStageId !== undefined ? run.bossStageId : endSt.id;
+          const bossSt = cfg.STAGES[bid] || endSt;
           if (this.el.receiptBossPortrait) {
             window.ZAP.Renderer.drawBossPortrait(this.el.receiptBossPortrait, bid);
           }
-          this.el.receiptBossName.textContent = run.bossName || endSt.bossName;
-          this.el.receiptBossRemain.textContent = `남은 체력 ${run.bossRemainingPct}%`;
+          this.el.receiptBossName.textContent = i18n ? i18n.bossName(bossSt) : (run.bossName || bossSt.bossName);
+          this.el.receiptBossRemain.textContent = tr('receiptBossRemain', { pct: run.bossRemainingPct });
           this.el.receiptBossFill.style.width = `${Math.max(2, Math.min(100, run.bossRemainingPct))}%`;
           if (run.bossBonusDna > 0) {
             this.el.receiptBonusPill.classList.remove('hidden');
-            this.el.receiptBonusPill.innerHTML = `피해 +${DNA_MINI_SVG}${fmt(run.bossBonusDna)}`;
+            this.el.receiptBonusPill.innerHTML = tr('receiptBonus', { ico: DNA_MINI_SVG, n: fmt(run.bossBonusDna) });
           } else {
             this.el.receiptBonusPill.classList.add('hidden');
           }
@@ -1480,21 +1516,22 @@ window.ZAP = window.ZAP || {};
         }
 
         this._animateReceiptCounts(run.kills || 0, run.dnaEarned || 0, run.maxCombo || 0);
-        this.el.btnStartRunLabel.textContent = isEscaped ? '다시 도전!' : '재출격!';
+        this.el.btnStartRunLabel.textContent = isEscaped ? tr('ctaRetry') : tr('ctaRelaunch');
       } else {
-        this.el.btnStartRunLabel.textContent = '출격!';
+        this.el.btnStartRunLabel.textContent = tr('ctaLaunch');
       }
 
       const bestIdx = state.data.unlockedStage || 0;
       const bestStage = cfg.STAGES[bestIdx] || cfg.STAGES[0];
+      const bestStName = i18n ? i18n.stageName(bestStage) : bestStage.name;
       const bonusSec = state.getBossTimeBonus();
       const clearedCount = state.data.stageBossDefeated.filter(Boolean).length;
       this.el.homeBestRecordLbl.textContent = clearedCount > 0
-        ? `최고 기록 · ZONE ${bestIdx + 1} (${bestStage.name})`
-        : `목표 · ZONE 1 (${bestStage.name})`;
+        ? tr('bestRecord', { n: bestIdx + 1, name: bestStName })
+        : tr('goalZone1', { name: bestStName });
       this.el.homeBossMeta.textContent = clearedCount > 0
-        ? `클리어 구역 쾌속 돌파 · 제한 ${bestStage.bossTimeLimit + bonusSec}초`
-        : `보스 제한 ${bestStage.bossTimeLimit + bonusSec}초`;
+        ? tr('bossMetaCleared', { s: bestStage.bossTimeLimit + bonusSec })
+        : tr('bossMetaBase', { s: bestStage.bossTimeLimit + bonusSec });
 
       this.el.homeStageChips.innerHTML = '';
       cfg.STAGES.forEach((st, idx) => {
@@ -1509,11 +1546,12 @@ window.ZAP = window.ZAP || {};
         const rightHtml = !unlocked
           ? LOCK_MINI_SVG
           : fast
-            ? `${BOLT_MINI_SVG}쾌속`
+            ? `${BOLT_MINI_SVG}${tr('fastLabel')}`
             : cleared
               ? '✓'
               : `${st.bossTimeLimit + bonusSec}s`;
-        pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>Z${idx + 1} ${st.shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
+        const shortName = i18n ? i18n.stageShort(st) : st.shortName;
+        pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>Z${idx + 1} ${shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
         pill.addEventListener('pointerenter', () => {
           window.ZAP.Audio.playUiHover();
           this.renderHomeBossPreview(idx);
@@ -1528,12 +1566,51 @@ window.ZAP = window.ZAP || {};
       });
       this.renderHomeBossPreview(bestIdx);
 
+      // 3 Run Loadout Doctrines
+      if (this.el.homeDoctrineChips && cfg.DOCTRINES) {
+        const activeDoc = state.getDoctrine();
+        if (this.el.homeDoctrineDesc && activeDoc) {
+          this.el.homeDoctrineDesc.textContent = i18n ? i18n.doctrineBadge(activeDoc) : activeDoc.summary;
+        }
+        this.el.homeDoctrineChips.innerHTML = '';
+        for (const doc of cfg.DOCTRINES) {
+          const isSel = activeDoc && activeDoc.id === doc.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `doctrine-chip${isSel ? ' active' : ''}`;
+          btn.style.setProperty('--doc-col', doc.color || 'var(--accent-volt)');
+          const dName = i18n ? i18n.doctrineName(doc) : doc.name;
+          btn.innerHTML = `<span class="doc-dot" style="background:${doc.color}"></span><span class="doc-name">${dName}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.ZAP.Audio.unlock();
+            window.ZAP.Audio.playUiClick('toggle');
+            if (state.setDoctrine(doc.id)) {
+              this.renderHome(run);
+            }
+          });
+          this.el.homeDoctrineChips.appendChild(btn);
+        }
+      }
+
+      // Extinction Protocol II–V Ascension CTA (only once Z6 Boss or 100T cleared!)
+      if (this.el.btnAscendProtocol) {
+        const canAsc = state.canAscendProtocol();
+        this.el.btnAscendProtocol.classList.toggle('hidden', !canAsc);
+        if (canAsc) {
+          const nextRom = i18n ? i18n.roman(protocol + 1) : String(protocol + 1);
+          if (this.el.btnAscendLabel) this.el.btnAscendLabel.textContent = tr('protocolAscendBtn', { rom: nextRom });
+          if (this.el.btnAscendSub) this.el.btnAscendSub.textContent = tr('protocolAscendTip');
+        }
+      }
+
       const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
       const startV = fmt(state.getStartVolts());
       const drones = state.getMetaLevel('metaDrones');
-      const dronePart = drones > 0 ? ` · 드론 ${drones}` : '';
+      const dronePart = drones > 0 ? tr('dronePart', { n: drones }) : '';
+      const achPart = achBonus.dmgPct > 0 ? tr('achPart', { pct: achBonus.dmgPct }) : '';
       this.el.homePowerStrip.innerHTML =
-        `<span>영구 화력 ×${dmgX} · 보스 +${bonusSec}초${dronePart}</span><span>시작 ${startW.tag} · ${BOLT_MINI_SVG}${startV}</span>`;
+        `<span>${tr('powerStripLeft', { dmg: dmgX, sec: bonusSec, drone: dronePart, ach: achPart })}</span><span>${tr('powerStripRight', { tag: startW.tag, ico: BOLT_MINI_SVG, volt: startV })}</span>`;
     },
 
     _animateReceiptCounts(targetKills, targetDna, targetCombo) {
@@ -1548,7 +1625,7 @@ window.ZAP = window.ZAP || {};
         const k = Math.round(targetKills * eased);
         const d = Math.round(targetDna * eased);
         const c = Math.round(targetCombo * eased);
-        if (this.el.receiptKills) this.el.receiptKills.textContent = `${fmt(k)}마리`;
+        if (this.el.receiptKills) this.el.receiptKills.textContent = tr('receiptKillsVal', { n: fmt(k) });
         if (this.el.receiptDna) this.el.receiptDna.innerHTML = `+${DNA_MINI_SVG}${fmt(d)}`;
         if (this.el.receiptCombo) this.el.receiptCombo.textContent = `${c}`;
         const step = Math.floor(p * 6);
@@ -1601,6 +1678,7 @@ window.ZAP = window.ZAP || {};
       if (!this.el.dockTooltip || !this.hoveredNodeId) return;
       const state = window.ZAP.State;
       const fmt = window.ZAP.formatNum;
+      const i18n = window.ZAP.I18N;
       const id = this.hoveredNodeId;
       const node = state.nodeMap[id];
       if (!node) {
@@ -1613,7 +1691,7 @@ window.ZAP = window.ZAP || {};
       const cost = state.getNodeCost(id);
 
       if (this.el.dttBranch) {
-        this.el.dttBranch.textContent = BRANCH_LABELS[node.branch] || '강화';
+        this.el.dttBranch.textContent = i18n ? i18n.branchLabel(node.branch) : node.branch;
       }
       if (this.el.dttKey) {
         if (id === 'weaponTier') {
@@ -1628,31 +1706,33 @@ window.ZAP = window.ZAP || {};
         const curW = state.getWeaponTier();
         const nextW = state.getNextWeaponTier();
         const lockReason = state.getWeaponEvolutionLockReason();
-        this.el.dttName.textContent = nextW ? `${curW.name} → ${nextW.shortName}` : curW.name;
+        const curName = i18n ? i18n.weaponName(curW) : curW.name;
+        const nextShort = nextW ? (i18n ? i18n.weaponShort(nextW) : nextW.shortName) : '';
+        this.el.dttName.textContent = nextW ? `${curName} → ${nextShort}` : curName;
         this.el.dttLv.textContent = curW.tag;
-        this.el.dttEffect.textContent = node.effectText(lv);
+        this.el.dttEffect.textContent = i18n ? i18n.skillEffect(node, lv) : node.effectText(lv);
         this.el.dttCost.className = 'dtt-cost mono';
         if (!nextW) {
-          this.el.dttCost.textContent = '최종 진화 완료';
+          this.el.dttCost.textContent = tr('dttFinalMax');
         } else if (lockReason) {
           this.el.dttCost.innerHTML = `${LOCK_MINI_SVG} ${lockReason} (${BOLT_MINI_SVG}${fmt(cost)})`;
           this.el.dttCost.classList.add('locked');
         } else if (state.canAffordNode(id)) {
-          this.el.dttCost.innerHTML = `클릭해 진화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
+          this.el.dttCost.innerHTML = tr('dttClickEvolve', { ico: BOLT_MINI_SVG, cost: fmt(cost) });
           this.el.dttCost.classList.add('ready');
         } else {
-          this.el.dttCost.innerHTML = `필요 비용 · ${BOLT_MINI_SVG}${fmt(cost)}`;
+          this.el.dttCost.innerHTML = tr('dttNeedCost', { ico: BOLT_MINI_SVG, cost: fmt(cost) });
         }
       } else {
         const unlocked = state.isNodeUnlocked(id);
         const lockReason = state.getNodeLockReason(id);
         const affordable = unlocked && !maxed && state.canAffordNode(id);
-        this.el.dttName.textContent = node.name;
+        this.el.dttName.textContent = i18n ? i18n.skillName(node) : node.name;
         this.el.dttLv.textContent = `Lv.${lv}/${node.maxLevel}`;
-        this.el.dttEffect.textContent = node.effectText(lv);
+        this.el.dttEffect.textContent = i18n ? i18n.skillEffect(node, lv) : node.effectText(lv);
         this.el.dttCost.className = 'dtt-cost mono';
         if (maxed) {
-          this.el.dttCost.textContent = '최고 레벨 달성';
+          this.el.dttCost.textContent = tr('dttMaxed');
         } else if (!unlocked) {
           this.el.dttCost.innerHTML = `${LOCK_MINI_SVG} ${lockReason}`;
           this.el.dttCost.classList.add('locked');
@@ -1660,14 +1740,14 @@ window.ZAP = window.ZAP || {};
           if (this.buyMode === 'max') {
             const mb = this._calcMaxBuy(id);
             this.el.dttCost.innerHTML = mb.count > 1
-              ? `클릭해 +${mb.count} 구매 · ${BOLT_MINI_SVG}${fmt(mb.volts)}`
-              : `클릭해 강화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
+              ? tr('dttClickMulti', { n: mb.count, ico: BOLT_MINI_SVG, cost: fmt(mb.volts) })
+              : tr('dttClickBuy', { ico: BOLT_MINI_SVG, cost: fmt(cost) });
           } else {
-            this.el.dttCost.innerHTML = `클릭해 강화 · ${BOLT_MINI_SVG}${fmt(cost)}`;
+            this.el.dttCost.innerHTML = tr('dttClickBuy', { ico: BOLT_MINI_SVG, cost: fmt(cost) });
           }
           this.el.dttCost.classList.add('ready');
         } else {
-          this.el.dttCost.innerHTML = `필요 비용 · ${BOLT_MINI_SVG}${fmt(cost)}`;
+          this.el.dttCost.innerHTML = tr('dttNeedCost', { ico: BOLT_MINI_SVG, cost: fmt(cost) });
         }
       }
 
@@ -1692,8 +1772,10 @@ window.ZAP = window.ZAP || {};
       if (!this.el.dockList) return;
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
+      const i18n = window.ZAP.I18N;
       const curTier = state.getSkillLevel('weaponTier');
       const theme = state.data.settings.theme === 'dark' ? 'dark' : 'light';
+      const lang = i18n ? i18n.getLang() : 'ko';
 
       const weaponKey = `${curTier}|${theme}`;
       if (this.el.dockWeaponCanvas && (force || weaponKey !== this.lastDockWeaponKey)) {
@@ -1701,7 +1783,7 @@ window.ZAP = window.ZAP || {};
         window.ZAP.Renderer.drawWeaponThumb(this.el.dockWeaponCanvas, curTier);
       }
 
-      let sig = `${this.buyMode}|${theme}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|${this.lastPurchasedSkillId || ''}|`;
+      let sig = `${this.buyMode}|${theme}|${lang}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|${this.lastPurchasedSkillId || ''}|`;
       for (const n of cfg.SKILL_NODES) {
         if (n.id === 'weaponTier') continue;
         const lv = state.getSkillLevel(n.id);
@@ -1730,6 +1812,7 @@ window.ZAP = window.ZAP || {};
         const affordable = unlocked && !maxed && state.canAffordNode(node.id);
         const branchCol = cfg.BRANCH_COLORS[node.branch] || 'var(--ink)';
         const maxInfo = (this.buyMode === 'max' && affordable) ? this._calcMaxBuy(node.id) : null;
+        const skillLabel = i18n ? i18n.skillName(node) : node.name;
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1740,7 +1823,7 @@ window.ZAP = window.ZAP || {};
         if (poppedId === node.id) cls += ' tile-pop';
         btn.className = cls;
         btn.style.setProperty('--branch-col', branchCol);
-        btn.setAttribute('aria-label', node.name);
+        btn.setAttribute('aria-label', skillLabel);
 
         const pct = Math.min(100, Math.round((lv / node.maxLevel) * 100));
         const svgMarkup = SKILL_ICON_SVGS[node.id] || `<span class="mono" style="font-size:16px;font-weight:900;">${node.icon}</span>`;
@@ -1791,7 +1874,7 @@ window.ZAP = window.ZAP || {};
             eng.spawnText(
               eng.width * 0.5,
               Math.max(96, eng.height * 0.24),
-              `${node.name} +${bought}!`,
+              `${skillLabel} +${bought}!`,
               '#ffca00',
               17,
               true

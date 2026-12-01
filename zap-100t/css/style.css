@@ -130,7 +130,9 @@ body.on-meta #onboarding-hint {
 
 body.on-home #meta-screen,
 body.in-run #home-overlay,
-body.in-run #meta-screen {
+body.in-run #meta-screen,
+body.in-run .home-only-btn,
+body.on-meta .home-only-btn {
   display: none !important;
 }
 
@@ -538,6 +540,16 @@ body.on-home .dna-pill:active { transform: translate(1.5px, 1.5px); box-shadow: 
 }
 .toast.boss { background: var(--accent-red); color: #ffffff; border-color: #141414; }
 .toast.gold { background: var(--accent-volt); color: #141414; border-color: #141414; }
+.toast.trophy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-volt);
+  color: #141414;
+  border: 2.2px solid #141414;
+  box-shadow: 3.5px 3.5px 0 #141414;
+  animation: toastIn 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), toastOut 0.24s ease 2.72s forwards;
+}
 @keyframes toastIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes toastOut { to { opacity: 0; transform: translateX(-6px); } }
 
@@ -670,7 +682,7 @@ body.fever-active #fever-fill {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 64px 20px 24px;
+  padding: 58px 20px 18px;
   background: rgba(246, 245, 240, 0.72);
   backdrop-filter: blur(2px);
 }
@@ -681,16 +693,17 @@ body.fever-active #fever-fill {
 
 .home-card {
   position: relative;
-  width: min(580px, 100%);
+  width: min(588px, 100%);
+  max-height: calc(100vh - 78px);
+  overflow-y: auto;
   background: var(--surface);
   border: 2.5px solid var(--ink);
   border-radius: 18px;
   box-shadow: 8px 8px 0 var(--shadow-ink);
-  padding: 25px 26px 22px;
+  padding: 20px 24px 18px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  overflow: hidden;
+  gap: 11px;
   animation: modalCardIn 0.2s cubic-bezier(0.2, 1.25, 0.4, 1);
 }
 .home-card::before {
@@ -710,7 +723,7 @@ body.fever-active #fever-fill {
 .home-brand-wrap {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .home-brand-row {
@@ -719,6 +732,23 @@ body.fever-active #fever-fill {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.home-brand-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-protocol-pill {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--accent-red);
+  color: #ffffff;
+  border: 1.5px solid #141414;
+  letter-spacing: 0.05em;
 }
 
 .home-global-bar {
@@ -758,14 +788,14 @@ body.fever-active #fever-fill {
 .home-hero-grid {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 6px 2px;
+  gap: 16px;
+  padding: 2px 0;
 }
 
 .home-hero-emblem {
-  width: 90px;
+  width: 86px;
   flex-shrink: 0;
-  padding: 9px 6px 7px;
+  padding: 8px 6px 6px;
   border-radius: 13px;
   background: radial-gradient(circle at 50% 42%, var(--surface) 0%, var(--paper) 82%);
   border: 2.2px solid var(--ink);
@@ -773,10 +803,10 @@ body.fever-active #fever-fill {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
-.home-hero-emblem canvas { width: 72px; height: 58px; display: block; }
+.home-hero-emblem canvas { width: 68px; height: 54px; display: block; }
 
 #home-start-tier-tag {
   font-size: 10px;
@@ -790,11 +820,11 @@ body.fever-active #fever-fill {
 .home-hero-copy { flex: 1; min-width: 0; }
 
 .home-title {
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 900;
-  line-height: 1.24;
+  line-height: 1.22;
   letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   word-break: keep-all;
 }
 
@@ -985,13 +1015,109 @@ body.fever-active #fever-fill {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 11px;
+  padding: 6px 11px;
   border-radius: 9px;
   background: var(--paper);
   border: 1.8px solid var(--ink);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--ink);
+}
+
+/* Run Loadout Doctrines (3 Distinct Builds Right on Home!) */
+.home-doctrine-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.home-doctrine-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.home-doctrine-desc {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.4px solid var(--ink-faint);
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+.home-doctrine-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.doctrine-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1.8px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+}
+.doctrine-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 2.5px 2.5px 0 var(--shadow-ink);
+}
+.doctrine-chip.active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--doc-col, var(--accent-volt));
+}
+.doc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.4px solid #141414;
+  flex-shrink: 0;
+}
+.doctrine-chip.active .doc-dot {
+  border-color: var(--surface);
+}
+.doc-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Extinction Protocol II–V Ascension CTA */
+.home-ascend-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 2.3px solid #141414;
+  background: linear-gradient(90deg, var(--accent-red), #f59e0b);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 900;
+  box-shadow: 3.5px 3.5px 0 #141414;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.home-ascend-btn:hover { transform: translate(-1.5px, -1.5px); box-shadow: 5px 5px 0 #141414; }
+.home-ascend-btn:active { transform: translate(1.5px, 1.5px); box-shadow: 1.5px 1.5px 0 #141414; }
+.home-ascend-btn span.mono {
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.94;
 }
 
 .home-cta-row.dual {
@@ -1917,7 +2043,125 @@ body.fever-active #fever-fill {
 .victory-dialog { text-align: center; }
 .victory-badge { display: inline-block; padding: 4px 12px; border-radius: 6px; background: var(--accent-volt); border: 2px solid #141414; color: #141414; font-size: 12px; font-weight: 800; margin-bottom: 12px; }
 .victory-sub { font-size: 13.5px; color: var(--ink-soft); margin: 8px 0 18px; line-height: 1.5; }
-.victory-actions { display: flex; justify-content: center; }
+.victory-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+/* ================= MASTERY TROPHIES MODAL (16 STEAM-STYLE ACHIEVEMENTS) ================= */
+.trophies-dialog {
+  width: min(740px, 94vw);
+  border-top-color: var(--accent-volt);
+}
+.trophies-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.trophies-bonus-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1.8px solid var(--ink);
+}
+.trophies-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.trophies-bonus-val {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-volt);
+  color: #141414;
+  border: 1.5px solid #141414;
+}
+.trophies-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.trophy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 9px;
+  border-radius: 10px;
+  border: 1.8px solid var(--ink);
+  background: var(--surface);
+  transition: transform 0.1s ease;
+}
+.trophy-card.unlocked {
+  border-top: 4px solid var(--accent-emerald);
+  box-shadow: 2.5px 2.5px 0 var(--shadow-ink);
+}
+.trophy-card.locked {
+  background: var(--paper);
+  border-style: dashed;
+  opacity: 0.56;
+}
+.trophy-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.trophy-ico-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.trophy-card.unlocked .trophy-ico-box {
+  background: color-mix(in srgb, var(--accent-volt) 22%, var(--surface));
+}
+.trophy-status {
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.trophy-card.unlocked .trophy-status {
+  background: var(--accent-emerald);
+  color: #141414;
+  border: 1.4px solid #141414;
+}
+.trophy-card.locked .trophy-status {
+  color: var(--ink-soft);
+}
+.trophy-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.trophy-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+@media (max-width: 720px) {
+  .trophies-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 900px) {
   #upgrade-dock { right: 8px; width: 48px; }

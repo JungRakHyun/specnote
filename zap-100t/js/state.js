@@ -408,7 +408,7 @@ window.ZAP.formatExactPop = function formatExactPop(n) {
     getWeaponEvolutionLockReason() {
       const next = this.getNextWeaponTier();
       if (!next) return '';
-      const t = window.ZAP.t;
+      const t = window.ZAP.t || ((k) => k);
       const I = window.ZAP.I18N;
       const reasons = [];
       if (next.reqStage !== undefined && this.data.unlockedStage < next.reqStage) {
@@ -432,7 +432,7 @@ window.ZAP.formatExactPop = function formatExactPop(n) {
     getNodeLockReason(id) {
       const node = this.nodeMap[id];
       if (!node) return '';
-      const t = window.ZAP.t;
+      const t = window.ZAP.t || ((k) => k);
       const I = window.ZAP.I18N;
       if (node.minWeaponTier !== undefined && this.getSkillLevel('weaponTier') < node.minWeaponTier) {
         const reqW = window.ZAP.CONFIG.WEAPON_TIERS[node.minWeaponTier];
