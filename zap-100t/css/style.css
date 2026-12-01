@@ -1728,7 +1728,7 @@ body.fever-active #fever-fill {
   position: fixed;
   right: 80px;
   top: 120px;
-  width: 232px;
+  width: 266px;
   padding: 10px 12px;
   background: var(--surface);
   color: var(--ink);

@@ -381,6 +381,10 @@ window.ZAP = window.ZAP || {};
       if (this.el.helpBtn) this.el.helpBtn.title = tr('settingsTitle');
       if (this.el.btnBuyMode) this.el.btnBuyMode.title = isEn ? 'Toggle Buy Mode (TAB)' : '구매 수량 전환 (TAB)';
       if (this.el.empIndicator) this.el.empIndicator.title = isEn ? 'Click / SPACE Slam' : '클릭 / SPACE 강타';
+      if (this.el.voltPill) this.el.voltPill.title = isEn ? 'In-run combat currency (right-edge upgrades)' : '이번 판 전투 화폐 (우측 실시간 강화)';
+      if (this.el.dnaPill) this.el.dnaPill.title = isEn ? 'Permanent upgrade currency (persists across runs)' : '영구 강화 화폐 (판이 끝나도 유지됨)';
+      const popMiniPill = document.querySelector('.pop-mini-pill');
+      if (popMiniPill) popMiniPill.title = isEn ? 'Remaining mosquitoes out of 100 Trillion' : '전 세계 100조 마리 남은 모기';
 
       if (this.el.hintTextA) this.el.hintTextA.textContent = tr('onboardingA');
       if (this.el.hintTextB) this.el.hintTextB.textContent = tr('onboardingB');

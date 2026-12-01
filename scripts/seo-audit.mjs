@@ -150,6 +150,49 @@ for (const file of files) {
     }
   }
 
+  // 12. 가독성 자동 검사 (가격 백틱 남용, 소제목 긴 대시 남발, 벽돌 문단, 과밀 6열 이상 표)
+  const bodyNoCodeBlocks = body.replace(/```[\s\S]*?```/g, '');
+
+  // 12-1. 가격/금액에 백틱(`$20`, `₩29,000`, `월 $20`) 남용 감지
+  const priceBackticks = bodyNoCodeBlocks.match(/`[^`\r\n]{0,18}(?:[$₩]\s?\d|원\b)[^`\r\n]{0,18}`/g);
+  if (priceBackticks && priceBackticks.length > 0) {
+    warnings.push(
+      `가격/금액에 인라인 코드 백틱 사용 감지 (${priceBackticks.slice(0, 4).join(', ')}) → 일반 텍스트로 표기하세요.`
+    );
+  }
+
+  // 12-2. 소제목(H2/H3)에 긴 대시(—) 남발 감지 (3개 이상)
+  const headingEmDashes = (bodyNoCodeBlocks.match(/^#{2,3}\s+.*—.+$/gm) || []);
+  if (headingEmDashes.length >= 3) {
+    warnings.push(
+      `소제목(H2/H3)에 긴 대시(—)가 ${headingEmDashes.length}회 반복됩니다 → 간결한 소제목으로 정리하세요.`
+    );
+  }
+
+  // 12-3. 벽돌 문단 감지 (일반 본문 단락 360자 초과)
+  const paragraphs = bodyNoCodeBlocks
+    .split(/\r?\n\r?\n+/)
+    .map((p) => p.trim())
+    .filter(
+      (p) =>
+        p &&
+        !/^(import\s|#{1,6}\s|\||[-*+]\s|\d+\.\s|<|>)/.test(p)
+    );
+  const wallParagraphs = paragraphs.filter((p) => p.replace(/<[^>]+>/g, '').length > 360);
+  if (wallParagraphs.length > 0) {
+    warnings.push(
+      `긴 벽돌 문단 ${wallParagraphs.length}개 감지 (360자 초과) → 2~3문장 단위로 줄바꿈하거나 불릿으로 나누세요.`
+    );
+  }
+
+  // 12-4. 가로 6열 이상 과밀 표 감지
+  const tableHeaderLines = bodyNoCodeBlocks.match(/^\|(?:\s*:?-{2,}:?\s*\|){6,}\s*$/gm) || [];
+  if (tableHeaderLines.length > 0) {
+    warnings.push(
+      `가로 6열 이상 과밀 비교표 ${tableHeaderLines.length}개 감지 → 4~5열(행=제품, 열=핵심항목)로 압축하세요.`
+    );
+  }
+
   if (issues.length === 0 && warnings.length === 0) {
     console.log(`✅ ${file} — 통과 (${plainBody.length}자, H2 ${h2Matches.length}개, 출처 ${externalUrls.length}건)`);
   } else {
