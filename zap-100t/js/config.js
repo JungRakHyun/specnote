@@ -3,6 +3,55 @@ window.ZAP = window.ZAP || {};
 
 window.ZAP.CONFIG = {
   TARGET_POPULATION: 100_000_000_000_000, // 100조 마리
+  MAX_PROTOCOL: 5,
+
+  // 3 Distinct Run Loadout Doctrines (Zero mid-run popups — pick right on Home!)
+  DOCTRINES: [
+    {
+      id: 'storm',
+      name: '고압 과부하',
+      nameEn: 'High Voltage',
+      color: '#ffca00',
+      summary: '연쇄 +2 · 치명 +8% · 펄스 -18%',
+      summaryEn: 'Chain +2 · Crit +8% · Pulse -18%',
+    },
+    {
+      id: 'demolition',
+      name: '연쇄 폭파단',
+      nameEn: 'Demolition Squad',
+      color: '#e5383b',
+      summary: '폭탄 ×2.2 · 카운터/폭탄 +45% · 보스 +3초',
+      summaryEn: 'Bombs ×2.2 · Counter/Bomb +45% · Boss +3s',
+    },
+    {
+      id: 'swarmDrone',
+      name: '자율 드론대',
+      nameEn: 'Drone Wing',
+      color: '#0096c7',
+      summary: '드론 ×1.75 · 포탑 +50% · 수익 +18%',
+      summaryEn: 'Drones ×1.75 · Turrets +50% · Yield +18%',
+    },
+  ],
+
+  // 16 Curated Steam-Ready Mastery Achievements (+4% DMG & +3% DNA each!)
+  ACHIEVEMENTS: [
+    { id: 'first_blood', icon: 'zap', name: '첫 모기 박멸', nameEn: 'First Swat', desc: '모기 1마리 처치', descEn: 'Exterminate your first mosquito' },
+    { id: 'boss_z1', icon: 'boss', name: '자취방 평화 수호', nameEn: 'Studio Peacekeeper', desc: 'Z1 방구석 대왕 집모기 격파', descEn: 'Defeat Z1 Bedroom Blood King' },
+    { id: 'boss_z3', icon: 'boss', name: '논두렁의 악몽', nameEn: 'Wetland Nightmare', desc: 'Z3 논두렁 아디다스 산모기 격파', descEn: 'Defeat Z3 Wetland Tiger Adidas' },
+    { id: 'boss_z6', icon: 'crown', name: '오메가 학살자', nameEn: 'Omega Slayer', desc: 'Z6 오메가 기가 아디다스 격파', descEn: 'Defeat Z6 Omega Giga Adidas' },
+    { id: 'counter_1', icon: 'shield', name: '완벽한 받아치기', nameEn: 'Clean Parry', desc: '보스 돌진 COUNTER!! 패링 1회', descEn: 'Land 1 Boss dash COUNTER!! parry' },
+    { id: 'counter_10', icon: 'shield', name: '카운터 마스터', nameEn: 'Counter Master', desc: '누적 보스 돌진 카운터 10회', descEn: 'Land 10 total Boss dash counters' },
+    { id: 'bomb_boss', icon: 'bomb', name: '폭탄 배달부', nameEn: 'Bomb Delivery', desc: '폭탄 모기 폭발로 보스 직격 3회', descEn: 'Hit Bosses with Bomb blasts 3 times' },
+    { id: 'speed_clear', icon: 'clock', name: '광속 토벌', nameEn: 'Speed Execution', desc: '제한시간 50% 이상 남기고 보스 격파', descEn: 'Defeat a Boss with 50%+ time left' },
+    { id: 'combo_100', icon: 'star', name: '손목 스냅', nameEn: 'Wrist Flick', desc: '100 COMBO 달성', descEn: 'Reach a 100 COMBO streak' },
+    { id: 'combo_500', icon: 'star', name: '전격 폭풍', nameEn: 'Volt Tempest', desc: '500 COMBO 달성', descEn: 'Reach a 500 COMBO streak' },
+    { id: 'combo_1000', icon: 'star', name: '인간 전기채', nameEn: 'Human Zapper', desc: '1,000 COMBO 달성', descEn: 'Reach a 1,000 COMBO streak' },
+    { id: 'weapon_t5', icon: 'gear', name: '고압 전문가', nameEn: 'Tesla Engineer', desc: 'T5 산업용 테슬라채 진화', descEn: 'Evolve to T5 Industrial Tesla Racket' },
+    { id: 'weapon_t10', icon: 'sun', name: '태양의 심판', nameEn: 'Solar Judgment', desc: '최종 장비 T10 태양열 멸종 코어 해금', descEn: 'Unlock T10 Solar Extinction Core' },
+    { id: 'drone_max', icon: 'drone', name: '드론 편대장', nameEn: 'Wing Commander', desc: '자율 전기 드론 3기 완성', descEn: 'Max out Autonomous Drones (3/3)' },
+    { id: 'extinction_100t', icon: 'globe', name: '100조 완전 멸종', nameEn: '100T Extinction', desc: '지구 모기 100조 마리 멸종 달성', descEn: 'Exterminate 100 Trillion mosquitoes' },
+    { id: 'protocol_2', icon: 'crown', name: '멸종 프로토콜 II', nameEn: 'Protocol II', desc: '승천 프로토콜 II 돌입', descEn: 'Ascend to Extinction Protocol II' },
+  ],
 
   WEAPON_TIERS: [
     {

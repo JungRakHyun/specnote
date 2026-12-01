@@ -65,6 +65,11 @@
             <span id="stage-badge" class="stage-badge">Z1 · 자취방 여름밤</span>
             <span id="scale-badge" class="scale-badge mono">×1</span>
           </div>
+          <button id="btn-trophies" class="ink-btn home-only-btn" title="마스터리 업적">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span id="trophy-count-chip" class="mono">0/16</span>
+          </button>
+          <button id="btn-lang" class="ink-btn home-only-btn mono" title="언어 전환 (한국어 / English)">KR</button>
           <button id="btn-theme" class="ink-btn icon-only" title="라이트 / 다크 테마">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
           </button>
@@ -172,8 +177,8 @@
       <!-- Ephemeral First-Move Hint -->
       <div id="onboarding-hint">
         <div class="hint-chip">
-          <span>모기 스쳐 잡기 ·</span>
-          <span class="hint-accent">클릭으로 강타</span>
+          <span id="hint-text-a">모기 스쳐 잡기 ·</span>
+          <span id="hint-text-b" class="hint-accent">클릭으로 강타</span>
         </div>
       </div>
 
@@ -182,7 +187,10 @@
         <div class="home-card">
           <div class="home-brand-wrap">
             <div class="home-brand-row">
-              <span class="home-kicker mono">ZAP 100T</span>
+              <div class="home-brand-left">
+                <span class="home-kicker mono">ZAP 100T</span>
+                <span id="home-protocol-pill" class="home-protocol-pill mono hidden">PROTOCOL II</span>
+              </div>
               <span id="home-remaining-chip" class="home-pop-chip mono">남은 모기 100,000,000,000,000</span>
             </div>
             <div class="home-global-bar" aria-hidden="true"><div id="home-global-fill"></div></div>
@@ -194,8 +202,8 @@
               <span id="home-start-tier-tag" class="mono">시작 T1</span>
             </div>
             <div class="home-hero-copy">
-              <h1 class="home-title">지구 모기 100조 마리<br />멸종 작전</h1>
-              <p class="home-sub">매 판 <strong>ZONE 1</strong>부터 멈춤 없이 연속 돌파! 모은 <strong>DNA</strong>로 영구 강화를 올려 더 멀리 밀어붙이세요.</p>
+              <h1 id="home-title" class="home-title">지구 모기 100조 마리<br />멸종 작전</h1>
+              <p id="home-sub" class="home-sub">매 판 <strong>ZONE 1</strong>부터 멈춤 없이 연속 돌파! 모은 <strong>DNA</strong>로 영구 강화를 올려 더 멀리 밀어붙이세요.</p>
             </div>
           </div>
 
@@ -258,9 +266,22 @@
             </div>
           </div>
 
+          <div class="home-doctrine-box">
+            <div class="home-doctrine-top">
+              <span id="home-doctrine-lbl" class="home-section-lbl">출격 특전</span>
+              <span id="home-doctrine-desc" class="home-doctrine-desc mono">연쇄 +2 · 치명 +8% · 펄스 -18%</span>
+            </div>
+            <div id="home-doctrine-chips" class="home-doctrine-chips"></div>
+          </div>
+
+          <button id="btn-ascend-protocol" class="home-ascend-btn hidden" type="button">
+            <span id="btn-ascend-label">프로토콜 II 승천!</span>
+            <span id="btn-ascend-sub" class="mono">DNA +50% · 화력 ×1.4 · 멸종 ×2.5</span>
+          </button>
+
           <div id="home-power-strip" class="home-power-strip mono">
             <span>영구 화력 ×1.00 · 보스 +0초</span>
-            <span>시작 T1 · ⚡0</span>
+            <span>시작 T1 · 0</span>
           </div>
 
           <div class="home-cta-row dual">
@@ -275,7 +296,7 @@
               <span class="btn-svg-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
               </span>
-              <span>영구 강화</span>
+              <span id="btn-open-meta-label">영구 강화</span>
               <span id="home-meta-badge" class="dock-badge hidden mono">0</span>
             </button>
           </div>
@@ -293,10 +314,10 @@
                   <span class="meta-head-badge" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/><path d="M8.5 6.5h7M8.5 17.5h7"/></svg>
                   </span>
-                  영구 강화
+                  <span id="meta-title-text">영구 강화</span>
                   <span id="meta-progress-pill" class="meta-progress-pill mono">0 / 70</span>
                 </h2>
-                <span class="meta-sub-tag">판이 끝나도 유지되는 영구 성장 · 카드를 눌러 즉시 강화</span>
+                <span id="meta-sub-tag" class="meta-sub-tag">판이 끝나도 유지되는 영구 성장 · 카드를 눌러 즉시 강화</span>
               </div>
             </div>
 
@@ -307,7 +328,7 @@
               </div>
               <button id="btn-meta-start" class="meta-launch-btn">
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3.5 2.4L13.5 8l-10 5.6V2.4z"/></svg>
-                <span>바로 출격!</span>
+                <span id="btn-meta-start-label">바로 출격!</span>
                 <span class="home-start-key mono">SPACE</span>
               </button>
             </div>
@@ -362,38 +383,53 @@
       <div class="modal-backdrop" data-close="settings"></div>
       <div class="dialog-card settings-dialog">
         <div class="dialog-header">
-          <h2>작전 통계 &amp; 설정</h2>
+          <h2 id="settings-title">작전 통계 &amp; 설정</h2>
           <button class="ink-btn small close-btn" data-close="settings">✕</button>
         </div>
         <div class="stats-grid" id="stats-grid"></div>
         <div class="settings-section">
           <label class="setting-row">
-            <span>효과음 볼륨</span>
+            <span id="lbl-sfx-vol">효과음 볼륨</span>
             <div class="setting-slider-wrap">
               <input type="range" id="volume-slider" class="ink-range" min="0" max="100" value="65" />
               <span id="volume-value" class="setting-val mono">65%</span>
             </div>
           </label>
           <label class="setting-row">
-            <span>배경음 (BGM)</span>
+            <span id="lbl-bgm-vol">배경음 볼륨</span>
+            <div class="setting-slider-wrap">
+              <input type="range" id="bgm-volume-slider" class="ink-range" min="0" max="100" value="55" />
+              <span id="bgm-volume-value" class="setting-val mono">55%</span>
+            </div>
+          </label>
+          <label class="setting-row">
+            <span id="lbl-bgm-toggle">배경음 (BGM)</span>
             <span class="ink-switch"><input type="checkbox" id="bgm-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
           <label class="setting-row">
-            <span>화면 진동</span>
+            <span id="lbl-shake-toggle">화면 진동</span>
             <span class="ink-switch"><input type="checkbox" id="shake-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
           <label class="setting-row">
-            <span>데미지 / 볼트 숫자 팝업</span>
+            <span id="lbl-numbers-toggle">데미지 / 볼트 숫자 팝업</span>
             <span class="ink-switch"><input type="checkbox" id="numbers-toggle" checked /><span class="ink-switch-track"></span></span>
           </label>
+          <div class="setting-row">
+            <span id="lbl-lang-row">언어 / Language</span>
+            <button type="button" id="btn-lang-modal" class="ink-btn small mono">한국어 · KR</button>
+          </div>
+          <div class="setting-row">
+            <span id="lbl-fullscreen-row">전체 화면 (F11)</span>
+            <button type="button" id="btn-fullscreen" class="ink-btn small">전체 화면 전환</button>
+          </div>
         </div>
         <div class="controls-guide">
-          <h3>조작법</h3>
+          <h3 id="controls-title">조작법</h3>
           <div class="controls-key-grid">
-            <div class="control-item"><kbd class="ink-kbd">CLICK / SPACE</kbd><span>강타 · 보스 돌진 카운터</span></div>
-            <div class="control-item"><kbd class="ink-kbd">Q · 1~8</kbd><span>장비 진화 · 실시간 강화</span></div>
-            <div class="control-item"><kbd class="ink-kbd">E · TAB</kbd><span>추천 강화 · ×1/MAX 전환</span></div>
-            <div class="control-item"><kbd class="ink-kbd">ESC</kbd><span>기지 복귀 / 창 닫기</span></div>
+            <div class="control-item"><kbd class="ink-kbd">CLICK / SPACE</kbd><span id="ctrl-pulse">강타 · 보스 돌진 카운터</span></div>
+            <div class="control-item"><kbd class="ink-kbd">Q · 1~8</kbd><span id="ctrl-hotkeys">장비 진화 · 실시간 강화</span></div>
+            <div class="control-item"><kbd class="ink-kbd">E · TAB</kbd><span id="ctrl-quick">추천 강화 · ×1/MAX 전환</span></div>
+            <div class="control-item"><kbd class="ink-kbd">ESC</kbd><span id="ctrl-esc">기지 복귀 / 창 닫기</span></div>
           </div>
         </div>
         <div id="save-code-box" class="save-code-box hidden">
@@ -409,22 +445,43 @@
       </div>
     </section>
 
+    <!-- Mastery Trophies Modal (16 Steam-Style Achievements) -->
+    <section id="trophies-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="마스터리 업적">
+      <div class="modal-backdrop" data-close="trophies"></div>
+      <div class="dialog-card trophies-dialog">
+        <div class="dialog-header">
+          <div class="trophies-head-left">
+            <h2 id="trophies-title">마스터리 업적</h2>
+            <span id="trophies-progress-pill" class="meta-progress-pill mono">0 / 16</span>
+          </div>
+          <button class="ink-btn small close-btn" data-close="trophies">✕</button>
+        </div>
+        <div class="trophies-bonus-strip">
+          <span id="trophies-sub" class="trophies-sub">업적 1개당 영구 전체 화력 +4% · DNA +3% 누적 적용</span>
+          <span id="trophies-bonus-val" class="trophies-bonus-val mono">화력 +0% · DNA +0%</span>
+        </div>
+        <div id="trophies-grid" class="trophies-grid"></div>
+      </div>
+    </section>
+
     <!-- 100T Extinction Victory Modal -->
     <section id="victory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="지구 모기 멸종 완료">
       <div class="modal-backdrop" data-close="victory"></div>
       <div class="dialog-card victory-dialog">
         <div class="victory-badge mono">100,000,000,000,000 / 100T CLEARED</div>
-        <h2>지구 모기 완전 멸종 달성!</h2>
-        <p class="victory-sub">인류 역사상 최초로 여름밤 창문을 활짝 열고 꿀잠 잘 수 있는 날이 왔습니다.</p>
+        <h2 id="victory-title">지구 모기 완전 멸종 달성!</h2>
+        <p id="victory-sub" class="victory-sub">인류 역사상 최초로 여름밤 창문을 활짝 열고 꿀잠 잘 수 있는 날이 왔습니다.</p>
         <div id="victory-stats" class="stats-grid"></div>
         <div class="victory-actions">
-          <button id="btn-continue-endless" class="buy-btn">∞ 무한 오버드라이브 계속하기</button>
+          <button id="btn-victory-ascend" class="buy-btn victory-ascend-btn hidden">프로토콜 II 승천!</button>
+          <button id="btn-continue-endless" class="ink-btn">∞ 무한 오버드라이브 계속하기</button>
         </div>
       </div>
     </section>
   </div>
 
   <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/state.js"></script>
   <script defer src="js/engine.js"></script>

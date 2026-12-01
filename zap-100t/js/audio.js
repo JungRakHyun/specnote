@@ -11,8 +11,11 @@ window.ZAP = window.ZAP || {};
   const AudioEngine = {
     ctx: null,
     master: null,
+    sfxBus: null,
+    bgmBus: null,
     noiseBuffer: null,
     volume: 0.65,
+    bgmVolume: 0.55,
     muted: false,
     bgmEnabled: true,
     bgmStep: 0,
@@ -21,20 +24,112 @@ window.ZAP = window.ZAP || {};
     lastArcAt: 0,
     lastBombAt: 0,
     orbPitchStep: 0,
+    // Hybrid Suno BGM & ElevenLabs SFX external buffer registry
+    externalSfx: {},
+    externalBgm: {},
+    activeBgmKey: null,
+    activeBgmNode: null,
+    activeBgmGain: null,
+    _manifestLoaded: false,
 
     unlock() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
+        this.outputMaster = this.ctx.createGain();
+        this.outputMaster.gain.value = this.muted ? 0 : 1;
+        this.outputMaster.connect(this.ctx.destination);
+
+        // `this.master` IS the SFX bus so every SFX automatically respects the SFX slider!
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : this.volume;
-        this.master.connect(this.ctx.destination);
+        this.master.gain.value = this.volume;
+        this.master.connect(this.outputMaster);
+        this.sfxBus = this.master;
+
+        this.bgmBus = this.ctx.createGain();
+        this.bgmBus.gain.value = this.bgmEnabled ? this.bgmVolume : 0;
+        this.bgmBus.connect(this.outputMaster);
+
         this._buildNoiseBuffer();
+        this._loadExternalManifest();
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
+    },
+
+    async _loadExternalManifest() {
+      if (this._manifestLoaded || !this.ctx || typeof fetch !== 'function') return;
+      this._manifestLoaded = true;
+      try {
+        const res = await fetch('assets/audio/manifest.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const manifest = await res.json();
+        const loadBuf = async (file) => {
+          const r = await fetch(`assets/audio/${file}`);
+          if (!r.ok) return null;
+          const ab = await r.arrayBuffer();
+          return this.ctx.decodeAudioData(ab);
+        };
+        if (manifest && manifest.bgm) {
+          for (const [key, file] of Object.entries(manifest.bgm)) {
+            if (!file) continue;
+            loadBuf(file).then((buf) => { if (buf) this.externalBgm[key] = buf; }).catch(() => {});
+          }
+        }
+        if (manifest && manifest.sfx) {
+          for (const [key, file] of Object.entries(manifest.sfx)) {
+            if (!file) continue;
+            loadBuf(file).then((buf) => { if (buf) this.externalSfx[key] = buf; }).catch(() => {});
+          }
+        }
+      } catch (e) {
+        // Silent fallback to built-in Web Audio synth
+      }
+    },
+
+    _playExternalSfx(key, gainVal = 0.65, pitchJitter = 0.06) {
+      if (!this.ctx || this.muted || !this.externalSfx[key]) return false;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.externalSfx[key];
+      src.playbackRate.value = 1 + (Math.random() - 0.5) * 2 * pitchJitter;
+      const g = this.ctx.createGain();
+      g.gain.value = gainVal;
+      src.connect(g);
+      g.connect(this.sfxBus || this.master);
+      src.start();
+      return true;
+    },
+
+    _syncExternalBgm(trackKey) {
+      if (!this.ctx || !this.bgmEnabled || this.muted) return false;
+      const buf = this.externalBgm[trackKey] || this.externalBgm.early || null;
+      if (!buf) return false;
+      const actualKey = this.externalBgm[trackKey] ? trackKey : 'early';
+      if (this.activeBgmKey === actualKey && this.activeBgmNode) return true;
+
+      const now = this.ctx.currentTime;
+      if (this.activeBgmNode && this.activeBgmGain) {
+        const oldNode = this.activeBgmNode;
+        const oldGain = this.activeBgmGain;
+        oldGain.gain.setTargetAtTime(0.0001, now, 0.2);
+        setTimeout(() => { try { oldNode.stop(); } catch (e) {} }, 750);
+      }
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.85, now + 0.65);
+      src.connect(g);
+      g.connect(this.bgmBus || this.master);
+      src.start(now);
+      this.activeBgmKey = actualKey;
+      this.activeBgmNode = src;
+      this.activeBgmGain = g;
+      return true;
     },
 
     _buildNoiseBuffer() {
@@ -50,61 +145,115 @@ window.ZAP = window.ZAP || {};
 
     setVolume(v) {
       this.volume = Math.max(0, Math.min(1, v));
-      if (this.master && !this.muted) {
-        this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+      if (this.sfxBus) {
+        this.sfxBus.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+      }
+    },
+
+    setBgmVolume(v) {
+      this.bgmVolume = Math.max(0, Math.min(1, v));
+      if (this.bgmBus) {
+        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.03);
       }
     },
 
     setMuted(m) {
       this.muted = !!m;
-      if (this.master) {
-        this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+      if (this.outputMaster) {
+        this.outputMaster.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.02);
       }
     },
 
     setBgmEnabled(enabled) {
       this.bgmEnabled = !!enabled;
+      if (this.bgmBus) {
+        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.04);
+      }
     },
 
-    // Minimalist hypnotic pentatonic ambient step (Round & Round Inc. / Mini Metro calm-to-hype vibe!)
-    playBgmStep(intensity = 0) {
+    // 4-Layer Zone-Reactive Procedural Synth BGM (automatically hands off to Suno MP3 loops when present!)
+    playBgmStep(intensity = 0, stageId = 0, isBoss = false) {
       if (!this.ctx || this.muted || !this.bgmEnabled) return;
+      const trackKey = intensity >= 3 ? 'overdrive' : isBoss ? 'boss' : stageId >= 2 ? 'mid' : 'early';
+      if (this._syncExternalBgm(trackKey)) return;
+
       const now = this.ctx.currentTime;
       const step = this.bgmStep++ % 16;
+      const out = this.bgmBus || this.master;
 
-      // Soft warm pentatonic bass root on beats 0 and 8
-      if (step === 0 || step === 8) {
-        const bassNotes = [130.81, 146.83, 164.81, 110.0]; // C3, D3, E3, A2
+      // Layer 0: Warm pentatonic bass groove (shifts slightly darker during Boss fights!)
+      const bassStep = (step === 0 || step === 8 || (intensity >= 1 && (step === 6 || step === 14)));
+      if (bassStep) {
+        const bassNotes = isBoss ? [110.0, 123.47, 130.81, 98.0] : [130.81, 146.83, 164.81, 110.0];
         const phrase = Math.floor(this.bgmStep / 32) % bassNotes.length;
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(bassNotes[phrase], now);
-        g.gain.setValueAtTime(0.055 + intensity * 0.02, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.type = isBoss ? 'triangle' : 'sine';
+        const oct = (step === 6 || step === 14) ? 2 : 1;
+        osc.frequency.setValueAtTime(bassNotes[phrase] * oct, now);
+        g.gain.setValueAtTime(0.08 + intensity * 0.015, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (oct === 2 ? 0.16 : 0.48));
         osc.connect(g);
-        g.connect(this.master);
+        g.connect(out);
         osc.start(now);
-        osc.stop(now + 0.58);
+        osc.stop(now + 0.5);
       }
 
-      // Delicate glassy marimba pluck pattern (sparse when calm, livelier in Rush/Overdrive!)
-      const pattern = intensity >= 1
-        ? [0, -1, 2, 4, 3, -1, 5, 2, 0, 4, 2, -1, 6, 4, 3, 2]
-        : [0, -1, -1, 2, -1, -1, 4, -1, 3, -1, -1, 2, -1, 5, -1, -1];
+      // Layer 1: Crisp glassy pentatonic marimba / synth melody
+      const pattern = intensity >= 2
+        ? [0, 2, 4, 5, 3, 2, 6, 4, 0, 4, 5, 7, 6, 4, 3, 2]
+        : intensity >= 1
+          ? [0, -1, 2, 4, 3, -1, 5, 2, 0, 4, 2, -1, 6, 4, 3, 2]
+          : [0, -1, -1, 2, -1, -1, 4, -1, 3, -1, -1, 2, -1, 5, -1, -1];
       const noteIdx = pattern[step];
       if (noteIdx >= 0) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        osc.type = 'triangle';
-        const freq = PENTATONIC[noteIdx] * (intensity >= 2 ? 1 : 0.5);
+        osc.type = intensity >= 3 ? 'sawtooth' : 'triangle';
+        const freq = PENTATONIC[noteIdx] * (intensity >= 3 ? 1 : 0.5);
         osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.036 + intensity * 0.012, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(g);
-        g.connect(this.master);
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = intensity >= 3 ? 2800 : 1800;
+        g.gain.setValueAtTime(0.042 + intensity * 0.01, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(out);
         osc.start(now);
-        osc.stop(now + 0.26);
+        osc.stop(now + 0.23);
+      }
+
+      // Layer 2 (Z3+ / Boss / Overdrive): Crisp offbeat hi-hat tick
+      if (intensity >= 1 && step % 2 === 1 && this.noiseBuffer) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 6800;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(intensity >= 2 ? 0.055 : 0.032, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+        src.connect(hp);
+        hp.connect(g);
+        g.connect(out);
+        src.start(now);
+        src.stop(now + 0.045);
+      }
+
+      // Layer 3 (Boss / Overdrive): Driving 4-on-the-floor kick pulse
+      if ((isBoss || intensity >= 3) && step % 4 === 0) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.095);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.12);
       }
     },
 
@@ -135,12 +284,14 @@ window.ZAP = window.ZAP || {};
       this.playFeverStart();
     },
 
-    // Weapon-adaptive hit/kill sound
+    // Weapon-adaptive hit/kill sound (uses ElevenLabs clip if loaded, otherwise crisp Web Audio!)
     playHit(soundType = 'zap', combo = 0, isCrit = false, isKill = false) {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
       if (now - this.lastZapAt < 0.024) return;
       this.lastZapAt = now;
+
+      if (this._playExternalSfx(soundType, isKill ? (isCrit ? 0.8 : 0.6) : 0.35, 0.08)) return;
 
       const idx = Math.min(PENTATONIC.length - 1, Math.floor(combo / 3));
       const musicalFreq = PENTATONIC[idx] * (isCrit ? 1.25 : 1);
@@ -411,6 +562,7 @@ window.ZAP = window.ZAP || {};
 
     playUpgrade(isEvolution = false) {
       if (!this.ctx || this.muted) return;
+      if (this._playExternalSfx(isEvolution ? 'evolve' : 'upgrade', 0.8, 0.02)) return;
       const now = this.ctx.currentTime;
       const notes = isEvolution
         ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
@@ -469,6 +621,7 @@ window.ZAP = window.ZAP || {};
 
     playBossKill() {
       if (!this.ctx || this.muted) return;
+      if (this._playExternalSfx('bossKill', 0.9, 0.01)) return;
       const now = this.ctx.currentTime;
       this.playEMP('zap');
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
@@ -705,6 +858,7 @@ window.ZAP = window.ZAP || {};
     // Exhilarating metallic-electric COUNTER!! parry chime when interrupting a Boss Dash!
     playCounter() {
       if (!this.ctx || this.muted) return;
+      if (this._playExternalSfx('counter', 0.85, 0.03)) return;
       const now = this.ctx.currentTime;
       const notes = [659.25, 1318.51, 1760.0];
       notes.forEach((f, i) => {
@@ -717,9 +871,30 @@ window.ZAP = window.ZAP || {};
         g.gain.setValueAtTime(i === 0 ? 0.15 : 0.18, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
         osc.connect(g);
-        g.connect(this.master);
+        g.connect(this.sfxBus || this.master);
         osc.start(t);
         osc.stop(t + 0.21);
+      });
+    },
+
+    // Steam-style shimmering Mastery Achievement unlock fanfare!
+    playAchievement() {
+      if (!this.ctx || this.muted) return;
+      if (this._playExternalSfx('achievement', 0.85, 0.01)) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.055;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(g);
+        g.connect(this.sfxBus || this.master);
+        osc.start(t);
+        osc.stop(t + 0.36);
       });
     },
 

@@ -21,12 +21,17 @@
     window.ZAP.syncPlayfieldSize = syncPlayfieldSize;
 
     Engine.onToast = (msg, kind) => UI.showToast(msg, kind);
+    Engine.onAchievement = (ach) => {
+      Audio.playAchievement();
+      UI.showAchievementToast(ach);
+    };
     Engine.onModeChange = (mode, runSummary) => {
       UI.setMode(mode, runSummary);
       UI.updateHUD();
     };
     Engine.onVictory = () => {
       Audio.playBossKill();
+      Engine._checkAchievements();
       UI.openModal('victory');
     };
 

@@ -386,12 +386,13 @@ window.ZAP = window.ZAP || {};
       this.stageTransition = null;
 
       const stage = state.getStage();
+      const stageLabel = window.ZAP.I18N ? window.ZAP.I18N.stageName(stage) : stage.name;
       this.bgCrossfade = {
         fromId: prevIdx,
         toId: newStageIdx,
         t: 0,
         dur: 1.0,
-        label: `ZONE ${stage.id + 1} · ${stage.name}`,
+        label: `ZONE ${stage.id + 1} · ${stageLabel}`,
       };
 
       // Gently pour fresh mosquitoes from the edges onto the continuous field
@@ -403,7 +404,7 @@ window.ZAP = window.ZAP || {};
 
       this.screenFlash = 0.16;
       this.addShake(4);
-      this._toast(`ZONE ${stage.id + 1} · ${stage.name}`, 'gold');
+      this._toast(`ZONE ${stage.id + 1} · ${stageLabel}`, 'gold');
     },
 
     setCursor(x, y) {
@@ -506,19 +507,21 @@ window.ZAP = window.ZAP || {};
             this.screenFlash = 0.18;
             this.addShake(11);
             this.run.counters = (this.run.counters || 0) + 1;
+            window.ZAP.State.data.totalCounters = (window.ZAP.State.data.totalCounters || 0) + 1;
             window.ZAP.Audio.playCounter();
             this._pushRing({
               x: m.x, y: m.y, r: 16, maxR: 160, life: 0.34, maxLife: 0.34, color: '#0096c7', width: 4.8, isSpiky: true,
             }, true);
-            this.spawnText(m.x, m.y - m.radius - 18, 'COUNTER!!', '#0096c7', 23, true);
+            this.spawnText(m.x, m.y - m.radius - 18, window.ZAP.t('calloutCounter'), '#0096c7', 23, true);
             this.damageMosquito(
               m,
-              dmg * stats.critMult * 2.5,
+              dmg * stats.critMult * 2.5 * (stats.counterBombBonus || 1),
               true,
               'electric',
               this.mouse.x,
               this.mouse.y
             );
+            this._checkAchievements();
             continue;
           }
           const isCrit = this.feverActive || Math.random() < stats.critChance + 0.18;
@@ -550,6 +553,9 @@ window.ZAP = window.ZAP || {};
       if (this.boss && !this.boss.dead) return;
       const state = window.ZAP.State;
       const stage = state.getStage();
+      const protocol = state.getProtocol();
+      const protoBossHpMult = Math.pow(2.4, protocol - 1);
+      const bossHp = Math.floor(stage.bossHp * protoBossHpMult);
       const bossLimit = (stage.bossTimeLimit || 14) + state.getBossTimeBonus();
       const bossRadii = [36, 38, 40, 44, 45, 48];
       const boss = {
@@ -561,8 +567,8 @@ window.ZAP = window.ZAP || {};
         vx: rand(-36, 36),
         vy: Math.max(580, this.height * 0.72),
         radius: bossRadii[stage.id] || 38,
-        hp: stage.bossHp,
-        maxHp: stage.bossHp,
+        hp: bossHp,
+        maxHp: bossHp,
         timeLimit: bossLimit,
         timeLeft: bossLimit,
         enterTimer: 0.45,
@@ -592,11 +598,14 @@ window.ZAP = window.ZAP || {};
       window.ZAP.Audio.playBossDash();
       this.addShake(9);
       this.screenFlash = 0.14;
-      this._toast(`${stage.bossName} 출현!`, 'boss');
+      const bName = window.ZAP.I18N ? window.ZAP.I18N.bossName(stage) : stage.bossName;
+      this._toast(window.ZAP.t('toastBossSpawn', { name: bName }), 'boss');
     },
 
     spawnMosquito(type = 'normal', forceX = null, forceY = null) {
-      const stage = window.ZAP.State.getStage();
+      const state = window.ZAP.State;
+      const stage = state.getStage();
+      const protoHp = Math.pow(2.1, state.getProtocol() - 1);
       const margin = 40;
       let x = forceX;
       let y = forceY;
@@ -608,28 +617,28 @@ window.ZAP = window.ZAP || {};
         else { x = -18; y = rand(margin, this.height - margin); }
       }
 
-      let hp = 12 * stage.hpMult;
+      let hp = 12 * stage.hpMult * protoHp;
       let radius = 11.5;
       let speed = rand(82, 136);
       let voltBase = 2;
 
       if (type === 'fat') {
-        hp = 36 * stage.hpMult;
+        hp = 36 * stage.hpMult * protoHp;
         radius = 16;
         speed = rand(48, 76);
         voltBase = 9;
       } else if (type === 'golden') {
-        hp = 22 * stage.hpMult;
+        hp = 22 * stage.hpMult * protoHp;
         radius = 13;
         speed = rand(152, 210);
         voltBase = 2;
       } else if (type === 'bomb') {
-        hp = 15 * stage.hpMult;
+        hp = 15 * stage.hpMult * protoHp;
         radius = 14.5;
         speed = rand(72, 110);
         voltBase = 6;
       } else if (type === 'swarm') {
-        hp = 7 * stage.hpMult;
+        hp = 7 * stage.hpMult * protoHp;
         radius = 8.5;
         speed = rand(96, 148);
         voltBase = 1.6;
@@ -1072,7 +1081,7 @@ window.ZAP = window.ZAP || {};
         this._pushRing({
           x: m.x, y: m.y, r: 12, maxR: blastR, life: 0.32, maxLife: 0.32, color: '#ffca00', width: 4.8, isSpiky: true,
         }, true);
-        this.spawnText(m.x, m.y - 18, '연쇄 폭파!!', '#e5383b', 18, true);
+        this.spawnText(m.x, m.y - 18, window.ZAP.t('calloutBomb'), '#e5383b', 18, true);
         for (const other of this.mosquitoes) {
           if (other.dead || other.id === m.id) continue;
           const dx = other.x - m.x;
@@ -1081,8 +1090,10 @@ window.ZAP = window.ZAP || {};
           if (dx * dx + dy * dy <= rr * rr) {
             if (other.type === 'boss') {
               other.stunTimer = Math.max(other.stunTimer || 0, 0.45);
-              this.spawnText(other.x, other.y - other.radius - 14, '폭탄 직격!', '#ffca00', 18, true);
-              this.damageMosquito(other, stats.baseDamage * 6.5, true, 'electric', m.x, m.y, false);
+              window.ZAP.State.data.bombBossHits = (window.ZAP.State.data.bombBossHits || 0) + 1;
+              this.spawnText(other.x, other.y - other.radius - 14, window.ZAP.t('calloutBombBoss'), '#ffca00', 18, true);
+              this.damageMosquito(other, stats.baseDamage * 6.5 * (stats.counterBombBonus || 1), true, 'electric', m.x, m.y, false);
+              this._checkAchievements();
             } else {
               this.damageMosquito(other, stats.baseDamage * 4.2, true, 'electric', m.x, m.y, false);
             }
@@ -1203,11 +1214,16 @@ window.ZAP = window.ZAP || {};
           this.stageTransition = { targetIdx: nextIdx, timer: 0.55 };
         }
         state.save();
-        this.spawnText(m.x, m.y - 26, `BOSS CLEAR! +🧬${window.ZAP.formatNum(bossDnaEarned)}`, '#10b981', 20, true);
+        this.spawnText(m.x, m.y - 26, `BOSS CLEAR! +${window.ZAP.formatNum(bossDnaEarned)} DNA`, '#10b981', 20, true);
         if (isSpeedClear) {
-          this.spawnText(m.x, m.y - 52, '⚡ 쾌속 처치 +25%', '#ffca00', 16, true);
+          state.data.speedClears = (state.data.speedClears || 0) + 1;
+          this.spawnText(m.x, m.y - 52, window.ZAP.t('calloutSpeed'), '#ffca00', 16, true);
         }
+        this._checkAchievements();
       } else {
+        if (state.data.totalKills === 1 || this.combo === 100 || this.combo === 500 || this.combo === 1000) {
+          this._checkAchievements();
+        }
         window.ZAP.Audio.playHit(weapon.soundType, this.combo, isCrit, true);
         if (isCrit) this.addShake(2.6);
         if (m.type === 'golden') {
@@ -1235,6 +1251,13 @@ window.ZAP = window.ZAP || {};
 
     _toast(msg, kind = '') {
       if (this.onToast) this.onToast(msg, kind);
+    },
+
+    _checkAchievements() {
+      const unlocked = window.ZAP.State.checkAchievements(false);
+      if (unlocked && unlocked.length > 0 && this.onAchievement) {
+        for (const a of unlocked) this.onAchievement(a);
+      }
     },
 
     update(rawDt) {
@@ -1343,11 +1366,13 @@ window.ZAP = window.ZAP || {};
       }
 
       if (this.hasInteracted) {
-        const bgmInterval = this.feverActive ? 0.15 : 0.22;
+        const isBossLive = !!(this.boss && !this.boss.dead);
+        const bgmInterval = this.feverActive ? 0.14 : isBossLive ? 0.175 : state.data.stageIndex >= 3 ? 0.19 : 0.22;
         this.bgmAcc += dt;
         if (this.bgmAcc >= bgmInterval) {
           this.bgmAcc -= bgmInterval;
-          window.ZAP.Audio.playBgmStep(this.feverActive ? 2 : state.data.stageIndex >= 2 ? 1 : 0);
+          const intensity = this.feverActive ? 3 : isBossLive ? 2 : state.data.stageIndex >= 2 ? 1 : 0;
+          window.ZAP.Audio.playBgmStep(intensity, state.data.stageIndex, isBossLive);
         }
       }
 
@@ -1463,14 +1488,15 @@ window.ZAP = window.ZAP || {};
         const r = Math.random();
         const allowCluster = stIdx >= 1;
         const allowGolden = stIdx >= 1;
-        const allowBomb = stIdx >= 2;
+        const allowBomb = stIdx >= 2 || (stats.bombSpawnMult || 1) > 1.5;
         const clusterProb = allowCluster ? stats.swarmChance : 0;
+        const bombProb = 0.053 * stats.rareLuckMult * (stats.bombSpawnMult || 1);
 
         if (clusterProb > 0 && r < clusterProb && this.mosquitoes.length < maxPop - 8) {
           this.spawnSwarmCluster(stats.swarmBonusSize + Math.floor(stIdx * 2));
         } else if (allowGolden && r < clusterProb + 0.032 * stats.rareLuckMult) {
           this.spawnMosquito('golden');
-        } else if (allowBomb && r < clusterProb + 0.085 * stats.rareLuckMult) {
+        } else if (allowBomb && r < clusterProb + 0.032 * stats.rareLuckMult + bombProb) {
           this.spawnMosquito('bomb');
         } else if (r < clusterProb + 0.17 * stats.rareLuckMult) {
           this.spawnMosquito('fat');
@@ -1595,7 +1621,7 @@ window.ZAP = window.ZAP || {};
               const d = Math.hypot(m.x - ox, m.y - oy);
               if (d < bestD) { bestD = d; best = m; }
             }
-            if (best) this.damageMosquito(best, stats.baseDamage * 0.95, false, 'electric', ox, oy, true);
+            if (best) this.damageMosquito(best, stats.baseDamage * 0.95 * (stats.supportDmgMult || 1), false, 'electric', ox, oy, true);
           }
         }
       }
@@ -1621,7 +1647,7 @@ window.ZAP = window.ZAP || {};
           dr.vy += (dy / d) * 680 * dt;
           if (d < 78 && dr.zapCd <= 0) {
             dr.zapCd = 0.28;
-            this.damageMosquito(target, stats.baseDamage * 0.9, Math.random() < stats.critChance, 'electric', dr.x, dr.y, true);
+            this.damageMosquito(target, stats.baseDamage * 0.9 * (stats.droneDmgMult || 1), Math.random() < stats.critChance, 'electric', dr.x, dr.y, true);
           }
         }
         const spd = Math.hypot(dr.vx, dr.vy) || 1;
@@ -1640,7 +1666,7 @@ window.ZAP = window.ZAP || {};
           if (m.dead) continue;
           if (Math.hypot(m.x - coil.x, m.y - coil.y) <= coil.radius + m.radius) {
             m.slowTimer = 0.25;
-            if (doTick) this.damageMosquito(m, stats.baseDamage * 0.55, false, 'spray', coil.x, coil.y, false);
+            if (doTick) this.damageMosquito(m, stats.baseDamage * 0.55 * (stats.supportDmgMult || 1), false, 'spray', coil.x, coil.y, false);
           }
         }
       }
@@ -1658,7 +1684,7 @@ window.ZAP = window.ZAP || {};
           if (best) {
             turret.angle = Math.atan2(best.y - turret.y, best.x - turret.x);
             turret.cooldown = Math.max(0.16, 0.58 - stats.turretCount * 0.06);
-            this.damageMosquito(best, stats.baseDamage * 1.25, Math.random() < stats.critChance, 'laser', turret.x, turret.y, true);
+            this.damageMosquito(best, stats.baseDamage * 1.25 * (stats.supportDmgMult || 1), Math.random() < stats.critChance, 'laser', turret.x, turret.y, true);
           }
         }
       }
@@ -1743,8 +1769,9 @@ window.ZAP = window.ZAP || {};
             } else {
               m.dashTimer -= dt;
               if (m.dashTimer <= 0) {
-                m.dashTimer = m.phase2 ? rand(1.5, 2.2) : rand(2.1, 3.0);
-                m.dashTelegraph = m.phase2 ? 0.42 : 0.50;
+                const protoPace = Math.max(0.68, 1 - (state.getProtocol() - 1) * 0.09);
+                m.dashTimer = (m.phase2 ? rand(1.5, 2.2) : rand(2.1, 3.0)) * protoPace;
+                m.dashTelegraph = m.phase2 ? 0.44 : 0.52;
                 // Keep boss dashes inside the clean central combat zone (never behind HUD or right icon stack!)
                 m.dashTargetX = rand(this.width * 0.20, this.width * 0.76);
                 m.dashTargetY = rand(Math.max(165, this.height * 0.25), this.height * 0.76);

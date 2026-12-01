@@ -1,0 +1,22 @@
+{
+  "_comment": "Drop Suno BGM (.mp3/.ogg) & ElevenLabs SFX (.mp3/.wav) into assets/audio/ and set filenames below. Null entries automatically use the built-in 4-layer Web Audio synthesizer with zero 404s.",
+  "bgm": {
+    "early": null,
+    "mid": null,
+    "boss": null,
+    "overdrive": null
+  },
+  "sfx": {
+    "slap": null,
+    "smack": null,
+    "spray": null,
+    "zap": null,
+    "plasma": null,
+    "bomb": null,
+    "counter": null,
+    "bossKill": null,
+    "upgrade": null,
+    "evolve": null,
+    "achievement": null
+  }
+}
