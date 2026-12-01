@@ -38,6 +38,7 @@
               <span class="stat-label">DNA</span>
               <span id="dna-display" class="stat-value mono">0</span>
             </div>
+            <span id="dna-delta-pop" class="dna-delta-pop mono hidden" aria-hidden="true">+0</span>
           </div>
         </div>
 
@@ -324,9 +325,9 @@
       </section>
       <!-- ================= 3. PURE ICON FLOATING UPGRADE STACK (FULL-SCREEN PLAYFIELD!) ================= -->
       <aside id="upgrade-dock" class="hud-right-rail" aria-label="이번 판 실시간 강화">
-        <button id="btn-buy-mode" class="rail-mode-pill mono" title="구매 수량 전환 (×1 / MAX)">×1</button>
+        <button id="btn-buy-mode" class="rail-mode-pill mono" title="구매 수량 전환 (TAB)">×1</button>
 
-        <button id="btn-weapon-evolve" class="dock-weapon-tile" aria-label="장비 진화">
+        <button id="btn-weapon-evolve" class="dock-weapon-tile" aria-label="장비 진화 (Q)">
           <span class="weapon-tier-tag mono" id="weapon-icon">T1</span>
           <canvas id="dock-weapon-canvas" width="46" height="42"></canvas>
           <span id="weapon-ready-dot" class="weapon-ready-dot hidden" aria-hidden="true">▲</span>
@@ -337,14 +338,17 @@
 
         <div id="dock-list" class="dock-list"></div>
 
-        <!-- Floating Left-Side Detail Tooltip on Hover (Category + Name + Level + Bar + Effect + Cost) -->
+        <!-- Floating Left-Side Detail Tooltip on Hover (Category + Name + Keycap + Level + Bar + Effect + Cost) -->
         <div id="dock-tooltip" class="dock-tooltip hidden" role="tooltip">
           <div class="dtt-head">
             <div class="dtt-title-wrap">
               <span id="dtt-branch" class="dtt-branch">화력</span>
               <span id="dtt-name" class="dtt-name">화력 강화</span>
             </div>
-            <span id="dtt-lv" class="dtt-lv mono">Lv.0/20</span>
+            <div class="dtt-meta-right">
+              <kbd id="dtt-key" class="dtt-key mono">1</kbd>
+              <span id="dtt-lv" class="dtt-lv mono">Lv.0/20</span>
+            </div>
           </div>
           <div id="dtt-bar" class="dtt-bar" aria-hidden="true"><div id="dtt-bar-fill"></div></div>
           <div id="dtt-effect" class="dtt-effect mono">화력 ×1 → ×1.24</div>
@@ -386,11 +390,16 @@
         <div class="controls-guide">
           <h3>조작법</h3>
           <div class="controls-key-grid">
-            <div class="control-item"><kbd class="ink-kbd">마우스 이동</kbd><span>스쳐 잡기 · 우측 아이콘 강화</span></div>
-            <div class="control-item"><kbd class="ink-kbd">CLICK / SPACE</kbd><span>강타 및 고압 펄스 발동</span></div>
-            <div class="control-item"><kbd class="ink-kbd">E</kbd><span>추천 강화 1클릭 구매</span></div>
+            <div class="control-item"><kbd class="ink-kbd">CLICK / SPACE</kbd><span>강타 · 보스 돌진 카운터</span></div>
+            <div class="control-item"><kbd class="ink-kbd">Q · 1~8</kbd><span>장비 진화 · 실시간 강화</span></div>
+            <div class="control-item"><kbd class="ink-kbd">E · TAB</kbd><span>추천 강화 · ×1/MAX 전환</span></div>
             <div class="control-item"><kbd class="ink-kbd">ESC</kbd><span>기지 복귀 / 창 닫기</span></div>
           </div>
+        </div>
+        <div id="save-code-box" class="save-code-box hidden">
+          <input id="save-code-input" class="ink-input mono" type="text" placeholder="세이브 코드를 붙여넣으세요..." autocomplete="off" spellcheck="false" />
+          <button id="btn-apply-import" class="ink-btn small">적용</button>
+          <button id="btn-cancel-import" class="ink-btn small">닫기</button>
         </div>
         <div class="danger-zone">
           <button id="btn-export-save" class="ink-btn small">세이브 복사</button>
@@ -409,7 +418,7 @@
         <p class="victory-sub">인류 역사상 최초로 여름밤 창문을 활짝 열고 꿀잠 잘 수 있는 날이 왔습니다.</p>
         <div id="victory-stats" class="stats-grid"></div>
         <div class="victory-actions">
-          <button id="btn-continue-endless" class="buy-btn">계속 플레이하기</button>
+          <button id="btn-continue-endless" class="buy-btn">∞ 무한 오버드라이브 계속하기</button>
         </div>
       </div>
     </section>

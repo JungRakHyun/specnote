@@ -170,11 +170,14 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // 3. UV Lamps, Coils, Turrets & Window Breach Rift
+      // 3. UV Lamps, Coils, Turrets & Non-Blocking Boss Drop-Zone Reticle!
       for (const lamp of eng.uvLamps) this._drawUVLamp(ctx, lamp, eng.time, pal);
       for (const coil of eng.coils) this._drawCoil(ctx, coil, pal);
       for (const turret of eng.turrets) this._drawTurret(ctx, turret, pal);
       if (eng.breach) this._drawWindowBreach(ctx, eng.breach, eng.time, pal);
+      if (eng.bossIncomingTimer > 0) {
+        this._drawBossDropTelegraph(ctx, w * 0.5, Math.max(210, h * 0.28), eng.bossIncomingTimer / 0.45, eng.time, pal);
+      }
 
       // 4. Orbital Plasma Beams & Sculpted Tier 7+ Vertical Sky-Ion Strikes
       for (const b of eng.orbitalBeams) {
@@ -2060,6 +2063,63 @@ window.ZAP = window.ZAP || {};
         drawBossWing(1, -10, -0.45 - flap * 0.44, 0.88, true);
       }
 
+      // Stunned Orbiting Golden Stars after a COUNTER!! Parry!
+      if (!isPortrait && m.stunTimer > 0) {
+        ctx.save();
+        ctx.translate(14, -28);
+        for (let s = 0; s < 3; s++) {
+          const sa = time * 8 + (s * Math.PI * 2) / 3;
+          const sx = Math.cos(sa) * 18;
+          const sy = Math.sin(sa) * 6;
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 5.2); ctx.lineTo(sx + 1.8, sy - 1.6);
+          ctx.lineTo(sx + 5.2, sy); ctx.lineTo(sx + 1.8, sy + 1.6);
+          ctx.lineTo(sx, sy + 5.2); ctx.lineTo(sx - 1.8, sy + 1.6);
+          ctx.lineTo(sx - 5.2, sy); ctx.lineTo(sx - 1.8, sy - 1.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    },
+
+    // Non-blocking 0.45s Architectural Drop-Zone Reticle right before a Boss slams in!
+    _drawBossDropTelegraph(ctx, x, y, frac, time, pal) {
+      const p = 1 - Math.max(0, Math.min(1, frac));
+      const r = 84 - p * 44;
+      ctx.save();
+      ctx.translate(x, y);
+      // Faint vertical drop laser guide from sky
+      ctx.strokeStyle = pal.red;
+      ctx.globalAlpha = 0.25 + p * 0.4;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, -y);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Contracting crimson crosshair lock
+      ctx.rotate(time * 3.2);
+      ctx.globalAlpha = 0.55 + p * 0.45;
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, a - 0.28, a + 0.28);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (r - 10), Math.sin(a) * (r - 10));
+        ctx.lineTo(Math.cos(a) * (r + 5), Math.sin(a) * (r + 5));
+        ctx.stroke();
+      }
       ctx.restore();
     },
 

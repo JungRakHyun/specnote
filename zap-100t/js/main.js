@@ -56,6 +56,12 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      const inTextInput = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && e.target.type !== 'checkbox' && e.target.type !== 'range';
+      if (inTextInput) {
+        if (e.code === 'Escape') UI.closeModal();
+        return;
+      }
+
       if (e.code === 'Escape') {
         if (UI.activeModal) UI.closeModal();
         else if (Engine.mode === 'meta') Engine.openHomeScreen();
@@ -66,8 +72,12 @@
           Audio.unlock();
           if (Engine.mode === 'home') {
             // Brief 750ms grace delay after run end so frantic Boss-fight Space taps never skip the Home Receipt!
-            if (performance.now() - (Engine.homeEnteredAt || 0) >= 750) Engine.startRun();
+            if (performance.now() - (Engine.homeEnteredAt || 0) >= 750) {
+              Audio.playUiClick('launch');
+              Engine.startRun();
+            }
           } else if (Engine.mode === 'meta') {
+            Audio.playUiClick('launch');
             Engine.startRun();
           } else {
             Engine.triggerPulse();
@@ -78,6 +88,24 @@
           e.preventDefault();
           Audio.unlock();
           UI.buyQuickUpgrade();
+        }
+      } else if (e.code === 'KeyQ') {
+        if (!UI.activeModal && Engine.mode === 'playing') {
+          e.preventDefault();
+          Audio.unlock();
+          UI.buyWeaponEvolution();
+        }
+      } else if (e.code === 'Tab') {
+        if (!UI.activeModal && Engine.mode === 'playing') {
+          e.preventDefault();
+          Audio.unlock();
+          UI.toggleBuyMode();
+        }
+      } else if (e.code >= 'Digit1' && e.code <= 'Digit8') {
+        if (!UI.activeModal && Engine.mode === 'playing') {
+          e.preventDefault();
+          Audio.unlock();
+          UI.buySkillByIndex(Number(e.code.charAt(5)) - 1);
         }
       }
     });

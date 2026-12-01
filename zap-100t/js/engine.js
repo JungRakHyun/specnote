@@ -143,6 +143,7 @@ window.ZAP = window.ZAP || {};
 
     startRun() {
       const state = window.ZAP.State;
+      state.data.runsPlayed = (state.data.runsPlayed || 0) + 1;
       state.prepareRunStart();
       state.save();
 
@@ -156,6 +157,7 @@ window.ZAP = window.ZAP || {};
         dnaEarned: 0,
         bossBonusDna: 0,
         bossesCleared: 0,
+        counters: 0,
         maxCombo: 0,
         outcome: 'idle',
         bossName: '',
@@ -364,6 +366,8 @@ window.ZAP = window.ZAP || {};
       this.orbitalBeams = [];
       this.voltHistory = [];
       this.currentVPS = 0;
+      this.dmgHistory = [];
+      this.currentDPS = 0;
       document.body.classList.remove('fever-active');
     },
 
@@ -493,6 +497,30 @@ window.ZAP = window.ZAP || {};
       for (const m of this.mosquitoes) {
         if (m.dead) continue;
         if (Math.hypot(m.x - this.mouse.x, m.y - this.mouse.y) <= radius + m.radius) {
+          // Skill-rewarding Boss Dash COUNTER!! Parry — interrupts telegraph, stuns 1.25s, 2.5x crit burst!
+          if (m.type === 'boss' && m.dashTelegraph > 0) {
+            m.dashTelegraph = 0;
+            m.stunTimer = 1.25;
+            m.dashTimer = Math.max(m.dashTimer, 2.2);
+            this.hitstop = 0.045;
+            this.screenFlash = 0.18;
+            this.addShake(11);
+            this.run.counters = (this.run.counters || 0) + 1;
+            window.ZAP.Audio.playCounter();
+            this._pushRing({
+              x: m.x, y: m.y, r: 16, maxR: 160, life: 0.34, maxLife: 0.34, color: '#0096c7', width: 4.8, isSpiky: true,
+            }, true);
+            this.spawnText(m.x, m.y - m.radius - 18, 'COUNTER!!', '#0096c7', 23, true);
+            this.damageMosquito(
+              m,
+              dmg * stats.critMult * 2.5,
+              true,
+              'electric',
+              this.mouse.x,
+              this.mouse.y
+            );
+            continue;
+          }
           const isCrit = this.feverActive || Math.random() < stats.critChance + 0.18;
           this.damageMosquito(
             m,
@@ -550,6 +578,7 @@ window.ZAP = window.ZAP || {};
         hitFlash: 0,
         electricShock: 0,
         slowTimer: 0,
+        stunTimer: 0,
         dashTimer: 1.5,
         dashTelegraph: 0,
         dashTargetX: this.width / 2,
@@ -844,6 +873,8 @@ window.ZAP = window.ZAP || {};
 
       m.hp -= dmg;
       m.hitFlash = 0.11;
+      if (!this.dmgHistory) this.dmgHistory = [];
+      this.dmgHistory.push({ t: this.time, d: dmg });
 
       if (m.type === 'boss' && !m.phase2 && m.hp > 0 && m.hp <= m.maxHp * 0.5) {
         m.phase2 = true;
@@ -968,11 +999,16 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      // Overdrive wakes up naturally from Zone 2 onward!
+      // Overdrive wakes up naturally from Zone 2 onward! Fast kinetic swiping charges +25% faster!
       if (state.isOverdriveUnlocked() && !this.feverActive) {
-        const gain = (m.type === 'boss' ? 45 : m.type === 'golden' ? 24 : m.type === 'bomb' ? 14 : m.type === 'fat' ? 6 : 2.2) * stats.feverChargeMult;
+        const swipeBonus = this.mouse.speed > 26 ? 1.25 : 1;
+        const gain = (m.type === 'boss' ? 45 : m.type === 'golden' ? 24 : m.type === 'bomb' ? 14 : m.type === 'fat' ? 6 : 2.2) * stats.feverChargeMult * swipeBonus;
         this.fever = Math.min(100, this.fever + gain);
         if (this.fever >= 100) this.activateFever();
+      }
+      // Golden kill triggers a juicy 2.2s full-screen Volt vacuum frenzy!
+      if (m.type === 'golden') {
+        this.superMagnetTimer = Math.max(this.superMagnetTimer, 2.2);
       }
 
       const popMult = m.type === 'boss' ? 28 : m.type === 'fat' ? 3 : m.type === 'golden' ? 6 : m.type === 'bomb' ? 4 : 1;
@@ -1043,7 +1079,13 @@ window.ZAP = window.ZAP || {};
           const dy = other.y - m.y;
           const rr = blastR + other.radius;
           if (dx * dx + dy * dy <= rr * rr) {
-            this.damageMosquito(other, stats.baseDamage * 4.2, true, 'electric', m.x, m.y, false);
+            if (other.type === 'boss') {
+              other.stunTimer = Math.max(other.stunTimer || 0, 0.45);
+              this.spawnText(other.x, other.y - other.radius - 14, '폭탄 직격!', '#ffca00', 18, true);
+              this.damageMosquito(other, stats.baseDamage * 6.5, true, 'electric', m.x, m.y, false);
+            } else {
+              this.damageMosquito(other, stats.baseDamage * 4.2, true, 'electric', m.x, m.y, false);
+            }
           }
         }
       }
@@ -1677,6 +1719,10 @@ window.ZAP = window.ZAP || {};
                 x: m.x, y: m.y, r: 14, maxR: 110, life: 0.3, maxLife: 0.3, color: '#e5383b', width: 3.2, isSpiky: true,
               }, true);
             }
+          } else if (m.stunTimer > 0) {
+            m.stunTimer = Math.max(0, m.stunTimer - dt);
+            m.vx *= Math.pow(0.04, dt);
+            m.vy *= Math.pow(0.04, dt);
           } else {
             m.spawnMinionTimer -= dt;
             if (m.dashTelegraph > 0) {
@@ -1842,6 +1888,15 @@ window.ZAP = window.ZAP || {};
       while (this.voltHistory.length > 0 && this.voltHistory[0].t < cutoff) this.voltHistory.shift();
       for (let i = 0; i < this.voltHistory.length; i++) sumV += this.voltHistory[i].v;
       this.currentVPS = sumV / 3.0;
+
+      if (this.dmgHistory) {
+        const dCut = this.time - 2.0;
+        let sumD = 0;
+        while (this.dmgHistory.length > 0 && this.dmgHistory[0].t < dCut) this.dmgHistory.shift();
+        for (let i = 0; i < this.dmgHistory.length; i++) sumD += this.dmgHistory[i].d;
+        this.currentDPS = sumD / 2.0;
+        if (this.currentDPS > (state.data.peakDPS || 0)) state.data.peakDPS = this.currentDPS;
+      }
 
       // 10. VFX Lifetimes (O(1) swap-pop)
       const wingDrag = Math.pow(0.25, dt);

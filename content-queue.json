@@ -133,5 +133,14 @@
     "affiliateType": "coupang",
     "monetization": "High Conversion Coupang Partners",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-image-generator-comparison",
+    "title": "2026 AI 이미지 생성 TOP 5: 미드저니 V8.2·GPT Image·나노 바나나·FLUX.3·Ideogram",
+    "category": "ai-tools",
+    "tags": ["AI이미지생성", "MidjourneyV8", "GPTImage", "나노바나나", "FLUX3", "Ideogram"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
   }
 ]

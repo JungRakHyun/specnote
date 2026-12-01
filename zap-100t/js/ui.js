@@ -161,6 +161,7 @@ window.ZAP = window.ZAP || {};
         vps: $('vps-display'),
         dnaPill: $('dna-pill'),
         dna: $('dna-display'),
+        dnaDeltaPop: $('dna-delta-pop'),
         remaining: $('remaining-display'),
         popMiniFill: $('pop-mini-fill'),
 
@@ -174,6 +175,7 @@ window.ZAP = window.ZAP || {};
         dockTooltip: $('dock-tooltip'),
         dttBranch: $('dtt-branch'),
         dttName: $('dtt-name'),
+        dttKey: $('dtt-key'),
         dttLv: $('dtt-lv'),
         dttBar: $('dtt-bar'),
         dttBarFill: $('dtt-bar-fill'),
@@ -269,6 +271,10 @@ window.ZAP = window.ZAP || {};
         btnExportSave: $('btn-export-save'),
         btnImportSave: $('btn-import-save'),
         btnHardReset: $('btn-hard-reset'),
+        saveCodeBox: $('save-code-box'),
+        saveCodeInput: $('save-code-input'),
+        btnApplyImport: $('btn-apply-import'),
+        btnCancelImport: $('btn-cancel-import'),
 
         victoryModal: $('victory-modal'),
         victoryStats: $('victory-stats'),
@@ -285,14 +291,7 @@ window.ZAP = window.ZAP || {};
       this.el.weaponBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
-        const lockReason = window.ZAP.State.getWeaponEvolutionLockReason();
-        if (lockReason) {
-          this.showToast(`진화 조건: ${lockReason}`, 'boss');
-          return;
-        }
-        if (window.ZAP.State.canAffordNode('weaponTier')) {
-          this._purchaseSkill('weaponTier');
-        }
+        this.buyWeaponEvolution();
       });
 
       this.el.weaponBtn.addEventListener('pointerenter', () => {
@@ -310,6 +309,8 @@ window.ZAP = window.ZAP || {};
         this.el.dnaPill.addEventListener('click', (e) => {
           e.stopPropagation();
           if (window.ZAP.Engine.mode === 'home') {
+            window.ZAP.Audio.unlock();
+            window.ZAP.Audio.playUiClick('normal');
             window.ZAP.Engine.openMetaScreen();
           }
         });
@@ -318,34 +319,42 @@ window.ZAP = window.ZAP || {};
       this.el.btnStartRun.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('launch');
         window.ZAP.Engine.startRun();
       });
 
       this.el.btnOpenMeta.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('normal');
         window.ZAP.Engine.openMetaScreen();
       });
 
       this.el.btnMetaHome.addEventListener('click', (e) => {
         e.stopPropagation();
+        window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('normal');
         window.ZAP.Engine.openHomeScreen();
       });
 
       this.el.btnMetaStart.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('launch');
         window.ZAP.Engine.startRun();
       });
 
       this.el.btnReturnHome.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('normal');
         window.ZAP.Engine.endRun('manual_retreat');
       });
 
       this.el.themeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('toggle');
         const s = window.ZAP.State.data.settings;
         s.theme = s.theme === 'dark' ? 'light' : 'dark';
         this.applyTheme();
@@ -359,15 +368,15 @@ window.ZAP = window.ZAP || {};
 
       this.el.helpBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('normal');
         this.toggleModal('settings');
       });
 
       this.el.btnBuyMode.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.buyMode = this.buyMode === '1' ? 'max' : '1';
-        this.el.btnBuyMode.textContent = this.buyMode === 'max' ? 'MAX' : '×1';
-        this.el.btnBuyMode.classList.toggle('max-active', this.buyMode === 'max');
-        this.renderDock(true);
+        window.ZAP.Audio.unlock();
+        this.toggleBuyMode();
       });
 
       this.el.soundBtn.addEventListener('click', (e) => {
@@ -376,6 +385,7 @@ window.ZAP = window.ZAP || {};
         const s = window.ZAP.State.data.settings;
         s.muted = !s.muted;
         window.ZAP.Audio.setMuted(s.muted);
+        if (!s.muted) window.ZAP.Audio.playUiClick('toggle');
         this.el.soundIcon.innerHTML = s.muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
         window.ZAP.State.save();
       });
@@ -383,6 +393,7 @@ window.ZAP = window.ZAP || {};
       this.el.bgmBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         window.ZAP.Audio.unlock();
+        window.ZAP.Audio.playUiClick('toggle');
         const s = window.ZAP.State.data.settings;
         s.bgm = !s.bgm;
         window.ZAP.Audio.setBgmEnabled(s.bgm);
@@ -392,7 +403,10 @@ window.ZAP = window.ZAP || {};
       });
 
       document.querySelectorAll('[data-close]').forEach((el) => {
-        el.addEventListener('click', () => this.closeModal());
+        el.addEventListener('click', () => {
+          window.ZAP.Audio.playUiClick('normal');
+          this.closeModal();
+        });
       });
 
       this.el.volumeSlider.addEventListener('input', (e) => {
@@ -428,6 +442,7 @@ window.ZAP = window.ZAP || {};
 
       this.el.bgmToggle.addEventListener('change', (e) => {
         const on = e.target.checked;
+        window.ZAP.Audio.playUiClick('toggle');
         window.ZAP.State.data.settings.bgm = on;
         window.ZAP.Audio.setBgmEnabled(on);
         this.el.bgmBtn.classList.toggle('bgm-off', !on);
@@ -435,51 +450,160 @@ window.ZAP = window.ZAP || {};
       });
 
       this.el.shakeToggle.addEventListener('change', (e) => {
+        window.ZAP.Audio.playUiClick('toggle');
         window.ZAP.State.data.settings.shake = e.target.checked;
         window.ZAP.State.save();
       });
 
       this.el.numbersToggle.addEventListener('change', (e) => {
+        window.ZAP.Audio.playUiClick('toggle');
         window.ZAP.State.data.settings.showNumbers = e.target.checked;
         window.ZAP.State.save();
       });
 
       this.el.btnExportSave.addEventListener('click', async () => {
+        window.ZAP.Audio.playUiClick('normal');
         const code = window.ZAP.State.exportSave();
         if (!code) return;
         try {
           await navigator.clipboard.writeText(code);
           this.showToast('세이브 코드 복사 완료!', 'gold');
         } catch (err) {
-          prompt('세이브 코드를 복사하세요:', code);
+          if (this.el.saveCodeBox && this.el.saveCodeInput) {
+            this.el.saveCodeBox.classList.remove('hidden');
+            this.el.saveCodeInput.value = code;
+            this.el.saveCodeInput.focus();
+            this.el.saveCodeInput.select();
+            this.showToast('코드를 Ctrl+C로 복사하세요.', 'gold');
+          }
         }
       });
 
       this.el.btnImportSave.addEventListener('click', () => {
-        const code = prompt('세이브 코드를 붙여넣으세요:');
-        if (!code) return;
-        if (window.ZAP.State.importSave(code)) {
-          this.applyTheme();
-          this.refreshSettingsInputs();
-          window.ZAP.Engine.returnToHomeFresh();
-          this.closeModal();
-          this.updateHUD();
-          this.showToast('세이브 불러오기 완료!', 'gold');
-        } else {
-          this.showToast('유효하지 않은 코드입니다.', 'boss');
+        window.ZAP.Audio.playUiClick('normal');
+        if (!this.el.saveCodeBox || !this.el.saveCodeInput) return;
+        const opening = this.el.saveCodeBox.classList.contains('hidden');
+        this.el.saveCodeBox.classList.toggle('hidden', !opening);
+        if (opening) {
+          this.el.saveCodeInput.value = '';
+          this.el.saveCodeInput.focus();
         }
       });
 
+      if (this.el.btnCancelImport) {
+        this.el.btnCancelImport.addEventListener('click', () => {
+          window.ZAP.Audio.playUiClick('normal');
+          if (this.el.saveCodeBox) this.el.saveCodeBox.classList.add('hidden');
+        });
+      }
+
+      if (this.el.btnApplyImport) {
+        this.el.btnApplyImport.addEventListener('click', () => {
+          window.ZAP.Audio.playUiClick('normal');
+          const code = (this.el.saveCodeInput && this.el.saveCodeInput.value || '').trim();
+          if (!code) return;
+          if (window.ZAP.State.importSave(code)) {
+            this.applyTheme();
+            this.refreshSettingsInputs();
+            if (this.el.saveCodeBox) this.el.saveCodeBox.classList.add('hidden');
+            window.ZAP.Engine.returnToHomeFresh();
+            this.closeModal();
+            this.updateHUD();
+            this.showToast('세이브 불러오기 완료!', 'gold');
+          } else {
+            this.showToast('유효하지 않은 세이브 코드입니다.', 'boss');
+          }
+        });
+      }
+
+      // Zero native confirm()! Tactile 2-step inline reset confirmation (3.5s arm timer)
+      this._resetArmed = false;
+      this._resetTimer = null;
       this.el.btnHardReset.addEventListener('click', () => {
-        if (!confirm('모든 진행 데이터를 초기화할까요?')) return;
+        if (!this._resetArmed) {
+          this._resetArmed = true;
+          window.ZAP.Audio.playUiClick('toggle');
+          this.el.btnHardReset.textContent = '정말 초기화?';
+          this.el.btnHardReset.classList.add('armed');
+          clearTimeout(this._resetTimer);
+          this._resetTimer = setTimeout(() => {
+            this._resetArmed = false;
+            if (this.el.btnHardReset) {
+              this.el.btnHardReset.textContent = '초기화';
+              this.el.btnHardReset.classList.remove('armed');
+            }
+          }, 3500);
+          return;
+        }
+        clearTimeout(this._resetTimer);
+        this._resetArmed = false;
+        this.el.btnHardReset.textContent = '초기화';
+        this.el.btnHardReset.classList.remove('armed');
+        window.ZAP.Audio.playUiClick('normal');
         window.ZAP.State.hardReset();
         this.applyTheme();
+        this.refreshSettingsInputs();
         window.ZAP.Engine.returnToHomeFresh();
         this.closeModal();
         this.updateHUD();
+        this.showToast('진행 데이터가 초기화되었습니다.', 'boss');
       });
 
-      this.el.btnContinueEndless.addEventListener('click', () => this.closeModal());
+      this.el.btnContinueEndless.addEventListener('click', () => {
+        window.ZAP.Audio.playUiClick('launch');
+        this.closeModal();
+      });
+    },
+
+    toggleBuyMode() {
+      window.ZAP.Audio.playUiClick('toggle');
+      this.buyMode = this.buyMode === '1' ? 'max' : '1';
+      this.el.btnBuyMode.textContent = this.buyMode === 'max' ? 'MAX' : '×1';
+      this.el.btnBuyMode.classList.toggle('max-active', this.buyMode === 'max');
+      this.renderDock(true);
+    },
+
+    buyWeaponEvolution() {
+      const lockReason = window.ZAP.State.getWeaponEvolutionLockReason();
+      if (lockReason) {
+        this.showToast(`진화 조건: ${lockReason}`, 'boss');
+        return false;
+      }
+      if (window.ZAP.State.canAffordNode('weaponTier')) {
+        return this._purchaseSkill('weaponTier');
+      }
+      return false;
+    },
+
+    buySkillByIndex(idx) {
+      const skillNodes = window.ZAP.CONFIG.SKILL_NODES.filter((n) => n.id !== 'weaponTier');
+      const node = skillNodes[idx];
+      if (!node) return false;
+      const state = window.ZAP.State;
+      if (!state.isNodeUnlocked(node.id)) {
+        this.showToast(state.getNodeLockReason(node.id), 'boss');
+        return false;
+      }
+      if (!state.canAffordNode(node.id)) return false;
+      let bought = 0;
+      const limit = this.buyMode === 'max' ? 25 : 1;
+      while (state.canAffordNode(node.id) && bought < limit) {
+        if (!this._purchaseSkill(node.id, bought > 0)) break;
+        bought++;
+      }
+      if (bought > 0) {
+        const eng = window.ZAP.Engine;
+        eng.spawnText(
+          eng.width * 0.5,
+          Math.max(110, eng.height * 0.24),
+          `${node.name} +${bought}!`,
+          '#ffca00',
+          17,
+          true
+        );
+        return true;
+      }
+      return false;
     },
 
     buyQuickUpgrade() {
@@ -550,9 +674,9 @@ window.ZAP = window.ZAP || {};
       const items = [
         ['현재 장비', `${w.tag} ${w.name}`],
         ['누적 멸종 모기', `${fmt(d.totalPopKilled)} 마리`],
-        ['총 처치 수', `${fmt(d.totalKills)} 마리`],
+        ['최고 초당 화력', `${fmt(Math.max(d.peakDPS || 0, window.ZAP.Engine.currentDPS || 0))}/s`],
         ['최고 콤보', `${d.maxCombo} COMBO`],
-        ['보스 격파', `${d.bossKills || 0}회`],
+        ['보스 격파 / 출격', `${d.bossKills || 0}승 · ${d.runsPlayed || 0}회`],
         ['플레이 시간', `${mins}분 ${secs}초`],
       ];
 
@@ -587,6 +711,7 @@ window.ZAP = window.ZAP || {};
     closeModal(silent = false) {
       this.el.settingsModal.classList.add('hidden');
       this.el.victoryModal.classList.add('hidden');
+      if (this.el.saveCodeBox) this.el.saveCodeBox.classList.add('hidden');
       this.activeModal = null;
       if (!silent) {
         window.ZAP.Engine.paused = false;
@@ -623,11 +748,26 @@ window.ZAP = window.ZAP || {};
       this.el.vps.textContent = `+${fmt(eng.currentVPS)}/s`;
       const curDna = state.data.dna;
       this.el.dna.textContent = fmt(curDna);
-      if (this.el.dnaPill && curDna > this.lastDisplayedDna) {
-        this.el.dnaPill.classList.remove('bump');
-        void this.el.dnaPill.offsetWidth;
-        this.el.dnaPill.classList.add('bump');
-        setTimeout(() => this.el.dnaPill && this.el.dnaPill.classList.remove('bump'), 170);
+      if (curDna > this.lastDisplayedDna) {
+        const gained = curDna - this.lastDisplayedDna;
+        if (this.el.dnaPill) {
+          this.el.dnaPill.classList.remove('bump');
+          void this.el.dnaPill.offsetWidth;
+          this.el.dnaPill.classList.add('bump');
+          setTimeout(() => this.el.dnaPill && this.el.dnaPill.classList.remove('bump'), 170);
+        }
+        if (this.el.dnaDeltaPop && eng.mode === 'playing' && this.lastDisplayedDna > 0) {
+          this._dnaBurstSum = (this._dnaBurstSum || 0) + gained;
+          this.el.dnaDeltaPop.textContent = `+${fmt(this._dnaBurstSum)}`;
+          this.el.dnaDeltaPop.classList.remove('hidden', 'pop-show');
+          void this.el.dnaDeltaPop.offsetWidth;
+          this.el.dnaDeltaPop.classList.add('pop-show');
+          clearTimeout(this._dnaBurstTimer);
+          this._dnaBurstTimer = setTimeout(() => {
+            this._dnaBurstSum = 0;
+            if (this.el.dnaDeltaPop) this.el.dnaDeltaPop.classList.add('hidden');
+          }, 950);
+        }
       }
       this.lastDisplayedDna = curDna;
 
@@ -1013,9 +1153,7 @@ window.ZAP = window.ZAP || {};
           this.el.receiptBossBarBox.classList.add('hidden');
         }
 
-        this.el.receiptKills.textContent = `${fmt(run.kills)}마리`;
-        this.el.receiptDna.innerHTML = `+${DNA_MINI_SVG}${fmt(run.dnaEarned || 0)}`;
-        this.el.receiptCombo.textContent = `${run.maxCombo}`;
+        this._animateReceiptCounts(run.kills || 0, run.dnaEarned || 0, run.maxCombo || 0);
         this.el.btnStartRunLabel.textContent = isEscaped ? '다시 도전!' : '재출격!';
       } else {
         this.el.btnStartRunLabel.textContent = '출격!';
@@ -1050,9 +1188,14 @@ window.ZAP = window.ZAP || {};
               ? '✓'
               : `${st.bossTimeLimit + bonusSec}s`;
         pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>Z${idx + 1} ${st.shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
-        pill.addEventListener('pointerenter', () => this.renderHomeBossPreview(idx));
+        pill.addEventListener('pointerenter', () => {
+          window.ZAP.Audio.playUiHover();
+          this.renderHomeBossPreview(idx);
+        });
         pill.addEventListener('click', (e) => {
           e.stopPropagation();
+          window.ZAP.Audio.unlock();
+          window.ZAP.Audio.playUiClick('normal');
           this.renderHomeBossPreview(idx);
         });
         this.el.homeStageChips.appendChild(pill);
@@ -1065,6 +1208,35 @@ window.ZAP = window.ZAP || {};
       const dronePart = drones > 0 ? ` · 드론 ${drones}` : '';
       this.el.homePowerStrip.innerHTML =
         `<span>영구 화력 ×${dmgX} · 보스 +${bonusSec}초${dronePart}</span><span>시작 ${startW.tag} · ${BOLT_MINI_SVG}${startV}</span>`;
+    },
+
+    _animateReceiptCounts(targetKills, targetDna, targetCombo) {
+      const fmt = window.ZAP.formatNum;
+      if (this._receiptRaf) cancelAnimationFrame(this._receiptRaf);
+      const start = performance.now();
+      const dur = 420;
+      let lastTickStep = -1;
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const k = Math.round(targetKills * eased);
+        const d = Math.round(targetDna * eased);
+        const c = Math.round(targetCombo * eased);
+        if (this.el.receiptKills) this.el.receiptKills.textContent = `${fmt(k)}마리`;
+        if (this.el.receiptDna) this.el.receiptDna.innerHTML = `+${DNA_MINI_SVG}${fmt(d)}`;
+        if (this.el.receiptCombo) this.el.receiptCombo.textContent = `${c}`;
+        const step = Math.floor(p * 6);
+        if (step > lastTickStep && (targetKills > 0 || targetDna > 0)) {
+          lastTickStep = step;
+          window.ZAP.Audio.playReceiptTick(step);
+        }
+        if (p < 1) {
+          this._receiptRaf = requestAnimationFrame(tick);
+        } else {
+          this._receiptRaf = null;
+        }
+      };
+      this._receiptRaf = requestAnimationFrame(tick);
     },
 
     _calcMaxBuy(nodeId) {
@@ -1116,6 +1288,14 @@ window.ZAP = window.ZAP || {};
 
       if (this.el.dttBranch) {
         this.el.dttBranch.textContent = BRANCH_LABELS[node.branch] || '강화';
+      }
+      if (this.el.dttKey) {
+        if (id === 'weaponTier') {
+          this.el.dttKey.textContent = 'Q';
+        } else {
+          const skillIdx = window.ZAP.CONFIG.SKILL_NODES.filter((n) => n.id !== 'weaponTier').findIndex((n) => n.id === id);
+          this.el.dttKey.textContent = skillIdx >= 0 ? String(skillIdx + 1) : '';
+        }
       }
 
       if (id === 'weaponTier') {

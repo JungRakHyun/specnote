@@ -653,6 +653,91 @@ window.ZAP = window.ZAP || {};
         osc.stop(t + 0.24);
       });
     },
+
+    // Crisp tactile UI click (Steam-grade tactile Paper & Ink feedback!)
+    playUiClick(kind = 'normal') {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = kind === 'launch' ? 'triangle' : 'sine';
+      if (kind === 'launch') {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.075);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      } else if (kind === 'toggle') {
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.035);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      } else {
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
+        g.gain.setValueAtTime(0.085, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      }
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    },
+
+    // Whisper-soft hover tick for zone chips & cards
+    playUiHover() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      if (this._lastHoverAt && now - this._lastHoverAt < 0.045) return;
+      this._lastHoverAt = now;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(860, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.018);
+      g.gain.setValueAtTime(0.032, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.025);
+    },
+
+    // Exhilarating metallic-electric COUNTER!! parry chime when interrupting a Boss Dash!
+    playCounter() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [659.25, 1318.51, 1760.0];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = i === 0 ? 'sawtooth' : 'triangle';
+        const t = now + i * 0.032;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.12, t + 0.15);
+        g.gain.setValueAtTime(i === 0 ? 0.15 : 0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.21);
+      });
+    },
+
+    // Soft rapid counter tick for post-run receipt animated count-up
+    playReceiptTick(step = 0) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520 + Math.min(12, step) * 42, now);
+      g.gain.setValueAtTime(0.045, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    },
   };
 
   window.ZAP.Audio = AudioEngine;
