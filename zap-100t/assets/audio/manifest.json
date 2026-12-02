@@ -1,22 +1,24 @@
 {
-  "_comment": "Drop Suno BGM (.mp3/.ogg) & ElevenLabs SFX (.mp3/.wav) into assets/audio/ and set filenames below. Null entries automatically use the built-in 4-layer Web Audio synthesizer with zero 404s.",
+  "_comment": "100% Complete Commercial Audio Pack: 4 Suno V6 Dynamic BGM + 10 ElevenLabs Custom SFX (zero null slots, single-fetch deduped).",
   "bgm": {
-    "early": null,
-    "mid": null,
-    "boss": null,
-    "overdrive": null
+    "early": "bgm_early.mp3",
+    "mid": "bgm_mid.mp3",
+    "boss": "bgm_boss.mp3",
+    "overdrive": "bgm_overdrive.mp3"
   },
   "sfx": {
-    "slap": null,
-    "smack": null,
-    "spray": null,
-    "zap": null,
-    "plasma": null,
-    "bomb": null,
-    "counter": null,
-    "bossKill": null,
-    "upgrade": null,
-    "evolve": null,
-    "achievement": null
+    "slap": "sfx_slap.mp3",
+    "smack": "sfx_slap.mp3",
+    "spray": "sfx_spray.mp3",
+    "zap": "sfx_zap.mp3",
+    "plasma": "sfx_zap.mp3",
+    "bomb": "sfx_bomb.mp3",
+    "counter": "sfx_counter.mp3",
+    "bossKill": "sfx_boss_kill.mp3",
+    "upgrade": "sfx_upgrade.mp3",
+    "evolve": "sfx_upgrade.mp3",
+    "achievement": "sfx_achievement.mp3",
+    "mosquitoBuzz": "sfx_mosquito_buzz.mp3",
+    "bossBuzz": "sfx_boss_buzz.mp3"
   }
 }

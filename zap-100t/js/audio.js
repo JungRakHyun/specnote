@@ -16,6 +16,7 @@ window.ZAP = window.ZAP || {};
     noiseBuffer: null,
     volume: 0.65,
     bgmVolume: 0.55,
+    bgmDuck: 1.0,
     muted: false,
     bgmEnabled: true,
     bgmStep: 0,
@@ -30,6 +31,11 @@ window.ZAP = window.ZAP || {};
     activeBgmKey: null,
     activeBgmNode: null,
     activeBgmGain: null,
+    buzzNode: null,
+    buzzGain: null,
+    buzzPanner: null,
+    _lastExtHitAt: 0,
+    _lastFlybyAt: 0,
     _manifestLoaded: false,
 
     unlock() {
@@ -66,11 +72,15 @@ window.ZAP = window.ZAP || {};
         const res = await fetch('assets/audio/manifest.json', { cache: 'no-store' });
         if (!res.ok) return;
         const manifest = await res.json();
-        const loadBuf = async (file) => {
-          const r = await fetch(`assets/audio/${file}`);
-          if (!r.ok) return null;
-          const ab = await r.arrayBuffer();
-          return this.ctx.decodeAudioData(ab);
+        const fileCache = {};
+        const loadBuf = (file) => {
+          if (!fileCache[file]) {
+            fileCache[file] = fetch(`assets/audio/${file}`)
+              .then((r) => (r.ok ? r.arrayBuffer() : null))
+              .then((ab) => (ab ? this.ctx.decodeAudioData(ab) : null))
+              .catch(() => null);
+          }
+          return fileCache[file];
         };
         if (manifest && manifest.bgm) {
           for (const [key, file] of Object.entries(manifest.bgm)) {
@@ -89,17 +99,101 @@ window.ZAP = window.ZAP || {};
       }
     },
 
-    _playExternalSfx(key, gainVal = 0.65, pitchJitter = 0.06) {
+    _playExternalSfx(key, gainVal = 0.65, pitchJitter = 0.06, baseRate = 1.0) {
       if (!this.ctx || this.muted || !this.externalSfx[key]) return false;
       const src = this.ctx.createBufferSource();
       src.buffer = this.externalSfx[key];
-      src.playbackRate.value = 1 + (Math.random() - 0.5) * 2 * pitchJitter;
+      src.playbackRate.value = Math.max(0.5, baseRate * (1 + (Math.random() - 0.5) * 2 * pitchJitter));
       const g = this.ctx.createGain();
       g.gain.value = gainVal;
       src.connect(g);
       g.connect(this.sfxBus || this.master);
       src.start();
       return true;
+    },
+
+    // Spatial stereo dynamic mosquito buzz (audible from 1 mosquito, pans toward nearest bug, snaps silent on wipe!)
+    updateSwarmBuzz(mosquitoCount = 0, isPlaying = false, hasBoss = false, panVal = 0) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const buf = this.externalSfx.mosquitoBuzz;
+      if (!buf) return;
+
+      const active = isPlaying && !this.muted && (mosquitoCount >= 1 || hasBoss);
+      if (!this.buzzNode && active) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 6800; // Keep crisp authentic mosquito whine harmonics!
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        src.connect(lp);
+        if (typeof this.ctx.createStereoPanner === 'function') {
+          const panner = this.ctx.createStereoPanner();
+          panner.pan.setValueAtTime(Math.max(-0.75, Math.min(0.75, panVal)), now);
+          lp.connect(panner);
+          panner.connect(g);
+          this.buzzPanner = panner;
+        } else {
+          lp.connect(g);
+        }
+        g.connect(this.sfxBus || this.master);
+        src.start(now);
+        this.buzzNode = src;
+        this.buzzGain = g;
+      }
+
+      if (!this.buzzGain || !this.buzzNode) return;
+      if (!active) {
+        this.buzzGain.gain.setTargetAtTime(0.0001, now, 0.045);
+        return;
+      }
+      const swarmRatio = Math.min(1, Math.max(0, (mosquitoCount - 1) / 22));
+      const targetGain = hasBoss
+        ? 0.34 + swarmRatio * 0.16
+        : 0.20 + swarmRatio * 0.24;
+      this.buzzGain.gain.setTargetAtTime(targetGain, now, 0.10);
+      const targetRate = hasBoss ? 0.90 + swarmRatio * 0.08 : 0.96 + swarmRatio * 0.12;
+      this.buzzNode.playbackRate.setTargetAtTime(targetRate, now, 0.2);
+      if (this.buzzPanner) {
+        this.buzzPanner.pan.setTargetAtTime(Math.max(-0.75, Math.min(0.75, panVal)), now, 0.09);
+      }
+    },
+
+    // Cheeky Doppler ear-flyby buzz on run start, Golden/Bomb spawns, or passing swarm!
+    playMosquitoFlyby(panStart = -0.6) {
+      if (!this.ctx || this.muted) return;
+      const buf = this.externalSfx.mosquitoBuzz;
+      if (!buf) return;
+      const now = this.ctx.currentTime;
+      if (now - this._lastFlybyAt < 2.4) return;
+      this._lastFlybyAt = now;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.setValueAtTime(1.16, now);
+      src.playbackRate.exponentialRampToValueAtTime(0.92, now + 0.58);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.46, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+
+      src.connect(g);
+      if (typeof this.ctx.createStereoPanner === 'function') {
+        const panner = this.ctx.createStereoPanner();
+        const p0 = Math.max(-0.85, Math.min(0.85, panStart));
+        panner.pan.setValueAtTime(p0, now);
+        panner.pan.linearRampToValueAtTime(-p0 * 0.75, now + 0.58);
+        g.connect(panner);
+        panner.connect(this.sfxBus || this.master);
+      } else {
+        g.connect(this.sfxBus || this.master);
+      }
+      const offset = Math.random() * Math.max(0, buf.duration - 0.7);
+      src.start(now, offset, 0.65);
     },
 
     _syncExternalBgm(trackKey) {
@@ -122,7 +216,7 @@ window.ZAP = window.ZAP || {};
       src.loop = true;
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.85, now + 0.65);
+      g.gain.linearRampToValueAtTime(0.62, now + 0.65);
       src.connect(g);
       g.connect(this.bgmBus || this.master);
       src.start(now);
@@ -153,7 +247,22 @@ window.ZAP = window.ZAP || {};
     setBgmVolume(v) {
       this.bgmVolume = Math.max(0, Math.min(1, v));
       if (this.bgmBus) {
-        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.03);
+        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume * this.bgmDuck : 0, this.ctx.currentTime, 0.03);
+      }
+    },
+
+    // Smooth commercial BGM ducking & return-to-base calm crossfade (Home/Meta 0.52x, Modal 0.36x, Combat 1.0x)
+    setBgmContext(mode = 'playing', paused = false) {
+      if (!this.ctx) return;
+      const targetDuck = paused ? 0.36 : mode !== 'playing' ? 0.52 : 1.0;
+      if (Math.abs(targetDuck - this.bgmDuck) > 0.01) {
+        this.bgmDuck = targetDuck;
+        if (this.bgmBus) {
+          this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume * this.bgmDuck : 0, this.ctx.currentTime, 0.14);
+        }
+      }
+      if (mode !== 'playing' && this.activeBgmKey && this.activeBgmKey !== 'early') {
+        this._syncExternalBgm('early');
       }
     },
 
@@ -167,7 +276,7 @@ window.ZAP = window.ZAP || {};
     setBgmEnabled(enabled) {
       this.bgmEnabled = !!enabled;
       if (this.bgmBus) {
-        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume : 0, this.ctx.currentTime, 0.04);
+        this.bgmBus.gain.setTargetAtTime(this.bgmEnabled ? this.bgmVolume * this.bgmDuck : 0, this.ctx.currentTime, 0.04);
       }
     },
 
@@ -291,7 +400,14 @@ window.ZAP = window.ZAP || {};
       if (now - this.lastZapAt < 0.024) return;
       this.lastZapAt = now;
 
-      if (this._playExternalSfx(soundType, isKill ? (isCrit ? 0.8 : 0.6) : 0.35, 0.08)) return;
+      if (this.externalSfx[soundType]) {
+        if (now - this._lastExtHitAt < 0.042) return;
+        this._lastExtHitAt = now;
+        const comboPitch = 1 + Math.min(18, combo) * 0.012 + (isCrit ? 0.09 : 0);
+        const typePitch = soundType === 'smack' ? 1.12 : soundType === 'plasma' ? 0.88 : 1.0;
+        const gainVal = isKill ? (isCrit ? 0.78 : 0.62) : 0.34;
+        if (this._playExternalSfx(soundType, gainVal, 0.05, comboPitch * typePitch)) return;
+      }
 
       const idx = Math.min(PENTATONIC.length - 1, Math.floor(combo / 3));
       const musicalFreq = PENTATONIC[idx] * (isCrit ? 1.25 : 1);
@@ -436,9 +552,10 @@ window.ZAP = window.ZAP || {};
       osc.stop(now + 0.13);
     },
 
-    // Boss dash whoosh
+    // Boss dash whoosh + menacing giant mosquito wingbeat roar!
     playBossDash() {
       if (!this.ctx || this.muted) return;
+      this._playExternalSfx('bossBuzz', 0.68, 0.05, 1.08);
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -501,6 +618,7 @@ window.ZAP = window.ZAP || {};
       const now = this.ctx.currentTime;
 
       if (soundType === 'slap' || soundType === 'smack') {
+        this._playExternalSfx('slap', 0.82, 0.04, 0.94);
         if (this.noiseBuffer) {
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
@@ -531,6 +649,12 @@ window.ZAP = window.ZAP || {};
         return;
       }
 
+      if (soundType === 'spray') {
+        this._playExternalSfx('spray', 0.85, 0.04, 0.96);
+        return;
+      }
+
+      this._playExternalSfx('zap', 0.85, 0.04, 0.9);
       const sub = this.ctx.createOscillator();
       const sg = this.ctx.createGain();
       sub.type = 'sine';
@@ -562,7 +686,8 @@ window.ZAP = window.ZAP || {};
 
     playUpgrade(isEvolution = false) {
       if (!this.ctx || this.muted) return;
-      if (this._playExternalSfx(isEvolution ? 'evolve' : 'upgrade', 0.8, 0.02)) return;
+      const playedExt = this._playExternalSfx(isEvolution ? 'evolve' : 'upgrade', isEvolution ? 0.85 : 0.72, 0.025, isEvolution ? 1.14 : 1.0);
+      if (playedExt && !isEvolution) return;
       const now = this.ctx.currentTime;
       const notes = isEvolution
         ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
@@ -602,6 +727,7 @@ window.ZAP = window.ZAP || {};
 
     playBossWarning() {
       if (!this.ctx || this.muted) return;
+      this._playExternalSfx('bossBuzz', 0.88, 0.03, 0.86);
       const now = this.ctx.currentTime;
       for (let i = 0; i < 3; i++) {
         const osc = this.ctx.createOscillator();
@@ -621,7 +747,7 @@ window.ZAP = window.ZAP || {};
 
     playBossKill() {
       if (!this.ctx || this.muted) return;
-      if (this._playExternalSfx('bossKill', 0.9, 0.01)) return;
+      if (this._playExternalSfx('bossKill', 0.98, 0.01)) return;
       const now = this.ctx.currentTime;
       this.playEMP('zap');
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
@@ -662,6 +788,7 @@ window.ZAP = window.ZAP || {};
       const now = this.ctx.currentTime;
       if (now - this.lastBombAt < 0.09) return;
       this.lastBombAt = now;
+      if (this._playExternalSfx('bomb', 0.88, 0.06)) return;
       const sub = this.ctx.createOscillator();
       const sg = this.ctx.createGain();
       sub.type = 'triangle';
@@ -858,7 +985,7 @@ window.ZAP = window.ZAP || {};
     // Exhilarating metallic-electric COUNTER!! parry chime when interrupting a Boss Dash!
     playCounter() {
       if (!this.ctx || this.muted) return;
-      if (this._playExternalSfx('counter', 0.85, 0.03)) return;
+      if (this._playExternalSfx('counter', 0.95, 0.03)) return;
       const now = this.ctx.currentTime;
       const notes = [659.25, 1318.51, 1760.0];
       notes.forEach((f, i) => {
@@ -880,7 +1007,7 @@ window.ZAP = window.ZAP || {};
     // Steam-style shimmering Mastery Achievement unlock fanfare!
     playAchievement() {
       if (!this.ctx || this.muted) return;
-      if (this._playExternalSfx('achievement', 0.85, 0.01)) return;
+      if (this._playExternalSfx('achievement', 0.92, 0.01)) return;
       const now = this.ctx.currentTime;
       const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
       notes.forEach((f, i) => {

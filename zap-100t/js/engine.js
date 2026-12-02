@@ -79,6 +79,7 @@ window.ZAP = window.ZAP || {};
     rings: [],
     flashes: [],
     smokeWisps: [],
+    inkMarks: [],
     texts: [],
     fallingDebris: [],
     missiles: [], // Kept empty for renderer safety
@@ -167,7 +168,12 @@ window.ZAP = window.ZAP || {};
       };
       this.mode = 'playing';
       this.paused = false;
+      this.hasInteracted = true;
+      window.ZAP.Audio.unlock();
       this.seedInitialSwarm();
+      if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
+        window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.65 : 0.65);
+      }
       if (this.onModeChange) this.onModeChange('playing', this.run);
     },
 
@@ -361,6 +367,7 @@ window.ZAP = window.ZAP || {};
       this.rings = [];
       this.flashes = [];
       this.smokeWisps = [];
+      this.inkMarks = [];
       this.texts = [];
       this.fallingDebris = [];
       this.orbitalBeams = [];
@@ -546,7 +553,7 @@ window.ZAP = window.ZAP || {};
       this._pushRing({
         x, y, r: 12, maxR: 185, life: 0.42, maxLife: 0.42, color: '#ffca00', width: 5, isSpiky: true,
       }, true);
-      this.spawnText(x, y - 40, `${w.name}!`, '#ffca00', 22, true);
+      this.spawnText(x, y - 40, `${window.ZAP.I18N ? window.ZAP.I18N.weaponName(w) : w.name}!`, '#ffca00', 22, true);
     },
 
     summonBoss() {
@@ -736,7 +743,7 @@ window.ZAP = window.ZAP || {};
         x: cap.x, y: cap.y, r: 16, maxR: Math.max(this.width, this.height) * 0.62,
         life: 0.44, maxLife: 0.44, color: '#ffca00', width: 5.2, isSpiky: true,
       }, true);
-      this.spawnText(cap.x, cap.y - 24, '220V 전격!!', '#ffca00', 22, true);
+      this.spawnText(cap.x, cap.y - 24, window.ZAP.t('calloutCap'), '#ffca00', 22, true);
 
       const targets = this.mosquitoes.filter((m) => !m.dead);
       for (const m of targets) {
@@ -752,6 +759,27 @@ window.ZAP = window.ZAP || {};
     addShake(amount) {
       if (!window.ZAP.State.data.settings.shake) return;
       this.shakeMag = Math.min(15, Math.max(this.shakeMag, amount));
+    },
+
+    spawnInkMark(x, y, kind = 'splat', scale = 1) {
+      const drops = [];
+      const count = kind === 'boss_crater' ? 9 : kind === 'scorch' ? 5 : 4;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + rand(-0.35, 0.35);
+        const d = rand(5, kind === 'boss_crater' ? 36 : 15) * scale;
+        drops.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d, r: rand(1.1, kind === 'boss_crater' ? 4.4 : 2.5) * scale });
+      }
+      const mark = {
+        x, y, kind, scale,
+        rot: rand(0, Math.PI * 2),
+        drops,
+        life: kind === 'boss_crater' ? 4.4 : 2.5,
+        maxLife: kind === 'boss_crater' ? 4.4 : 2.5,
+      };
+      if (this.inkMarks.length >= 26) {
+        this.inkMarks.shift();
+      }
+      this.inkMarks.push(mark);
     },
 
     spawnText(x, y, text, color = '#141414', size = 13, isComic = false) {
@@ -893,7 +921,7 @@ window.ZAP = window.ZAP || {};
         this._pushRing({
           x: m.x, y: m.y, r: 18, maxR: 130, life: 0.34, maxLife: 0.34, color: '#e5383b', width: 4.0, isSpiky: true,
         }, true);
-        this.spawnText(m.x, m.y - 46, '분노!!', '#e5383b', 19, true);
+        this.spawnText(m.x, m.y - 46, window.ZAP.t('calloutRage'), '#e5383b', 19, true);
       }
 
       if (sourceKind === 'electric' || sourceKind === 'laser' || sourceKind === 'plasma') {
@@ -1177,10 +1205,12 @@ window.ZAP = window.ZAP || {};
         const bossTimeRatio = m.timeLimit > 0 ? Math.max(0, m.timeLeft / m.timeLimit) : 0;
         const isSpeedClear = bossTimeRatio >= 0.5;
         this.boss = null;
-        this.hitstop = 0.05;
-        this.slowMoTimer = 0.24;
-        this.screenFlash = 0.28;
-        this.addShake(15);
+        this.hitstop = 0.068;
+        this.slowMoTimer = 0.34;
+        this.screenFlash = 0.36;
+        this.addShake(18);
+        this.spawnInkMark(m.x, m.y, 'boss_crater', 1.35);
+        this.flashes.push({ x: m.x, y: m.y, size: 78, color: '#ffca00', rot: rand(0, Math.PI), life: 0.16, maxLife: 0.16, kind: 'star' });
         window.ZAP.Audio.playBossKill();
         if (isSpeedClear) window.ZAP.Audio.playSpeedBonus();
 
@@ -1224,6 +1254,10 @@ window.ZAP = window.ZAP || {};
         if (state.data.totalKills === 1 || this.combo === 100 || this.combo === 500 || this.combo === 1000) {
           this._checkAchievements();
         }
+        if (this.inkMarks.length < 18 || isCrit || m.type === 'golden' || m.type === 'bomb') {
+          const markKind = weapon.tier >= 3 || m.type === 'bomb' ? 'scorch' : 'splat';
+          this.spawnInkMark(m.x, m.y, markKind, m.type === 'fat' || m.type === 'bomb' ? 1.2 : 0.9);
+        }
         window.ZAP.Audio.playHit(weapon.soundType, this.combo, isCrit, true);
         if (isCrit) this.addShake(2.6);
         if (m.type === 'golden') {
@@ -1261,12 +1295,23 @@ window.ZAP = window.ZAP || {};
     },
 
     update(rawDt) {
-      if (this.paused) return;
+      if (window.ZAP.Audio && window.ZAP.Audio.setBgmContext) {
+        window.ZAP.Audio.setBgmContext(this.mode, this.paused);
+      }
+      if (this.paused) {
+        if (window.ZAP.Audio && window.ZAP.Audio.updateSwarmBuzz) {
+          window.ZAP.Audio.updateSwarmBuzz(0, false, false);
+        }
+        return;
+      }
       let dt = Math.min(0.05, rawDt);
       this.time += dt;
 
       // Ambient Home / Meta screen background mosquitoes
       if (this.mode !== 'playing') {
+        if (window.ZAP.Audio && window.ZAP.Audio.updateSwarmBuzz) {
+          window.ZAP.Audio.updateSwarmBuzz(0, false, false);
+        }
         for (let i = 0; i < this.mosquitoes.length; i++) {
           const m = this.mosquitoes[i];
           m.wingPhase += dt * 52;
@@ -1367,6 +1412,25 @@ window.ZAP = window.ZAP || {};
 
       if (this.hasInteracted) {
         const isBossLive = !!(this.boss && !this.boss.dead);
+        if (window.ZAP.Audio && window.ZAP.Audio.updateSwarmBuzz) {
+          let buzzPan = 0;
+          if (isBossLive) {
+            buzzPan = ((this.boss.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+          } else if (this.mosquitoes.length > 0) {
+            const refX = this.mouse.active ? this.mouse.x : this.width * 0.5;
+            const refY = this.mouse.active ? this.mouse.y : this.height * 0.5;
+            let bestM = this.mosquitoes[0];
+            let bestD2 = Infinity;
+            const checkCap = Math.min(18, this.mosquitoes.length);
+            for (let i = 0; i < checkCap; i++) {
+              const mm = this.mosquitoes[i];
+              const d2 = (mm.x - refX) * (mm.x - refX) + (mm.y - refY) * (mm.y - refY);
+              if (d2 < bestD2) { bestD2 = d2; bestM = mm; }
+            }
+            buzzPan = ((bestM.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+          }
+          window.ZAP.Audio.updateSwarmBuzz(this.mosquitoes.length, true, isBossLive, buzzPan);
+        }
         const bgmInterval = this.feverActive ? 0.14 : isBossLive ? 0.175 : state.data.stageIndex >= 3 ? 0.19 : 0.22;
         this.bgmAcc += dt;
         if (this.bgmAcc >= bgmInterval) {
@@ -1422,7 +1486,7 @@ window.ZAP = window.ZAP || {};
             this._pushRing({
               x: this.boss.x, y: this.boss.y, r: 16, maxR: 150, life: 0.35, maxLife: 0.35, color: '#e5383b', width: 4, isSpiky: true,
             }, true);
-            this.spawnText(this.boss.x, Math.max(100, this.boss.y - 36), 'TIME UP · 도주!', '#e5383b', 22, true);
+            this.spawnText(this.boss.x, Math.max(100, this.boss.y - 36), window.ZAP.t('calloutEscape'), '#e5383b', 22, true);
           }
         }
       }
@@ -1494,10 +1558,19 @@ window.ZAP = window.ZAP || {};
 
         if (clusterProb > 0 && r < clusterProb && this.mosquitoes.length < maxPop - 8) {
           this.spawnSwarmCluster(stats.swarmBonusSize + Math.floor(stIdx * 2));
+          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
+            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.7 : 0.7);
+          }
         } else if (allowGolden && r < clusterProb + 0.032 * stats.rareLuckMult) {
           this.spawnMosquito('golden');
+          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
+            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.75 : 0.75);
+          }
         } else if (allowBomb && r < clusterProb + 0.032 * stats.rareLuckMult + bombProb) {
           this.spawnMosquito('bomb');
+          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
+            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.6 : 0.6);
+          }
         } else if (r < clusterProb + 0.17 * stats.rareLuckMult) {
           this.spawnMosquito('fat');
         } else {
@@ -2011,6 +2084,13 @@ window.ZAP = window.ZAP || {};
         sw.x += sw.vx * dt;
         sw.y += sw.vy * dt;
         sw.phase += dt * 7;
+      }
+      for (let i = this.inkMarks.length - 1; i >= 0; i--) {
+        this.inkMarks[i].life -= dt;
+        if (this.inkMarks[i].life <= 0) {
+          this.inkMarks[i] = this.inkMarks[this.inkMarks.length - 1];
+          this.inkMarks.pop();
+        }
       }
       const txtDrag = Math.pow(0.22, dt);
       for (let i = this.texts.length - 1; i >= 0; i--) {

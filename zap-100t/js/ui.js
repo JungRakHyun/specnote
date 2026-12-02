@@ -649,8 +649,16 @@ window.ZAP = window.ZAP || {};
         const val = pctVal / 100;
         window.ZAP.State.data.settings.volume = val;
         window.ZAP.State.data.settings.muted = val === 0;
+        window.ZAP.Audio.unlock();
         window.ZAP.Audio.setVolume(val);
         window.ZAP.Audio.setMuted(val === 0);
+        if (val > 0) {
+          const nowMs = performance.now();
+          if (!this._lastVolTick || nowMs - this._lastVolTick > 130) {
+            this._lastVolTick = nowMs;
+            window.ZAP.Audio.playUiClick('toggle');
+          }
+        }
         if (this.el.volumeValue) this.el.volumeValue.textContent = `${pctVal}%`;
         this.el.soundIcon.innerHTML = val === 0 ? SOUND_OFF_SVG : SOUND_ON_SVG;
         window.ZAP.State.save();
@@ -1585,6 +1593,7 @@ window.ZAP = window.ZAP || {};
           btn.style.setProperty('--doc-col', doc.color || 'var(--accent-volt)');
           const dName = i18n ? i18n.doctrineName(doc) : doc.name;
           btn.innerHTML = `<span class="doc-dot" style="background:${doc.color}"></span><span class="doc-name">${dName}</span>`;
+          btn.addEventListener('pointerenter', () => window.ZAP.Audio.playUiHover());
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             window.ZAP.Audio.unlock();

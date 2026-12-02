@@ -149,6 +149,11 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
       this._drawAirSpecs(ctx, eng.airSpecs, pal);
+      if (eng.mode === 'playing' && eng.inkMarks && eng.inkMarks.length > 0) {
+        for (let i = 0; i < eng.inkMarks.length; i++) {
+          this._drawInkMark(ctx, eng.inkMarks[i], pal);
+        }
+      }
 
       // Home / Permanent Lab Screens: serene ambient flying mosquitoes only (clean editorial backdrop!)
       if (eng.mode !== 'playing') {
@@ -548,6 +553,77 @@ window.ZAP = window.ZAP || {};
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    // Tactile Fading Paper Ink Splats & Electric Scorch Marks (Paper & Ink tactile juice!)
+    _drawInkMark(ctx, mk, pal) {
+      const a = Math.max(0, Math.min(1, mk.life / mk.maxLife));
+      const fade = a < 0.35 ? a / 0.35 : 1;
+      ctx.save();
+      ctx.translate(mk.x, mk.y);
+      ctx.rotate(mk.rot);
+      if (mk.kind === 'boss_crater') {
+        ctx.globalAlpha = fade * (pal.dark ? 0.34 : 0.24);
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26 * mk.scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = pal.ink;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12 * mk.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 14 * mk.scale, Math.sin(ang) * 14 * mk.scale);
+          ctx.lineTo(Math.cos(ang) * 34 * mk.scale, Math.sin(ang) * 34 * mk.scale);
+          ctx.stroke();
+        }
+        for (const d of mk.drops) {
+          ctx.fillStyle = pal.red;
+          ctx.beginPath();
+          ctx.arc(d.dx, d.dy, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (mk.kind === 'scorch') {
+        ctx.globalAlpha = fade * (pal.dark ? 0.26 : 0.16);
+        ctx.fillStyle = pal.ink;
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.2 * mk.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.2;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2 + 0.3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 4 * mk.scale, Math.sin(ang) * 4 * mk.scale);
+          ctx.lineTo(Math.cos(ang) * 10.5 * mk.scale, Math.sin(ang) * 10.5 * mk.scale);
+          ctx.stroke();
+        }
+        for (const d of mk.drops) {
+          ctx.beginPath();
+          ctx.arc(d.dx, d.dy, d.r * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Minimalist crimson + ink slap micro-splat on drafting paper
+        ctx.globalAlpha = fade * (pal.dark ? 0.34 : 0.22);
+        ctx.fillStyle = pal.red;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.4 * mk.scale, 3.1 * mk.scale, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        for (let i = 0; i < mk.drops.length; i++) {
+          const d = mk.drops[i];
+          ctx.fillStyle = i % 2 === 0 ? pal.red : pal.ink;
+          ctx.beginPath();
+          ctx.arc(d.dx, d.dy, d.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     },
@@ -1471,6 +1547,42 @@ window.ZAP = window.ZAP || {};
         ctx.lineWidth = 2;
         ctx.strokeRect(-s / 2, -s / 2, s, s);
         ctx.restore();
+
+        // Crisp Golden PARRY Timing Ring + Counter Cue around Boss during Dash Telegraph!
+        const teleRatio = Math.max(0, Math.min(1, m.dashTelegraph / 0.6));
+        const parryR = m.radius * (1.2 + teleRatio * 0.85);
+        ctx.save();
+        ctx.translate(drawX, drawY);
+        ctx.strokeStyle = '#ffca00';
+        ctx.lineWidth = 3.2;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.arc(0, 0, parryR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, parryR + 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Compact high-contrast Paper & Ink COUNTER! cue pill above boss
+        const isEn = window.ZAP.I18N && window.ZAP.I18N.getLang() === 'en';
+        const cueLabel = isEn ? 'COUNTER! CLICK' : '카운터! 클릭';
+        const pillY = -m.radius * 1.48 - 10;
+        ctx.font = '900 10.5px "JetBrains Mono", "Noto Sans KR", sans-serif';
+        const tw = ctx.measureText(cueLabel).width + 14;
+        ctx.fillStyle = '#ffca00';
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2, pillY - 10, tw, 19, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#141414';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cueLabel, 0, pillY);
+        ctx.restore();
       }
 
       ctx.save();
@@ -2240,29 +2352,43 @@ window.ZAP = window.ZAP || {};
       // Custom Sculpted Weapon-Class Range Field (ZERO cheap dashed debug circles!)
       if (radius > 4) {
         this._drawWeaponRangeField(ctx, radius, weapon, eng, pal);
-        // Subtle Peripheral "Pulse Ready" Glint when Super Pulse / Clap is 100% charged!
-        if (eng.empTimer <= 0 && eng.mode === 'playing') {
-          ctx.save();
-          ctx.rotate(eng.time * 0.9);
-          const rr = radius + 4;
-          const gCol = weapon.tier >= 3 ? pal.volt : pal.red;
-          ctx.fillStyle = gCol;
-          ctx.strokeStyle = pal.ink;
-          ctx.lineWidth = 1.1;
-          for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI) / 2 + Math.PI / 4;
-            const gx = Math.cos(a) * rr;
-            const gy = Math.sin(a) * rr;
+        // Subtle Peripheral "Pulse Ready" Glint OR Live Recharge Arc right on the Cursor Ring!
+        if (eng.mode === 'playing') {
+          const empCd = Math.max(0.01, window.ZAP.State.getStats().empCooldown);
+          if (eng.empTimer <= 0) {
+            ctx.save();
+            ctx.rotate(eng.time * 0.9);
+            const rr = radius + 4;
+            const gCol = weapon.tier >= 3 ? pal.volt : pal.red;
+            ctx.fillStyle = gCol;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1.1;
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2 + Math.PI / 4;
+              const gx = Math.cos(a) * rr;
+              const gy = Math.sin(a) * rr;
+              ctx.beginPath();
+              ctx.moveTo(gx, gy - 3.6);
+              ctx.lineTo(gx + 3.6, gy);
+              ctx.lineTo(gx, gy + 3.6);
+              ctx.lineTo(gx - 3.6, gy);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else {
+            const charge = Math.max(0, Math.min(1, 1 - eng.empTimer / empCd));
+            ctx.save();
+            ctx.strokeStyle = weapon.tier >= 3 ? pal.volt : pal.red;
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(gx, gy - 3.6);
-            ctx.lineTo(gx + 3.6, gy);
-            ctx.lineTo(gx, gy + 3.6);
-            ctx.lineTo(gx - 3.6, gy);
-            ctx.closePath();
-            ctx.fill();
+            ctx.arc(0, 0, radius + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge);
             ctx.stroke();
+            ctx.restore();
           }
-          ctx.restore();
         }
       }
 
