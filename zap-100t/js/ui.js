@@ -1193,6 +1193,7 @@ window.ZAP = window.ZAP || {};
         this.el.bossHud.style.setProperty('--boss-tag-bg', eng.boss.phase2 ? '#e5383b' : bTheme.tagBg);
         this.el.bossHud.style.setProperty('--boss-tag-ink', eng.boss.phase2 ? '#ffffff' : bTheme.tagInk);
         this.el.bossHud.classList.toggle('phase2', !!eng.boss.phase2);
+        this.el.bossHud.classList.toggle('boss-hit', (eng.bossHitFlash || 0) > 0);
         this.el.bossHud.classList.remove('hidden');
         if (wasHidden) {
           this.el.bossHud.classList.remove('boss-pop');
@@ -1301,6 +1302,28 @@ window.ZAP = window.ZAP || {};
       return Math.min(99.5, Math.max(linPct, logPct * 0.25 + linPct * 0.75));
     },
 
+    buyMetaByIndex(idx) {
+      const cfg = window.ZAP.CONFIG;
+      const mu = cfg.META_UPGRADES && cfg.META_UPGRADES[idx];
+      if (!mu) return false;
+      const state = window.ZAP.State;
+      if (!state.canAffordMeta(mu.id)) return false;
+      if (state.buyMeta(mu.id)) {
+        this.lastPurchasedMetaId = mu.id;
+        window.ZAP.Audio.playUpgrade(mu.id === 'metaStartWeapon');
+        window.ZAP.Engine._checkAchievements();
+        if (this.el.metaWalletChip) {
+          this.el.metaWalletChip.classList.remove('bump');
+          void this.el.metaWalletChip.offsetWidth;
+          this.el.metaWalletChip.classList.add('bump');
+        }
+        this.renderMetaLab();
+        this.updateHUD();
+        return true;
+      }
+      return false;
+    },
+
     renderMetaLab() {
       const state = window.ZAP.State;
       const cfg = window.ZAP.CONFIG;
@@ -1327,9 +1350,28 @@ window.ZAP = window.ZAP || {};
 
       let totalMetaLv = 0;
       let totalMetaMax = 0;
+      let recommendedId = null;
+      let bestScore = Infinity;
+      const prioWeights = {
+        metaDamage: 0.80,
+        metaStartWeapon: 0.82,
+        metaEconomy: 0.88,
+        metaDrones: 0.90,
+        metaStartVolt: 0.94,
+        metaBossTime: 0.96,
+        metaCrit: 0.98,
+        metaPopMult: 1.0,
+      };
       for (const mu of cfg.META_UPGRADES) {
         totalMetaLv += state.getMetaLevel(mu.id);
         totalMetaMax += mu.maxLevel;
+        if (state.canAffordMeta(mu.id)) {
+          const sc = state.getMetaCost(mu.id) * (prioWeights[mu.id] || 1);
+          if (sc < bestScore) {
+            bestScore = sc;
+            recommendedId = mu.id;
+          }
+        }
       }
       if (this.el.metaProgressPill) {
         this.el.metaProgressPill.textContent = `${totalMetaLv} / ${totalMetaMax}`;
@@ -1346,6 +1388,7 @@ window.ZAP = window.ZAP || {};
         const maxed = lv >= mu.maxLevel;
         const cost = state.getMetaCost(mu.id);
         const canBuy = state.canAffordMeta(mu.id);
+        const isBest = !maxed && canBuy && mu.id === recommendedId;
 
         const pipCap = Math.min(8, mu.maxLevel);
         const filledPips = Math.round((lv / mu.maxLevel) * pipCap);
@@ -1355,7 +1398,7 @@ window.ZAP = window.ZAP || {};
         }
 
         const card = document.createElement('div');
-        card.className = `meta-card${maxed ? ' maxed' : canBuy ? ' can-buy' : ''}${justBoughtId === mu.id ? ' just-bought' : ''}${animateIn ? ' meta-enter' : ''}`;
+        card.className = `meta-card${maxed ? ' maxed' : canBuy ? ' can-buy' : ''}${isBest ? ' is-recommended' : ''}${justBoughtId === mu.id ? ' just-bought' : ''}${animateIn ? ' meta-enter' : ''}`;
         card.style.setProperty('--meta-col', mu.color || 'var(--ink)');
         if (animateIn) card.style.setProperty('--stagger-i', idx);
         const iconMarkup = META_ICON_SVGS[mu.id] || `<span class="mono">${mu.icon}</span>`;
@@ -1365,11 +1408,11 @@ window.ZAP = window.ZAP || {};
         card.innerHTML = `
           <div>
             <div class="meta-card-top">
-              <span class="meta-icon-box">${iconMarkup}</span>
+              <span class="meta-icon-box">${iconMarkup}<kbd class="meta-kbd mono">${idx + 1}</kbd></span>
               <div class="meta-card-titles">
                 <div class="meta-card-name-row">
                   <span class="meta-card-name">${mName}</span>
-                  <span class="meta-lv-label mono">Lv.${lv}/${mu.maxLevel}</span>
+                  <span class="meta-lv-label mono">${isBest ? `<span class="meta-best-pill">${tr('metaBestTag')}</span>` : ''}Lv.${lv}/${mu.maxLevel}</span>
                 </div>
                 <div class="meta-pips">${pips.join('')}</div>
               </div>
@@ -1388,19 +1431,9 @@ window.ZAP = window.ZAP || {};
           const buyAction = (e) => {
             e.stopPropagation();
             window.ZAP.Audio.unlock();
-            if (state.buyMeta(mu.id)) {
-              this.lastPurchasedMetaId = mu.id;
-              window.ZAP.Audio.playUpgrade(mu.id === 'metaStartWeapon');
-              window.ZAP.Engine._checkAchievements();
-              if (this.el.metaWalletChip) {
-                this.el.metaWalletChip.classList.remove('bump');
-                void this.el.metaWalletChip.offsetWidth;
-                this.el.metaWalletChip.classList.add('bump');
-              }
-              this.renderMetaLab();
-              this.updateHUD();
-            }
+            this.buyMetaByIndex(idx);
           };
+          card.addEventListener('pointerenter', () => window.ZAP.Audio.playUiHover());
           card.addEventListener('click', buyAction);
           card.querySelector('.meta-buy-btn').addEventListener('click', buyAction);
         }

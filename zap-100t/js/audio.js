@@ -99,7 +99,7 @@ window.ZAP = window.ZAP || {};
       }
     },
 
-    _playExternalSfx(key, gainVal = 0.65, pitchJitter = 0.06, baseRate = 1.0) {
+    _playExternalSfx(key, gainVal = 0.65, pitchJitter = 0.06, baseRate = 1.0, panVal = null) {
       if (!this.ctx || this.muted || !this.externalSfx[key]) return false;
       const src = this.ctx.createBufferSource();
       src.buffer = this.externalSfx[key];
@@ -107,37 +107,40 @@ window.ZAP = window.ZAP || {};
       const g = this.ctx.createGain();
       g.gain.value = gainVal;
       src.connect(g);
-      g.connect(this.sfxBus || this.master);
+      if (panVal !== null && typeof this.ctx.createStereoPanner === 'function') {
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = Math.max(-0.8, Math.min(0.8, panVal));
+        g.connect(panner);
+        panner.connect(this.sfxBus || this.master);
+      } else {
+        g.connect(this.sfxBus || this.master);
+      }
       src.start();
       return true;
     },
 
-    // Spatial stereo dynamic mosquito buzz (audible from 1 mosquito, pans toward nearest bug, snaps silent on wipe!)
+    // Boss-ONLY stereo mosquito hover buzz (ZERO stressful buzzing during normal waves! Cuts dead silent on Boss death!)
     updateSwarmBuzz(mosquitoCount = 0, isPlaying = false, hasBoss = false, panVal = 0) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const buf = this.externalSfx.mosquitoBuzz;
       if (!buf) return;
 
-      const active = isPlaying && !this.muted && (mosquitoCount >= 1 || hasBoss);
+      const active = isPlaying && !this.muted && !!hasBoss;
       if (!this.buzzNode && active) {
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 6800; // Keep crisp authentic mosquito whine harmonics!
         const g = this.ctx.createGain();
         g.gain.setValueAtTime(0.0001, now);
-        src.connect(lp);
         if (typeof this.ctx.createStereoPanner === 'function') {
           const panner = this.ctx.createStereoPanner();
           panner.pan.setValueAtTime(Math.max(-0.75, Math.min(0.75, panVal)), now);
-          lp.connect(panner);
+          src.connect(panner);
           panner.connect(g);
           this.buzzPanner = panner;
         } else {
-          lp.connect(g);
+          src.connect(g);
         }
         g.connect(this.sfxBus || this.master);
         src.start(now);
@@ -147,18 +150,14 @@ window.ZAP = window.ZAP || {};
 
       if (!this.buzzGain || !this.buzzNode) return;
       if (!active) {
-        this.buzzGain.gain.setTargetAtTime(0.0001, now, 0.045);
+        this.buzzGain.gain.setTargetAtTime(0.0001, now, 0.03);
         return;
       }
-      const swarmRatio = Math.min(1, Math.max(0, (mosquitoCount - 1) / 22));
-      const targetGain = hasBoss
-        ? 0.34 + swarmRatio * 0.16
-        : 0.20 + swarmRatio * 0.24;
-      this.buzzGain.gain.setTargetAtTime(targetGain, now, 0.10);
-      const targetRate = hasBoss ? 0.90 + swarmRatio * 0.08 : 0.96 + swarmRatio * 0.12;
-      this.buzzNode.playbackRate.setTargetAtTime(targetRate, now, 0.2);
+      // Subtle iconic ear-buzz loop strictly while Boss is hovering on screen
+      this.buzzGain.gain.setTargetAtTime(0.32, now, 0.12);
+      this.buzzNode.playbackRate.setTargetAtTime(0.96 + Math.sin(now * 2.6) * 0.04, now, 0.15);
       if (this.buzzPanner) {
-        this.buzzPanner.pan.setTargetAtTime(Math.max(-0.75, Math.min(0.75, panVal)), now, 0.09);
+        this.buzzPanner.pan.setTargetAtTime(Math.max(-0.75, Math.min(0.75, panVal)), now, 0.08);
       }
     },
 
@@ -552,10 +551,11 @@ window.ZAP = window.ZAP || {};
       osc.stop(now + 0.13);
     },
 
-    // Boss dash whoosh + menacing giant mosquito wingbeat roar!
-    playBossDash() {
+    // Boss dash: alternates between 2 sharp authentic mosquito ear-zip sounds! (Zero wind whoosh!)
+    playBossDash(panVal = 0) {
       if (!this.ctx || this.muted) return;
-      this._playExternalSfx('bossBuzz', 0.68, 0.05, 1.08);
+      const pick = Math.random() < 0.5 ? 'bossDash' : 'bossDash2';
+      if (this._playExternalSfx(pick, 0.92, 0.06, 1.0, panVal)) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -725,9 +725,10 @@ window.ZAP = window.ZAP || {};
       });
     },
 
-    playBossWarning() {
+    // Boss Spawn: unmistakable rising summer-night giant mosquito whine ("에에에에에엥~!!")
+    playBossWarning(panVal = 0) {
       if (!this.ctx || this.muted) return;
-      this._playExternalSfx('bossBuzz', 0.88, 0.03, 0.86);
+      if (this._playExternalSfx('bossSpawn', 0.96, 0.04, 1.0, panVal)) return;
       const now = this.ctx.currentTime;
       for (let i = 0; i < 3; i++) {
         const osc = this.ctx.createOscillator();
@@ -745,8 +746,18 @@ window.ZAP = window.ZAP || {};
       }
     },
 
+    // Boss Phase-2 Rage (<50% HP) & Minion Summon: angry fast-vibrating mosquito tremolo!
+    playBossRage(panVal = 0) {
+      if (!this.ctx || this.muted) return;
+      if (this._playExternalSfx('bossRage', 0.95, 0.05, 1.0, panVal)) return;
+      this.playBossDash(panVal);
+    },
+
     playBossKill() {
       if (!this.ctx || this.muted) return;
+      if (this.buzzGain && this.ctx) {
+        this.buzzGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.015);
+      }
       if (this._playExternalSfx('bossKill', 0.98, 0.01)) return;
       const now = this.ctx.currentTime;
       this.playEMP('zap');
@@ -873,9 +884,13 @@ window.ZAP = window.ZAP || {};
       osc.stop(now + 0.07);
     },
 
-    // Descending retreat tone when Boss escapes on time-up!
-    playBossEscape() {
+    // Cheeky Doppler retreating mosquito whine when Boss escapes on time-up!
+    playBossEscape(panVal = 0) {
       if (!this.ctx || this.muted) return;
+      if (this.buzzGain && this.ctx) {
+        this.buzzGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+      }
+      if (this._playExternalSfx('bossEscape', 0.95, 0.03, 1.0, panVal)) return;
       const now = this.ctx.currentTime;
       const notes = [440, 349.23, 261.63];
       notes.forEach((f, i) => {

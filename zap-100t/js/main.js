@@ -107,10 +107,17 @@
           UI.toggleBuyMode();
         }
       } else if (e.code >= 'Digit1' && e.code <= 'Digit8') {
-        if (!UI.activeModal && Engine.mode === 'playing') {
-          e.preventDefault();
-          Audio.unlock();
-          UI.buySkillByIndex(Number(e.code.charAt(5)) - 1);
+        if (!UI.activeModal) {
+          const idx = Number(e.code.charAt(5)) - 1;
+          if (Engine.mode === 'playing') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buySkillByIndex(idx);
+          } else if (Engine.mode === 'meta') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buyMetaByIndex(idx);
+          }
         }
       }
     });

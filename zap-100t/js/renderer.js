@@ -175,13 +175,38 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // 3. UV Lamps, Coils, Turrets & Non-Blocking Boss Drop-Zone Reticle!
+      // 3. UV Lamps, Coils, Turrets, Weapon Specials (Spray Clouds / Void Wells), & Non-Blocking Boss Drop-Zone Reticle!
       for (const lamp of eng.uvLamps) this._drawUVLamp(ctx, lamp, eng.time, pal);
+      if (eng.sprayClouds) {
+        for (const sc of eng.sprayClouds) this._drawSprayCloud(ctx, sc, eng.time, pal);
+      }
+      if (eng.voidWells) {
+        for (const vw of eng.voidWells) this._drawVoidWell(ctx, vw, eng.time, pal);
+      }
       for (const coil of eng.coils) this._drawCoil(ctx, coil, pal);
       for (const turret of eng.turrets) this._drawTurret(ctx, turret, pal);
       if (eng.breach) this._drawWindowBreach(ctx, eng.breach, eng.time, pal);
       if (eng.bossIncomingTimer > 0) {
         this._drawBossDropTelegraph(ctx, w * 0.5, Math.max(210, h * 0.28), eng.bossIncomingTimer / 0.45, eng.time, pal);
+      }
+      if (eng.afterimages && eng.afterimages.length > 0) {
+        for (const ai of eng.afterimages) {
+          const aa = Math.max(0, ai.life / ai.maxLife);
+          ctx.save();
+          ctx.translate(ai.x, ai.y);
+          ctx.scale(ai.facingLeft ? -1 : 1, 1);
+          ctx.globalAlpha = aa * 0.42;
+          ctx.strokeStyle = ai.color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, ai.radius * 0.9, ai.radius * 0.46, -0.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ai.radius * 0.5, 0); ctx.lineTo(-ai.radius * 1.1, -ai.radius * 0.5);
+          ctx.moveTo(ai.radius * 0.5, 0); ctx.lineTo(-ai.radius * 0.9, ai.radius * 0.4);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       // 4. Orbital Plasma Beams & Sculpted Tier 7+ Vertical Sky-Ion Strikes
@@ -490,7 +515,30 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // 16. Crisp Brief Impact Screen Flash
+      // 16. Subtle Outer-Corner Manga Kinetic Speed-Lines during OVERDRIVE or 100+ COMBO!
+      if (eng.feverActive || eng.combo >= 100) {
+        ctx.save();
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const diag = Math.hypot(cx, cy);
+        const lineCount = eng.feverActive ? 22 : 14;
+        ctx.strokeStyle = eng.feverActive ? pal.volt : pal.ink;
+        ctx.globalAlpha = eng.feverActive ? (pal.dark ? 0.22 : 0.26) : (pal.dark ? 0.10 : 0.08);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < lineCount; i++) {
+          const a = (i / lineCount) * Math.PI * 2 + Math.floor(eng.time * 16) * 0.17;
+          const rIn = diag * (0.84 + ((i * 7) % 5) * 0.025);
+          const rOut = diag * 1.06;
+          ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.3;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+          ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 17. Crisp Brief Impact Screen Flash
       if (eng.screenFlash > 0.01) {
         ctx.fillStyle = pal.volt;
         ctx.globalAlpha = eng.screenFlash * 0.35;
@@ -625,6 +673,67 @@ window.ZAP = window.ZAP || {};
           ctx.fill();
         }
       }
+      ctx.restore();
+    },
+
+    // T3 Bug Spray: Billowing Cyan Watercolor Toxic Mist Cloud
+    _drawSprayCloud(ctx, sc, time, pal) {
+      const a = Math.max(0, Math.min(1, sc.life / sc.maxLife));
+      const fade = a < 0.35 ? a / 0.35 : 1;
+      ctx.save();
+      ctx.translate(sc.x, sc.y);
+      ctx.globalAlpha = fade * (pal.dark ? 0.36 : 0.42);
+      const grad = ctx.createRadialGradient(0, 0, sc.r * 0.1, 0, 0, sc.r);
+      grad.addColorStop(0, 'rgba(0, 150, 199, 0.34)');
+      grad.addColorStop(0.65, 'rgba(56, 189, 248, 0.16)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, sc.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = pal.cyan;
+      ctx.lineWidth = 1.35;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + time * 0.65;
+        const dist = sc.r * (0.36 + (i % 2) * 0.24);
+        const pr = 9 + Math.sin(time * 4 + i * 1.4) * 3;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, pr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    // T9 Void Hole: Ink-Black Gravitational Singularity & Rotating Event Horizon
+    _drawVoidWell(ctx, vw, time, pal) {
+      const a = Math.max(0, Math.min(1, vw.life / vw.maxLife));
+      ctx.save();
+      ctx.translate(vw.x, vw.y);
+      ctx.globalAlpha = Math.min(1, a * 1.5);
+      // Swirling pull rings
+      ctx.save();
+      ctx.rotate(-time * 4.5);
+      ctx.strokeStyle = '#7c3aed';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, vw.r * (0.3 + a * 0.45), 0, 1.05);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Core singularity orb
+      const coreR = 14 + (1 - a) * 14;
+      ctx.fillStyle = '#141414';
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     },
 
@@ -1102,6 +1211,38 @@ window.ZAP = window.ZAP || {};
         ctx.lineTo(drawX, drawY);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Tactical Bomb-on-Boss 6.5x Blast-Zone Preview Ring when a Boss is active!
+      if (m.type === 'bomb' && window.ZAP.Engine.boss && !window.ZAP.Engine.boss.dead) {
+        const boss = window.ZAP.Engine.boss;
+        const inRange = Math.hypot(boss.x - drawX, boss.y - drawY) <= 135 + boss.radius;
+        ctx.save();
+        ctx.translate(drawX, drawY);
+        ctx.strokeStyle = inRange ? pal.red : 'rgba(229, 56, 59, 0.34)';
+        ctx.lineWidth = inRange ? 2.4 : 1.3;
+        ctx.setLineDash(inRange ? [8, 5] : [5, 7]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 135, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (inRange) {
+          ctx.fillStyle = 'rgba(229, 56, 59, 0.08)';
+          ctx.fill();
+          ctx.font = '900 10px "JetBrains Mono", sans-serif';
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-22, -m.radius - 26, 44, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#141414';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('6.5×!', 0, -m.radius - 18);
+        }
         ctx.restore();
       }
 
@@ -1693,6 +1834,46 @@ window.ZAP = window.ZAP || {};
           }
           ctx.restore();
         }
+      }
+
+      // Z4 Amazon Titan Emerald Carapace Hex-Shield Visual + Break Cue!
+      if (!isPortrait && m.shieldTimer > 0 && !m.escaping) {
+        ctx.save();
+        ctx.rotate(time * 1.4);
+        const sr = m.radius * 1.32;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr);
+          else ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Compact SHIELD BREAK cue above Boss
+        ctx.save();
+        const isEn = window.ZAP.I18N && window.ZAP.I18N.getLang() === 'en';
+        const sLabel = isEn ? 'SHIELD! SLAM' : '실드! 클릭파괴';
+        const pillY = -m.radius * 1.48 - 10;
+        ctx.font = '900 10px "JetBrains Mono", "Noto Sans KR", sans-serif';
+        const sw = ctx.measureText(sLabel).width + 14;
+        ctx.fillStyle = '#10b981';
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-sw / 2, pillY - 9, sw, 18, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#141414';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sLabel, 0, pillY);
+        ctx.restore();
       }
 
       // Boss Phase-2 Rage Crimson Aura Streaks (< 50% HP)

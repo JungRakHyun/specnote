@@ -1,5 +1,5 @@
 {
-  "_comment": "100% Complete Commercial Audio Pack: 4 Suno V6 Dynamic BGM + 10 ElevenLabs Custom SFX (zero null slots, single-fetch deduped).",
+  "_comment": "Suno V6 Dynamic BGM (4 tracks) + ElevenLabs Core SFX (8 tracks). Mosquito whine slots are left null so you can drop real recorded mosquito .mp3 samples here later with zero code changes.",
   "bgm": {
     "early": "bgm_early.mp3",
     "mid": "bgm_mid.mp3",
@@ -18,7 +18,11 @@
     "upgrade": "sfx_upgrade.mp3",
     "evolve": "sfx_upgrade.mp3",
     "achievement": "sfx_achievement.mp3",
-    "mosquitoBuzz": "sfx_mosquito_buzz.mp3",
-    "bossBuzz": "sfx_boss_buzz.mp3"
+    "mosquitoBuzz": null,
+    "bossSpawn": null,
+    "bossDash": null,
+    "bossDash2": null,
+    "bossRage": null,
+    "bossEscape": null
   }
 }

@@ -80,6 +80,10 @@ window.ZAP = window.ZAP || {};
     flashes: [],
     smokeWisps: [],
     inkMarks: [],
+    sprayClouds: [],
+    voidWells: [],
+    afterimages: [],
+    bossHitFlash: 0,
     texts: [],
     fallingDebris: [],
     missiles: [], // Kept empty for renderer safety
@@ -171,9 +175,6 @@ window.ZAP = window.ZAP || {};
       this.hasInteracted = true;
       window.ZAP.Audio.unlock();
       this.seedInitialSwarm();
-      if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
-        window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.65 : 0.65);
-      }
       if (this.onModeChange) this.onModeChange('playing', this.run);
     },
 
@@ -368,6 +369,10 @@ window.ZAP = window.ZAP || {};
       this.flashes = [];
       this.smokeWisps = [];
       this.inkMarks = [];
+      this.sprayClouds = [];
+      this.voidWells = [];
+      this.afterimages = [];
+      this.bossHitFlash = 0;
       this.texts = [];
       this.fallingDebris = [];
       this.orbitalBeams = [];
@@ -488,6 +493,39 @@ window.ZAP = window.ZAP || {};
       const sfxWord = weapon.sfxWords ? weapon.sfxWords[Math.floor(Math.random() * weapon.sfxWords.length)] : '짝!';
       this.spawnText(this.mouse.x, this.mouse.y - 34, sfxWord, weapon.tier >= 3 ? '#ffca00' : '#e5383b', 19, true);
 
+      // Signature Weapon Specials on Slam!
+      if (weapon.tier === 2) {
+        // T3 Bug Spray: Lingering cyan toxic mist cloud dealing continuous DoT + slow!
+        if (this.sprayClouds.length >= 4) this.sprayClouds.shift();
+        this.sprayClouds.push({
+          x: this.mouse.x, y: this.mouse.y,
+          r: Math.min(135, radius * 0.85),
+          life: 1.35, maxLife: 1.35, tickAcc: 0,
+          dps: stats.baseDamage * 0.55,
+        });
+      } else if (weapon.tier === 8) {
+        // T9 Void Hole: Ink-black gravitational singularity pulling mosquitoes inward before imploding!
+        if (this.voidWells.length >= 2) this.voidWells.shift();
+        this.voidWells.push({
+          x: this.mouse.x, y: this.mouse.y,
+          r: Math.min(220, radius * 1.15),
+          life: 0.95, maxLife: 0.95,
+          burstDmg: dmg * 1.1,
+        });
+      } else if (weapon.tier === 9) {
+        // T10 Solar Core: Dual golden flare shockwave + radial sky-ion lances!
+        this._pushRing({
+          x: this.mouse.x, y: this.mouse.y, r: 24, maxR: radius * 1.32,
+          life: 0.36, maxLife: 0.36, color: '#e5383b', width: 3.4, isSpiky: true,
+        }, true);
+        for (let k = 0; k < 5; k++) {
+          const ka = (k / 5) * Math.PI * 2 + this.time;
+          if (this.ionSkyBeams.length < 24) {
+            this.ionSkyBeams.push({ x: this.mouse.x + Math.cos(ka) * radius * 0.6, y: this.mouse.y + Math.sin(ka) * radius * 0.6, life: 0.22, maxLife: 0.22 });
+          }
+        }
+      }
+
       const pCount = weapon.tier === 2 ? 20 : 12;
       for (let i = 0; i < pCount; i++) {
         const a = (i / pCount) * Math.PI * 2 + rand(-0.15, 0.15);
@@ -505,6 +543,28 @@ window.ZAP = window.ZAP || {};
       for (const m of this.mosquitoes) {
         if (m.dead) continue;
         if (Math.hypot(m.x - this.mouse.x, m.y - this.mouse.y) <= radius + m.radius) {
+          // Z4 Boss Emerald Carapace SHIELD BREAK!! — Slam shatters carapace for 2.5x crit + stun!
+          if (m.type === 'boss' && m.shieldTimer > 0) {
+            m.shieldTimer = 0;
+            m.stunTimer = Math.max(m.stunTimer || 0, 0.95);
+            this.hitstop = 0.045;
+            this.screenFlash = 0.2;
+            this.addShake(12);
+            window.ZAP.Audio.playCounter();
+            this._pushRing({
+              x: m.x, y: m.y, r: 18, maxR: 165, life: 0.36, maxLife: 0.36, color: '#10b981', width: 5.0, isSpiky: true,
+            }, true);
+            this.spawnText(m.x, m.y - m.radius - 20, window.ZAP.t('calloutShieldBreak'), '#10b981', 22, true);
+            this.damageMosquito(
+              m,
+              dmg * stats.critMult * 2.5,
+              true,
+              'electric',
+              this.mouse.x,
+              this.mouse.y
+            );
+            continue;
+          }
           // Skill-rewarding Boss Dash COUNTER!! Parry — interrupts telegraph, stuns 1.25s, 2.5x crit burst!
           if (m.type === 'boss' && m.dashTelegraph > 0) {
             m.dashTelegraph = 0;
@@ -602,7 +662,6 @@ window.ZAP = window.ZAP || {};
       };
       this.mosquitoes.push(boss);
       this.boss = boss;
-      window.ZAP.Audio.playBossDash();
       this.addShake(9);
       this.screenFlash = 0.14;
       const bName = window.ZAP.I18N ? window.ZAP.I18N.bossName(stage) : stage.bossName;
@@ -906,22 +965,45 @@ window.ZAP = window.ZAP || {};
       const stats = window.ZAP.State.getStats();
       const weapon = stats.weapon;
 
-      if (m.type === 'boss') dmg *= stats.bossDamageMult;
+      if (m.type === 'boss') {
+        dmg *= stats.bossDamageMult;
+        if (m.shieldTimer > 0 && sourceKind !== 'electric') dmg *= 0.45;
+        else if (m.shieldTimer > 0) dmg *= 0.55;
+      }
 
       m.hp -= dmg;
       m.hitFlash = 0.11;
+      if (m.type === 'boss' && (isCrit || dmg >= m.maxHp * 0.032)) {
+        this.bossHitFlash = 0.14;
+      }
       if (!this.dmgHistory) this.dmgHistory = [];
       this.dmgHistory.push({ t: this.time, d: dmg });
+
+      // Z4 Amazon Titan Boss Signature: Emerald Carapace Shield at 65% HP!
+      if (m.type === 'boss' && m.stageId === 3 && !m.shieldUsed && m.hp > 0 && m.hp <= m.maxHp * 0.65) {
+        m.shieldUsed = true;
+        m.shieldTimer = 4.6;
+        this.addShake(6);
+        this._pushRing({
+          x: m.x, y: m.y, r: 16, maxR: 120, life: 0.32, maxLife: 0.32, color: '#10b981', width: 4.2, isSpiky: false,
+        }, true);
+        this.spawnText(m.x, m.y - 50, window.ZAP.t('calloutShieldUp'), '#10b981', 17, true);
+      }
 
       if (m.type === 'boss' && !m.phase2 && m.hp > 0 && m.hp <= m.maxHp * 0.5) {
         m.phase2 = true;
         m.dashTimer = Math.min(m.dashTimer, 0.25);
         this.addShake(7);
-        window.ZAP.Audio.playBossDash();
+        const bossPan = ((m.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+        window.ZAP.Audio.playBossRage(bossPan);
         this._pushRing({
           x: m.x, y: m.y, r: 18, maxR: 130, life: 0.34, maxLife: 0.34, color: '#e5383b', width: 4.0, isSpiky: true,
         }, true);
         this.spawnText(m.x, m.y - 46, window.ZAP.t('calloutRage'), '#e5383b', 19, true);
+        // Z6 Omega Giga Adidas Signature: drops a 220V Overcharge Capacitor mid-duel!
+        if (m.stageId === 5 && this.capacitors.length < 2) {
+          this.spawnCapacitor();
+        }
       }
 
       if (sourceKind === 'electric' || sourceKind === 'laser' || sourceKind === 'plasma') {
@@ -1370,6 +1452,7 @@ window.ZAP = window.ZAP || {};
       this.mouse.slapAnim = Math.max(0, this.mouse.slapAnim - dt * 5.2);
       if (this.mouse.quickSlapCd > 0) this.mouse.quickSlapCd = Math.max(0, this.mouse.quickSlapCd - dt);
       if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - dt * 1.8);
+      if (this.bossHitFlash > 0) this.bossHitFlash = Math.max(0, this.bossHitFlash - dt);
 
       if (this.mouse.active) {
         this.mouse.trail.push({ x: this.mouse.x, y: this.mouse.y, life: 0.14 });
@@ -1411,25 +1494,10 @@ window.ZAP = window.ZAP || {};
       }
 
       if (this.hasInteracted) {
-        const isBossLive = !!(this.boss && !this.boss.dead);
+        const isBossLive = !!(this.boss && !this.boss.dead && !this.boss.escaping);
         if (window.ZAP.Audio && window.ZAP.Audio.updateSwarmBuzz) {
-          let buzzPan = 0;
-          if (isBossLive) {
-            buzzPan = ((this.boss.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
-          } else if (this.mosquitoes.length > 0) {
-            const refX = this.mouse.active ? this.mouse.x : this.width * 0.5;
-            const refY = this.mouse.active ? this.mouse.y : this.height * 0.5;
-            let bestM = this.mosquitoes[0];
-            let bestD2 = Infinity;
-            const checkCap = Math.min(18, this.mosquitoes.length);
-            for (let i = 0; i < checkCap; i++) {
-              const mm = this.mosquitoes[i];
-              const d2 = (mm.x - refX) * (mm.x - refX) + (mm.y - refY) * (mm.y - refY);
-              if (d2 < bestD2) { bestD2 = d2; bestM = mm; }
-            }
-            buzzPan = ((bestM.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
-          }
-          window.ZAP.Audio.updateSwarmBuzz(this.mosquitoes.length, true, isBossLive, buzzPan);
+          const bossPan = isBossLive ? ((this.boss.x / Math.max(1, this.width)) * 2 - 1) * 0.72 : 0;
+          window.ZAP.Audio.updateSwarmBuzz(0, true, isBossLive, bossPan);
         }
         const bgmInterval = this.feverActive ? 0.14 : isBossLive ? 0.175 : state.data.stageIndex >= 3 ? 0.19 : 0.22;
         this.bgmAcc += dt;
@@ -1482,7 +1550,8 @@ window.ZAP = window.ZAP || {};
             };
             this.addShake(9);
             this.screenFlash = 0.16;
-            window.ZAP.Audio.playBossEscape();
+            const escPan = ((this.boss.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+            window.ZAP.Audio.playBossEscape(escPan);
             this._pushRing({
               x: this.boss.x, y: this.boss.y, r: 16, maxR: 150, life: 0.35, maxLife: 0.35, color: '#e5383b', width: 4, isSpiky: true,
             }, true);
@@ -1558,19 +1627,10 @@ window.ZAP = window.ZAP || {};
 
         if (clusterProb > 0 && r < clusterProb && this.mosquitoes.length < maxPop - 8) {
           this.spawnSwarmCluster(stats.swarmBonusSize + Math.floor(stIdx * 2));
-          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
-            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.7 : 0.7);
-          }
         } else if (allowGolden && r < clusterProb + 0.032 * stats.rareLuckMult) {
           this.spawnMosquito('golden');
-          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
-            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.75 : 0.75);
-          }
         } else if (allowBomb && r < clusterProb + 0.032 * stats.rareLuckMult + bombProb) {
           this.spawnMosquito('bomb');
-          if (window.ZAP.Audio && window.ZAP.Audio.playMosquitoFlyby) {
-            window.ZAP.Audio.playMosquitoFlyby(Math.random() < 0.5 ? -0.6 : 0.6);
-          }
         } else if (r < clusterProb + 0.17 * stats.rareLuckMult) {
           this.spawnMosquito('fat');
         } else {
@@ -1824,6 +1884,14 @@ window.ZAP = window.ZAP || {};
             m.vy *= Math.pow(0.04, dt);
           } else {
             m.spawnMinionTimer -= dt;
+            if (m.shieldTimer > 0) m.shieldTimer = Math.max(0, m.shieldTimer - dt);
+            // Z5 Stratosphere Queen Signature: crisp violet/cyan phase-blink afterimages during fast dash!
+            if (m.stageId === 4 && Math.hypot(m.vx, m.vy) > 190 && Math.random() < 0.45 && this.afterimages.length < 10) {
+              this.afterimages.push({
+                x: m.x, y: m.y, radius: m.radius, facingLeft: m.vx < 0,
+                color: m.phase2 ? '#e5383b' : '#38bdf8', life: 0.24, maxLife: 0.24,
+              });
+            }
             if (m.dashTelegraph > 0) {
               m.dashTelegraph -= dt;
               m.vx *= Math.pow(0.06, dt);
@@ -1834,7 +1902,13 @@ window.ZAP = window.ZAP || {};
                 const dashSpd = m.phase2 ? zScale * 1.18 : zScale;
                 m.vx = Math.cos(ang) * dashSpd;
                 m.vy = Math.sin(ang) * dashSpd;
-                window.ZAP.Audio.playBossDash();
+                // Z2 Captain Wingman Escort Dash & Z3 Wetland Volatile Bomb Drop!
+                if (m.stageId === 1 && this.mosquitoes.length < maxPop + 8) {
+                  this.spawnMosquito('normal', m.x + rand(-28, 28), m.y + rand(-24, 24));
+                  this.spawnMosquito('normal', m.x + rand(-28, 28), m.y + rand(-24, 24));
+                } else if (m.stageId === 2 && Math.random() < 0.5 && this.mosquitoes.length < maxPop + 8) {
+                  this.spawnMosquito('bomb', m.x + rand(-24, 24), m.y + rand(-24, 24));
+                }
                 this._pushRing({
                   x: m.x, y: m.y, r: 14, maxR: 62, life: 0.24, maxLife: 0.24, color: '#e5383b', width: 2.5, isSpiky: true,
                 });
@@ -1845,6 +1919,8 @@ window.ZAP = window.ZAP || {};
                 const protoPace = Math.max(0.68, 1 - (state.getProtocol() - 1) * 0.09);
                 m.dashTimer = (m.phase2 ? rand(1.5, 2.2) : rand(2.1, 3.0)) * protoPace;
                 m.dashTelegraph = m.phase2 ? 0.44 : 0.52;
+                const dashPan = ((m.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+                window.ZAP.Audio.playBossDash(dashPan);
                 // Keep boss dashes inside the clean central combat zone (never behind HUD or right icon stack!)
                 m.dashTargetX = rand(this.width * 0.20, this.width * 0.76);
                 m.dashTargetY = rand(Math.max(165, this.height * 0.25), this.height * 0.76);
@@ -1854,6 +1930,8 @@ window.ZAP = window.ZAP || {};
             }
             if (m.spawnMinionTimer <= 0 && this.mosquitoes.length < maxPop + 10) {
               m.spawnMinionTimer = m.phase2 ? 2.4 : 3.1;
+              const sumPan = ((m.x / Math.max(1, this.width)) * 2 - 1) * 0.72;
+              if (Math.random() < 0.65) window.ZAP.Audio.playBossRage(sumPan);
               const bid = m.stageId || 0;
               if (bid === 0) {
                 for (let k = 0; k < 3; k++) this.spawnMosquito('normal', m.x + rand(-30, 30), m.y + rand(-30, 30));
@@ -2090,6 +2168,66 @@ window.ZAP = window.ZAP || {};
         if (this.inkMarks[i].life <= 0) {
           this.inkMarks[i] = this.inkMarks[this.inkMarks.length - 1];
           this.inkMarks.pop();
+        }
+      }
+      // Update T3 Spray Clouds (Continuous Toxic Mist DoT + Dizzy Slow!)
+      for (let i = this.sprayClouds.length - 1; i >= 0; i--) {
+        const sc = this.sprayClouds[i];
+        sc.life -= dt;
+        if (sc.life <= 0) {
+          this.sprayClouds.splice(i, 1);
+          continue;
+        }
+        sc.tickAcc += dt;
+        if (sc.tickAcc >= 0.16) {
+          sc.tickAcc -= 0.16;
+          const rSq = sc.r * sc.r;
+          for (const m of this.mosquitoes) {
+            if (m.dead) continue;
+            const dx = m.x - sc.x;
+            const dy = m.y - sc.y;
+            if (dx * dx + dy * dy <= rSq) {
+              m.dizzyTimer = Math.max(m.dizzyTimer || 0, 0.5);
+              this.damageMosquito(m, sc.dps, false, 'spray', sc.x, sc.y, false);
+            }
+          }
+        }
+      }
+      // Update T9 Void Singularity Wells (Gravitational Pull + Final Implosion Burst!)
+      for (let i = this.voidWells.length - 1; i >= 0; i--) {
+        const vw = this.voidWells[i];
+        vw.life -= dt;
+        const rSq = vw.r * vw.r;
+        for (const m of this.mosquitoes) {
+          if (m.dead || m.type === 'boss') continue;
+          const dx = vw.x - m.x;
+          const dy = vw.y - m.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 16 && d2 <= rSq) {
+            const d = Math.sqrt(d2);
+            m.x += (dx / d) * 240 * dt;
+            m.y += (dy / d) * 240 * dt;
+          }
+        }
+        if (vw.life <= 0) {
+          this._pushRing({ x: vw.x, y: vw.y, r: 10, maxR: vw.r * 0.85, life: 0.28, maxLife: 0.28, color: '#7c3aed', width: 4, isSpiky: true }, true);
+          for (const m of this.mosquitoes) {
+            if (m.dead) continue;
+            const dx = m.x - vw.x;
+            const dy = m.y - vw.y;
+            if (dx * dx + dy * dy <= rSq) {
+              this.damageMosquito(m, vw.burstDmg, true, 'plasma', vw.x, vw.y, false);
+            }
+          }
+          this.voidWells.splice(i, 1);
+        }
+      }
+      // Update Z5 Queen Phase-Blink Afterimages
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        this.afterimages[i].life -= dt;
+        if (this.afterimages[i].life <= 0) {
+          this.afterimages[i] = this.afterimages[this.afterimages.length - 1];
+          this.afterimages.pop();
         }
       }
       const txtDrag = Math.pow(0.22, dt);

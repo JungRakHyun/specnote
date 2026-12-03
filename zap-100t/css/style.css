@@ -512,6 +512,13 @@ body.on-home .dna-pill:active { transform: translate(1.5px, 1.5px); box-shadow: 
   background: var(--accent-red);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 52%);
 }
+#boss-hud.boss-hit {
+  transform: translateY(1.5px);
+}
+#boss-hud.boss-hit #boss-hp-fill {
+  background: #ffffff !important;
+  background-image: none !important;
+}
 .boss-hp-mid-notch {
   position: absolute;
   left: 50%;
@@ -1364,6 +1371,7 @@ body.fever-active #fever-fill {
 .meta-card-top { display: flex; align-items: center; gap: 9px; }
 
 .meta-icon-box {
+  position: relative;
   width: 38px;
   height: 38px;
   flex-shrink: 0;
@@ -1376,6 +1384,41 @@ body.fever-active #fever-fill {
   justify-content: center;
   font-size: 15px;
   font-weight: 900;
+}
+.meta-kbd {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.4px solid var(--ink);
+  box-shadow: 0 1.2px 0 var(--shadow-ink);
+  font-size: 9px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.meta-card.is-recommended {
+  box-shadow: 4px 4px 0 var(--accent-volt), 4px 4px 0 1.5px #141414;
+}
+.meta-best-pill {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  background: var(--accent-volt);
+  color: #141414;
+  border: 1.3px solid #141414;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 900;
+  vertical-align: 0.5px;
 }
 
 .meta-card-titles { flex: 1; min-width: 0; }
