@@ -160,5 +160,23 @@
     "affiliateType": "none",
     "monetization": "High Search Volume AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-music-generators-comparison",
+    "title": "2026 AI 음악 생성 비교: Suno v6·ElevenLabs·Lyria 3·Udio 요금제·저작권",
+    "category": "ai-tools",
+    "tags": ["AI음악생성", "SunoV6", "ElevenLabs", "Lyria3", "Udio", "AI저작권"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
+  },
+  {
+    "slug": "2026-ai-app-builders-comparison",
+    "title": "2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계",
+    "category": "dev-coding",
+    "tags": ["AI앱빌더", "바이브코딩", "Lovable", "Bolt", "v0", "ReplitAgent"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
   }
 ]

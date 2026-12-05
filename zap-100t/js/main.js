@@ -14,9 +14,12 @@
     Engine.init(initialSize.width, initialSize.height);
     UI.init();
 
+    let canvasRect = canvas.getBoundingClientRect();
+
     function syncPlayfieldSize() {
       const sz = Renderer.resize();
       Engine.resize(sz.width, sz.height);
+      canvasRect = canvas.getBoundingClientRect();
     }
     window.ZAP.syncPlayfieldSize = syncPlayfieldSize;
 
@@ -35,9 +38,12 @@
       UI.openModal('victory');
     };
 
+    // Zero-reflow pointer coordinate mapping (eliminates 500Hz+ getBoundingClientRect layout thrash!)
     function toCanvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      return [e.clientX - rect.left, e.clientY - rect.top];
+      if (e.target === canvas && typeof e.offsetX === 'number') {
+        return [e.offsetX, e.offsetY];
+      }
+      return [e.clientX - canvasRect.left, e.clientY - canvasRect.top];
     }
 
     canvas.addEventListener('pointermove', (e) => {
@@ -89,16 +95,40 @@
           }
         }
       } else if (e.code === 'KeyE') {
-        if (!UI.activeModal && Engine.mode === 'playing') {
-          e.preventDefault();
-          Audio.unlock();
-          UI.buyQuickUpgrade();
+        if (!UI.activeModal) {
+          if (Engine.mode === 'playing') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buyQuickUpgrade();
+          } else if (Engine.mode === 'meta') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buyPathTechByIndex(2);
+          }
         }
       } else if (e.code === 'KeyQ') {
-        if (!UI.activeModal && Engine.mode === 'playing') {
+        if (!UI.activeModal) {
+          if (Engine.mode === 'playing') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buyWeaponEvolution();
+          } else if (Engine.mode === 'meta') {
+            e.preventDefault();
+            Audio.unlock();
+            UI.buyPathTechByIndex(0);
+          }
+        }
+      } else if (e.code === 'KeyW') {
+        if (!UI.activeModal && Engine.mode === 'meta') {
           e.preventDefault();
           Audio.unlock();
-          UI.buyWeaponEvolution();
+          UI.buyPathTechByIndex(1);
+        }
+      } else if (e.code === 'KeyR') {
+        if (!UI.activeModal && Engine.mode === 'meta') {
+          e.preventDefault();
+          Audio.unlock();
+          UI.buyPathTechByIndex(3);
         }
       } else if (e.code === 'Tab') {
         if (!UI.activeModal && Engine.mode === 'playing') {
@@ -130,16 +160,23 @@
     let hudAcc = 0;
 
     function frame(now) {
-      const dt = (now - lastTime) / 1000;
+      const dtRaw = (now - lastTime) / 1000;
+      const dt = dtRaw > 0.05 ? 0.05 : dtRaw < 0 ? 0 : dtRaw;
       lastTime = now;
 
+      const t0 = performance.now();
       Engine.update(dt);
       Renderer.render();
+      if (Engine.mode === 'playing' && Renderer.recordFrameTime) {
+        Renderer.recordFrameTime(performance.now() - t0);
+      }
 
-      hudAcc += dt;
-      if (hudAcc >= 0.08) {
-        hudAcc = 0;
-        UI.updateHUD();
+      if (Engine.mode === 'playing') {
+        hudAcc += dt;
+        if (hudAcc >= 0.095) {
+          hudAcc = 0;
+          UI.updateHUD();
+        }
       }
 
       requestAnimationFrame(frame);

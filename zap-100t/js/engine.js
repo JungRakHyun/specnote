@@ -82,6 +82,9 @@ window.ZAP = window.ZAP || {};
     inkMarks: [],
     sprayClouds: [],
     voidWells: [],
+    buddhaPalms: [],
+    excaliburSlashes: [],
+    orbitalSwatters: [],
     afterimages: [],
     bossHitFlash: 0,
     texts: [],
@@ -110,8 +113,27 @@ window.ZAP = window.ZAP || {};
     _debrisLeft: 6,
     _ringsLeft: 5,
 
-    voltHistory: [],
+    // O(1) Zero-Allocation Ring-Buffer Rolling Windows for VPS (3.0s) & DPS (2.0s)
+    _voltBuckets: new Float64Array(30),
+    _dmgBuckets: new Float64Array(20),
+    _voltBucketIdx: 0,
+    _dmgBucketIdx: 0,
+    _bucketAcc: 0,
     currentVPS: 0,
+    currentDPS: 0,
+
+    // Zero-Allocation Chain Lightning Scratch Buffers & Stamp
+    _chainStamp: 0,
+    _chainF1: [],
+    _chainF2: [],
+
+    _recordVolt(v) {
+      this._voltBuckets[this._voltBucketIdx] += v;
+    },
+
+    _recordDmg(d) {
+      this._dmgBuckets[this._dmgBucketIdx] += d;
+    },
 
     onToast: null,
     onVictory: null,
@@ -151,6 +173,7 @@ window.ZAP = window.ZAP || {};
       state.data.runsPlayed = (state.data.runsPlayed || 0) + 1;
       state.prepareRunStart();
       state.save();
+      this._checkAchievements();
 
       this._dnaFrac = 0;
       this.resetTransient();
@@ -162,6 +185,7 @@ window.ZAP = window.ZAP || {};
         dnaEarned: 0,
         bossBonusDna: 0,
         bossesCleared: 0,
+        z6Clears: 0,
         counters: 0,
         maxCombo: 0,
         outcome: 'idle',
@@ -371,14 +395,20 @@ window.ZAP = window.ZAP || {};
       this.inkMarks = [];
       this.sprayClouds = [];
       this.voidWells = [];
+      this.buddhaPalms = [];
+      this.excaliburSlashes = [];
+      this.orbitalSwatters = [];
       this.afterimages = [];
       this.bossHitFlash = 0;
       this.texts = [];
       this.fallingDebris = [];
       this.orbitalBeams = [];
-      this.voltHistory = [];
+      this._voltBuckets.fill(0);
+      this._dmgBuckets.fill(0);
+      this._voltBucketIdx = 0;
+      this._dmgBucketIdx = 0;
+      this._bucketAcc = 0;
       this.currentVPS = 0;
-      this.dmgHistory = [];
       this.currentDPS = 0;
       document.body.classList.remove('fever-active');
     },
@@ -399,12 +429,13 @@ window.ZAP = window.ZAP || {};
 
       const stage = state.getStage();
       const stageLabel = window.ZAP.I18N ? window.ZAP.I18N.stageName(stage) : stage.name;
+      const bannerTxt = window.ZAP.t ? window.ZAP.t('stageBanner', { n: stage.id + 1, name: stageLabel }) : `${stage.id + 1}구역 · ${stageLabel}`;
       this.bgCrossfade = {
         fromId: prevIdx,
         toId: newStageIdx,
         t: 0,
         dur: 1.0,
-        label: `ZONE ${stage.id + 1} · ${stageLabel}`,
+        label: bannerTxt,
       };
 
       // Gently pour fresh mosquitoes from the edges onto the continuous field
@@ -416,7 +447,7 @@ window.ZAP = window.ZAP || {};
 
       this.screenFlash = 0.16;
       this.addShake(4);
-      this._toast(`ZONE ${stage.id + 1} · ${stageLabel}`, 'gold');
+      this._toast(bannerTxt, 'gold');
     },
 
     setCursor(x, y) {
@@ -442,6 +473,10 @@ window.ZAP = window.ZAP || {};
 
       const stats = window.ZAP.State.getStats();
       const weapon = stats.weapon;
+      const isElec = weapon.pathId === 'zapper' || weapon.soundType === 'zap' || weapon.soundType === 'plasma';
+      const isSpray = weapon.pathId === 'spray';
+      const isPalm = weapon.pathId === 'palm';
+      const isSwatter = weapon.pathId === 'swatter';
 
       if (this.empTimer > 0) {
         if (forceSuperOnly || this.mouse.quickSlapCd > 0) return;
@@ -454,8 +489,8 @@ window.ZAP = window.ZAP || {};
         this.addShake(2.5);
         this._pushRing({
           x: this.mouse.x, y: this.mouse.y, r: 10, maxR: quickR,
-          life: 0.16, maxLife: 0.16, color: weapon.tier >= 3 ? '#ffca00' : '#141414',
-          width: 2.2, isSpiky: weapon.tier <= 1,
+          life: 0.16, maxLife: 0.16, color: isElec ? '#ffca00' : isSpray ? '#0096c7' : isSwatter ? '#10b981' : '#141414',
+          width: 2.2, isSpiky: isPalm || isSwatter,
         }, true);
 
         for (const m of this.mosquitoes) {
@@ -466,7 +501,7 @@ window.ZAP = window.ZAP || {};
               m,
               quickDmg * (isCrit ? stats.critMult : 1),
               isCrit,
-              weapon.tier >= 3 ? 'electric' : weapon.soundType,
+              isElec ? 'electric' : weapon.soundType,
               this.mouse.x,
               this.mouse.y
             );
@@ -481,62 +516,172 @@ window.ZAP = window.ZAP || {};
       const radius = stats.empRadius * (this.feverActive ? 1.25 : 1);
       const dmg = stats.empDamage * (this.feverActive ? 1.85 : 1);
 
-      window.ZAP.Audio.playEMP(weapon.soundType);
-      this.addShake(weapon.tier >= 3 ? 8.5 : 6);
+      window.ZAP.Audio.playEMP(weapon.soundType, weapon.tier, weapon.pathId);
+      this.addShake(weapon.tier >= 3 ? 11 : isElec ? 8.5 : 6.5);
 
       this._pushRing({
         x: this.mouse.x, y: this.mouse.y, r: 14, maxR: radius,
-        life: 0.3, maxLife: 0.3, color: weapon.tier >= 3 ? '#ffca00' : '#141414',
-        width: weapon.tier >= 3 ? 4.5 : 3.2, isSpiky: weapon.tier <= 1,
+        life: 0.3, maxLife: 0.3, color: weapon.accent || (isElec ? '#ffca00' : '#141414'),
+        width: weapon.tier >= 3 ? 5.0 : 3.5, isSpiky: isPalm || isSwatter || weapon.tier >= 3,
       }, true);
 
-      const sfxWord = weapon.sfxWords ? weapon.sfxWords[Math.floor(Math.random() * weapon.sfxWords.length)] : '짝!';
-      this.spawnText(this.mouse.x, this.mouse.y - 34, sfxWord, weapon.tier >= 3 ? '#ffca00' : '#e5383b', 19, true);
+      const words = window.ZAP.I18N ? window.ZAP.I18N.weaponSfxWords(weapon) : (weapon.sfxWords || ['짝!']);
+      const sfxWord = words[Math.floor(Math.random() * words.length)];
+      this.spawnText(this.mouse.x, this.mouse.y - 34, sfxWord, weapon.tier >= 3 || isElec ? '#ffca00' : '#e5383b', weapon.tier >= 3 ? 22 : 19, true);
 
-      // Signature Weapon Specials on Slam!
-      if (weapon.tier === 2) {
-        // T3 Bug Spray: Lingering cyan toxic mist cloud dealing continuous DoT + slow!
-        if (this.sprayClouds.length >= 4) this.sprayClouds.shift();
-        this.sprayClouds.push({
-          x: this.mouse.x, y: this.mouse.y,
-          r: Math.min(135, radius * 0.85),
-          life: 1.35, maxLife: 1.35, tickAcc: 0,
-          dps: stats.baseDamage * 0.55,
-        });
-      } else if (weapon.tier === 8) {
-        // T9 Void Hole: Ink-black gravitational singularity pulling mosquitoes inward before imploding!
-        if (this.voidWells.length >= 2) this.voidWells.shift();
-        this.voidWells.push({
-          x: this.mouse.x, y: this.mouse.y,
-          r: Math.min(220, radius * 1.15),
-          life: 0.95, maxLife: 0.95,
-          burstDmg: dmg * 1.1,
-        });
-      } else if (weapon.tier === 9) {
-        // T10 Solar Core: Dual golden flare shockwave + radial sky-ion lances!
-        this._pushRing({
-          x: this.mouse.x, y: this.mouse.y, r: 24, maxR: radius * 1.32,
-          life: 0.36, maxLife: 0.36, color: '#e5383b', width: 3.4, isSpiky: true,
-        }, true);
+      // ==================== 4-PATH SIGNATURE SPECIALS (STAGE 3–5!) ====================
+      if (isPalm && weapon.tier === 2) {
+        // PALM Stage 3 천수관음 연타: 5-Directional Mini Palm Shockwave Flurry!
         for (let k = 0; k < 5; k++) {
-          const ka = (k / 5) * Math.PI * 2 + this.time;
-          if (this.ionSkyBeams.length < 24) {
-            this.ionSkyBeams.push({ x: this.mouse.x + Math.cos(ka) * radius * 0.6, y: this.mouse.y + Math.sin(ka) * radius * 0.6, life: 0.22, maxLife: 0.22 });
+          const ang = (k / 5) * Math.PI * 2 + this.time * 0.9;
+          const fx = this.mouse.x + Math.cos(ang) * radius * 0.56;
+          const fy = this.mouse.y + Math.sin(ang) * radius * 0.56;
+          this.spawnFlash(fx, fy, 26, '#fbbf24', 'star');
+          this._pushRing({
+            x: fx, y: fy, r: 8, maxR: radius * 0.44,
+            life: 0.22, maxLife: 0.22, color: '#dc2626', width: 2.4, isSpiky: true,
+          });
+        }
+      } else if (isSwatter && weapon.tier === 2) {
+        // SWATTER Stage 3 회전 믹서 파리채: Cyclone Vacuum Pull + Double Whirlwind Ring!
+        this._pushRing({
+          x: this.mouse.x, y: this.mouse.y, r: radius * 0.95, maxR: 22,
+          life: 0.26, maxLife: 0.26, color: '#0d9488', width: 3.4, isSpiky: false,
+        }, true);
+        const pullR = radius * 1.45;
+        const pullRSq = pullR * pullR;
+        for (const m of this.mosquitoes) {
+          if (m.dead || m.type === 'boss') continue;
+          const dx = this.mouse.x - m.x;
+          const dy = this.mouse.y - m.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > 16 && dSq <= pullRSq) {
+            const inv = 1 / Math.sqrt(dSq);
+            m.x += dx * inv * Math.min(48, Math.sqrt(dSq) * 0.45);
+            m.y += dy * inv * Math.min(48, Math.sqrt(dSq) * 0.45);
           }
+        }
+      } else if (isElec && weapon.tier === 2) {
+        // ZAPPER Stage 3 휴대용 플라즈마 돔: 4-Target Instant Plasma Discharge Bolts!
+        let fired = 0;
+        const rSq = (radius * 1.55) * (radius * 1.55);
+        for (const m of this.mosquitoes) {
+          if (m.dead || fired >= 4) continue;
+          const dx = m.x - this.mouse.x;
+          const dy = m.y - this.mouse.y;
+          if (dx * dx + dy * dy <= rSq) {
+            fired++;
+            this.spawnBolt(this.mouse.x, this.mouse.y, m.x, m.y, '#a78bfa', 3.0, true);
+            this.damageMosquito(m, dmg * 0.45, true, 'plasma', this.mouse.x, this.mouse.y, false);
+          }
+        }
+      } else if (isPalm && weapon.tier >= 3) {
+        // PALM T4 금강 여래신장 & T5 우주 대여래신장: GIANT GOLDEN BUDDHA PALM SLAM FROM THE HEAVENS!
+        const isCosmic = weapon.tier >= 4;
+        const palmR = radius * (isCosmic ? 1.38 : 1.15);
+        this.buddhaPalms.push({
+          x: this.mouse.x, y: this.mouse.y, r: palmR, cosmic: isCosmic,
+          life: isCosmic ? 0.85 : 0.72, maxLife: isCosmic ? 0.85 : 0.72,
+        });
+        this.spawnInkMark(this.mouse.x, this.mouse.y, 'palm_crater', isCosmic ? 1.55 : 1.18);
+        this.hitstop = Math.max(this.hitstop, isCosmic ? 0.055 : 0.036);
+        this.screenFlash = Math.max(this.screenFlash, isCosmic ? 0.28 : 0.16);
+        this._pushRing({
+          x: this.mouse.x, y: this.mouse.y, r: 24, maxR: palmR * 1.12,
+          life: 0.42, maxLife: 0.42, color: '#ffca00', width: 5.5, isSpiky: true,
+        }, true);
+        for (const m of this.mosquitoes) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - this.mouse.x, m.y - this.mouse.y) <= palmR + m.radius) {
+            this.damageMosquito(m, dmg * (isCosmic ? 0.95 : 0.55), true, 'slap', this.mouse.x, this.mouse.y, false);
+          }
+        }
+      } else if (isSwatter && weapon.tier === 3) {
+        // SWATTER T4 엑스칼리버 대파리채: Sweeping Giant Golden-Emerald Excalibur Sword Wave!
+        const slashAng = this.mouse.speed > 5 ? Math.atan2(this.mouse.vy, this.mouse.vx) : (Math.random() - 0.5) * 0.6;
+        const slashLen = Math.min(440, 260 + radius * 0.85);
+        this.excaliburSlashes.push({
+          x: this.mouse.x, y: this.mouse.y, ang: slashAng, len: slashLen,
+          life: 0.44, maxLife: 0.44,
+        });
+        const cosA = Math.cos(slashAng), sinA = Math.sin(slashAng);
+        for (const m of this.mosquitoes) {
+          if (m.dead) continue;
+          const relX = m.x - this.mouse.x;
+          const relY = m.y - this.mouse.y;
+          const proj = relX * cosA + relY * sinA;
+          const perp = Math.abs(-relX * sinA + relY * cosA);
+          if (proj >= -40 && proj <= slashLen && perp <= 85 + m.radius) {
+            this.damageMosquito(m, dmg * 0.85, true, 'smack', this.mouse.x, this.mouse.y, false);
+          }
+        }
+      } else if (isSwatter && weapon.tier >= 4) {
+        // SWATTER T5 궤도 파리채 군단: Giant Orbital Fly Swatters Drop From the Sky!!
+        const dropCount = 3 + Math.min(2, Math.floor((stats.pathTechLv || 0) / 2));
+        for (let k = 0; k < dropCount; k++) {
+          let tx = this.mouse.x + rand(-220, 220);
+          let ty = this.mouse.y + rand(-160, 160);
+          if (k === 0 && this.boss && !this.boss.dead) {
+            tx = this.boss.x; ty = this.boss.y;
+          } else if (this.mosquitoes.length > 0) {
+            const pick = this.mosquitoes[Math.floor(Math.random() * this.mosquitoes.length)];
+            if (pick && !pick.dead) { tx = pick.x; ty = pick.y; }
+          }
+          tx = Math.max(90, Math.min(this.width - 110, tx));
+          ty = Math.max(120, Math.min(this.height - 90, ty));
+          this.orbitalSwatters.push({
+            x: tx, y: ty, delay: k * 0.09, fall: 1.0, hit: false,
+            r: 115, dmg: dmg * 0.78, life: 0.72 + k * 0.09, maxLife: 0.72,
+          });
+        }
+      } else if (isSpray) {
+        // SPRAY T1-T5: Toxic Mist -> Twin Fog -> Flamethrower Efkilla -> Pest Fogger -> Atmospheric Sterilizer!
+        const variant = weapon.tier >= 3 ? 'sterilize' : weapon.tier === 2 ? 'flame' : 'mist';
+        const cloudCount = weapon.tier === 1 || weapon.tier >= 4 ? 2 : 1;
+        const cloudR = Math.min(240, radius * (weapon.tier >= 4 ? 1.18 : weapon.tier === 3 ? 1.05 : 0.88));
+        const dur = weapon.tier >= 3 ? 2.1 : weapon.tier === 2 ? 1.7 : 1.35;
+        const dpsMult = weapon.tier >= 4 ? 1.15 : weapon.tier === 3 ? 0.9 : weapon.tier === 2 ? 0.8 : 0.55;
+        for (let c = 0; c < cloudCount; c++) {
+          if (this.sprayClouds.length >= 6) this.sprayClouds.shift();
+          const ox = cloudCount > 1 ? (c === 0 ? -42 : 42) : 0;
+          const oy = cloudCount > 1 ? (c === 0 ? -18 : 18) : 0;
+          this.sprayClouds.push({
+            x: this.mouse.x + ox, y: this.mouse.y + oy,
+            r: cloudR, variant,
+            life: dur, maxLife: dur, tickAcc: 0,
+            dps: stats.baseDamage * dpsMult * (stats.ultimatePowerMult || 1),
+          });
+        }
+      } else if (isElec && weapon.tier >= 3) {
+        // ZAPPER T4 궤도 이온 포격기 & T5 태양열 제우스 코어: Multi Sky-Ion Strikes + Zeus Fractal Bolts!
+        const beamN = weapon.tier >= 4 ? 6 : 3;
+        for (let k = 0; k < beamN; k++) {
+          const ka = (k / beamN) * Math.PI * 2 + this.time;
+          const bx = this.mouse.x + Math.cos(ka) * radius * 0.62;
+          const by = this.mouse.y + Math.sin(ka) * radius * 0.62;
+          if (this.ionSkyBeams.length < 24) {
+            this.ionSkyBeams.push({ x: bx, y: by, life: 0.22, maxLife: 0.22 });
+          }
+        }
+        if (weapon.tier >= 4) {
+          this._pushRing({
+            x: this.mouse.x, y: this.mouse.y, r: 22, maxR: radius * 1.32,
+            life: 0.36, maxLife: 0.36, color: '#e5383b', width: 3.6, isSpiky: true,
+          }, true);
         }
       }
 
-      const pCount = weapon.tier === 2 ? 20 : 12;
+      const pCount = isSpray ? 20 : 12;
       for (let i = 0; i < pCount; i++) {
         const a = (i / pCount) * Math.PI * 2 + rand(-0.15, 0.15);
         const spd = rand(110, 300);
         this.particles.push({
           x: this.mouse.x, y: this.mouse.y,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: weapon.tier === 2 ? rand(4, 8) : rand(2, 3.8),
+          r: isSpray ? rand(4, 8) : rand(2, 3.8),
           life: rand(0.2, 0.4), maxLife: 0.4,
-          color: weapon.tier === 2 ? '#0096c7' : weapon.tier >= 3 ? '#ffca00' : '#141414',
-          kind: weapon.tier === 2 ? 'mist' : 'spark',
+          color: isSpray ? (weapon.tier === 2 ? '#ea580c' : '#0096c7') : isElec || weapon.tier >= 3 ? '#ffca00' : isSwatter ? '#10b981' : '#141414',
+          kind: isSpray ? 'mist' : 'spark',
         });
       }
 
@@ -596,7 +741,7 @@ window.ZAP = window.ZAP || {};
             m,
             dmg * (isCrit ? stats.critMult : 1),
             isCrit,
-            weapon.tier >= 3 ? 'electric' : weapon.soundType,
+            isElec ? 'electric' : weapon.soundType,
             this.mouse.x,
             this.mouse.y
           );
@@ -622,13 +767,16 @@ window.ZAP = window.ZAP || {};
       const stage = state.getStage();
       const protocol = state.getProtocol();
       const protoBossHpMult = Math.pow(2.4, protocol - 1);
-      const bossHp = Math.floor(stage.bossHp * protoBossHpMult);
+      const z6Clears = stage.id === 5 ? (this.run.z6Clears || 0) : 0;
+      const z6HpScale = stage.id === 5 ? Math.pow(1.65, z6Clears) : 1;
+      const bossHp = Math.floor(stage.bossHp * protoBossHpMult * z6HpScale);
       const bossLimit = (stage.bossTimeLimit || 14) + state.getBossTimeBonus();
       const bossRadii = [36, 38, 40, 44, 45, 48];
       const boss = {
         id: Math.random(),
         type: 'boss',
         stageId: stage.id,
+        z6Round: stage.id === 5 ? z6Clears + 1 : 0,
         x: this.width / 2,
         y: -64,
         vx: rand(-36, 36),
@@ -804,8 +952,11 @@ window.ZAP = window.ZAP || {};
       }, true);
       this.spawnText(cap.x, cap.y - 24, window.ZAP.t('calloutCap'), '#ffca00', 22, true);
 
-      const targets = this.mosquitoes.filter((m) => !m.dead);
-      for (const m of targets) {
+      const mosqs = this.mosquitoes;
+      const mLen = mosqs.length;
+      for (let i = 0; i < mLen; i++) {
+        const m = mosqs[i];
+        if (!m || m.dead) continue;
         this.damageMosquito(m, stats.baseDamage * 4.5, true, 'electric', cap.x, cap.y, false);
       }
     },
@@ -835,7 +986,18 @@ window.ZAP = window.ZAP || {};
         life: kind === 'boss_crater' ? 4.4 : 2.5,
         maxLife: kind === 'boss_crater' ? 4.4 : 2.5,
       };
-      if (this.inkMarks.length >= 26) {
+      if (kind === 'palm_crater') {
+        let palmCount = 0;
+        let firstPalm = -1;
+        for (let i = 0; i < this.inkMarks.length; i++) {
+          if (this.inkMarks[i].kind === 'palm_crater') {
+            palmCount++;
+            if (firstPalm < 0) firstPalm = i;
+          }
+        }
+        if (palmCount >= 4 && firstPalm >= 0) this.inkMarks.splice(firstPalm, 1);
+      }
+      if (this.inkMarks.length >= 16) {
         this.inkMarks.shift();
       }
       this.inkMarks.push(mark);
@@ -976,8 +1138,7 @@ window.ZAP = window.ZAP || {};
       if (m.type === 'boss' && (isCrit || dmg >= m.maxHp * 0.032)) {
         this.bossHitFlash = 0.14;
       }
-      if (!this.dmgHistory) this.dmgHistory = [];
-      this.dmgHistory.push({ t: this.time, d: dmg });
+      this._recordDmg(dmg);
 
       // Z4 Amazon Titan Boss Signature: Emerald Carapace Shield at 65% HP!
       if (m.type === 'boss' && m.stageId === 3 && !m.shieldUsed && m.hp > 0 && m.hp <= m.maxHp * 0.65) {
@@ -1010,14 +1171,14 @@ window.ZAP = window.ZAP || {};
         m.electricShock = 0.16;
         const boltColor = isCrit ? '#ffca00' : sourceKind === 'laser' ? '#e5383b' : '#0096c7';
         this.spawnBolt(srcX, srcY, m.x, m.y, boltColor, isCrit ? 3.2 : 2.3);
-        if (weapon.tier >= 6 && sourceKind === 'plasma' && this.ionSkyBeams.length < 22) {
+        if (weapon.pathId === 'zapper' && weapon.tier >= 3 && sourceKind === 'plasma' && this.ionSkyBeams.length < 22) {
           this.ionSkyBeams.push({ x: m.x, y: m.y, life: 0.16, maxLife: 0.16 });
         }
-        if (weapon.tier >= 3 && weapon.tier <= 4 && this.meshSparks.length < 18) {
+        if (weapon.pathId === 'zapper' && weapon.tier <= 1 && this.meshSparks.length < 18) {
           this.meshSparks.push({ x: m.x, y: m.y, life: 0.14, maxLife: 0.14 });
         }
       } else if (sourceKind === 'spray') {
-        m.dizzyTimer = 0.55;
+        m.dizzyTimer = Math.max(m.dizzyTimer || 0, weapon.tier >= 3 ? 1.15 : 0.65);
       } else if (sourceKind === 'slap' || sourceKind === 'smack') {
         this._pushRing({
           x: m.x, y: m.y, r: 4, maxR: isCrit ? 26 : 17, life: 0.15, maxLife: 0.15,
@@ -1025,7 +1186,7 @@ window.ZAP = window.ZAP || {};
         });
       }
 
-      if (allowChain && this._chainsLeft > 0 && stats.chainJumps > 0 && (sourceKind === 'electric' || sourceKind === 'plasma' || weapon.tier >= 3)) {
+      if (allowChain && this._chainsLeft > 0 && stats.chainJumps > 0 && (sourceKind === 'electric' || sourceKind === 'plasma' || weapon.pathId === 'zapper' || weapon.tier >= 3)) {
         this._chainsLeft--;
         this._triggerChainLightning(m, dmg * stats.chainDmgRatio, stats.chainJumps, stats.chainRange, stats.chainBranches);
       }
@@ -1040,18 +1201,22 @@ window.ZAP = window.ZAP || {};
       }
     },
 
-    // O(N) Zero-Allocation Distance-Squared Chain Lightning
+    // O(N) Zero-Allocation Distance-Squared Chain Lightning (Monotonic Stamp — Zero Set/Array Alloc!)
     _triggerChainLightning(origin, dmg, maxJumps, range, branches) {
       const stats = window.ZAP.State.getStats();
-      const visited = new Set([origin.id]);
-      let frontier = [origin];
+      const stamp = ++this._chainStamp;
+      origin._cs = stamp;
+      let frontier = this._chainF1;
+      let nextFrontier = this._chainF2;
+      frontier.length = 0;
+      frontier.push(origin);
       let jumpsLeft = Math.min(8, maxJumps);
       const rangeSq = range * range;
       const mosqs = this.mosquitoes;
       const mLen = mosqs.length;
 
       while (jumpsLeft > 0 && frontier.length > 0) {
-        const nextFrontier = [];
+        nextFrontier.length = 0;
         for (let fi = 0; fi < frontier.length; fi++) {
           if (jumpsLeft <= 0) break;
           const curr = frontier[fi];
@@ -1062,7 +1227,7 @@ window.ZAP = window.ZAP || {};
           let b2 = null, d2 = rangeSq;
           for (let i = 0; i < mLen; i++) {
             const other = mosqs[i];
-            if (other.dead || visited.has(other.id)) continue;
+            if (other.dead || other._cs === stamp) continue;
             const dx = other.x - cx;
             const dy = other.y - cy;
             const dSq = dx * dx + dy * dy;
@@ -1074,25 +1239,32 @@ window.ZAP = window.ZAP || {};
             }
           }
 
-          const picks = b2 && branches > 1 && jumpsLeft > 1 ? [b1, b2] : b1 ? [b1] : [];
-          for (let k = 0; k < picks.length && jumpsLeft > 0; k++) {
-            const target = picks[k];
-            visited.add(target.id);
+          if (b1 && jumpsLeft > 0) {
+            b1._cs = stamp;
             jumpsLeft--;
-
             const chainIsCrit = stats.chainCritLevel > 0 && (this.feverActive || Math.random() < stats.critChance);
             const hitDmg = chainIsCrit ? dmg * (1.8 + stats.chainCritLevel * 0.45) : dmg;
-            this.spawnBolt(cx, cy, target.x, target.y, chainIsCrit ? '#ffca00' : '#0096c7', chainIsCrit ? 2.8 : 2.0);
-
-            target.hp -= hitDmg;
-            target.hitFlash = 0.1;
-            if (target.hp <= 0) {
-              this.killMosquito(target, chainIsCrit);
-            }
-            nextFrontier.push(target);
+            this.spawnBolt(cx, cy, b1.x, b1.y, chainIsCrit ? '#ffca00' : '#0096c7', chainIsCrit ? 2.8 : 2.0);
+            b1.hp -= hitDmg;
+            b1.hitFlash = 0.1;
+            if (b1.hp <= 0) this.killMosquito(b1, chainIsCrit);
+            nextFrontier.push(b1);
+          }
+          if (b2 && branches > 1 && jumpsLeft > 0) {
+            b2._cs = stamp;
+            jumpsLeft--;
+            const chainIsCrit = stats.chainCritLevel > 0 && (this.feverActive || Math.random() < stats.critChance);
+            const hitDmg = chainIsCrit ? dmg * (1.8 + stats.chainCritLevel * 0.45) : dmg;
+            this.spawnBolt(cx, cy, b2.x, b2.y, chainIsCrit ? '#ffca00' : '#0096c7', chainIsCrit ? 2.8 : 2.0);
+            b2.hp -= hitDmg;
+            b2.hitFlash = 0.1;
+            if (b2.hp <= 0) this.killMosquito(b2, chainIsCrit);
+            nextFrontier.push(b2);
           }
         }
+        const tmp = frontier;
         frontier = nextFrontier;
+        nextFrontier = tmp;
         dmg *= 0.9;
       }
     },
@@ -1130,7 +1302,8 @@ window.ZAP = window.ZAP || {};
         this.superMagnetTimer = Math.max(this.superMagnetTimer, 2.2);
       }
 
-      const popMult = m.type === 'boss' ? 28 : m.type === 'fat' ? 3 : m.type === 'golden' ? 6 : m.type === 'bomb' ? 4 : 1;
+      const z6PopScale = (m.type === 'boss' && stage.id === 5) ? Math.pow(1.45, this.run.z6Clears || 0) : 1;
+      const popMult = (m.type === 'boss' ? 28 * z6PopScale : m.type === 'fat' ? 3 : m.type === 'golden' ? 6 : m.type === 'bomb' ? 4 : 1);
       state.data.totalKills++;
       this.run.kills++;
       state.data.totalPopKilled += stats.popPerKill * popMult;
@@ -1168,17 +1341,20 @@ window.ZAP = window.ZAP || {};
         window.ZAP.Audio.playBossWarning();
       }
 
-      const debrisKind = weapon.tier >= 3 ? 'scorch' : 'slap';
+      const isElecKill = weapon.pathId === 'zapper' || weapon.tier >= 4;
+      const isSprayKill = weapon.pathId === 'spray';
+      const debrisKind = isElecKill ? 'scorch' : 'slap';
       this.spawnMidAirDebris(m.x, m.y, debrisKind, m.type === 'fat', m.type === 'boss' ? 2.2 : 1);
 
       const flashCol = m.type === 'golden' ? '#ffca00'
         : m.type === 'fat' || m.type === 'bomb' ? '#e5383b'
-        : weapon.tier >= 3 ? (isCrit ? '#ffca00' : '#38bdf8')
+        : isElecKill ? (isCrit ? '#ffca00' : '#38bdf8')
+        : isSprayKill ? (weapon.tier === 2 ? '#ea580c' : '#0096c7')
         : '#ffffff';
-      const flashKind = weapon.tier === 2 ? 'puff' : weapon.tier >= 3 ? 'cross' : 'star';
+      const flashKind = isSprayKill ? 'puff' : isElecKill ? 'cross' : 'star';
       this.spawnFlash(m.x, m.y, (m.type === 'boss' ? 54 : isCrit ? 24 : 15), flashCol, flashKind);
 
-      if (weapon.tier >= 3) {
+      if (isElecKill || (isSprayKill && weapon.tier === 2)) {
         this.spawnSmokeWisp(m.x, m.y, m.type === 'boss' ? 1.8 : 1.0);
       }
 
@@ -1222,10 +1398,10 @@ window.ZAP = window.ZAP || {};
       const orbCount = this.orbs.length > 36 ? 1 : rawOrbCount;
       const perOrb = Math.max(1, totalVolts / orbCount);
 
-      if (this.orbs.length >= 58 && m.type !== 'boss' && m.type !== 'golden') {
+      if (this.orbs.length >= 52 && m.type !== 'boss' && m.type !== 'golden') {
         state.data.volts += totalVolts;
         state.data.totalVolts += totalVolts;
-        this.voltHistory.push({ t: this.time, v: totalVolts });
+        this._recordVolt(totalVolts);
       } else {
         for (let i = 0; i < orbCount; i++) {
           const a = rand(0, Math.PI * 2);
@@ -1245,7 +1421,7 @@ window.ZAP = window.ZAP || {};
         const rawBurst = m.type === 'boss' ? 20 : isCrit || m.type === 'golden' || m.type === 'bomb' ? 6 : 3;
         const burstCount = m.type === 'boss' ? rawBurst : Math.min(rawBurst, this._shardsLeft);
         this._shardsLeft = Math.max(0, this._shardsLeft - burstCount);
-        const pKind = weapon.tier === 2 ? 'mist' : 'shard';
+        const pKind = isSprayKill ? 'mist' : 'shard';
         for (let i = 0; i < burstCount; i++) {
           const a = rand(0, Math.PI * 2);
           const spd = rand(85, m.type === 'boss' ? 380 : 230);
@@ -1253,9 +1429,11 @@ window.ZAP = window.ZAP || {};
             ? '#f59e0b'
             : m.type === 'fat' || m.type === 'bomb'
               ? (i % 2 === 0 ? '#e5383b' : '#ffca00')
-              : weapon.tier >= 3
-                ? (i % 2 === 0 ? '#ffca00' : '#0096c7')
-                : '#141414';
+              : isSprayKill
+                ? (weapon.tier === 2 ? (i % 2 === 0 ? '#ea580c' : '#ffca00') : '#0096c7')
+                : isElecKill
+                  ? (i % 2 === 0 ? '#ffca00' : '#0096c7')
+                  : '#141414';
           this.particles.push({
             x: m.x, y: m.y,
             vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
@@ -1304,11 +1482,18 @@ window.ZAP = window.ZAP || {};
         }, true);
 
         const speedMult = isSpeedClear ? 1.25 : 1;
-        const bossDnaEarned = Math.max(15, Math.floor((stage.bossDna || 50) * state.getDnaMult() * speedMult));
+        const z6DnaScale = state.data.stageIndex === 5 ? Math.pow(1.35, this.run.z6Clears || 0) : 1;
+        const bossDnaEarned = Math.max(15, Math.floor((stage.bossDna || 50) * state.getDnaMult() * speedMult * z6DnaScale));
         state.data.dna += bossDnaEarned;
         state.data.totalDna += bossDnaEarned;
         this.run.dnaEarned += bossDnaEarned;
         this.run.bossesCleared++;
+        if (state.data.stageIndex === 5) {
+          this.run.z6Clears = (this.run.z6Clears || 0) + 1;
+          if (this.run.z6Clears > (state.data.maxZ6Streak || 0)) {
+            state.data.maxZ6Streak = this.run.z6Clears;
+          }
+        }
         state.data.bossKills = (state.data.bossKills || 0) + 1;
         state.data.stageBossDefeated[state.data.stageIndex] = true;
         state.data.stageKills[state.data.stageIndex] = 0;
@@ -1326,7 +1511,7 @@ window.ZAP = window.ZAP || {};
           this.stageTransition = { targetIdx: nextIdx, timer: 0.55 };
         }
         state.save();
-        this.spawnText(m.x, m.y - 26, `BOSS CLEAR! +${window.ZAP.formatNum(bossDnaEarned)} DNA`, '#10b981', 20, true);
+        this.spawnText(m.x, m.y - 26, window.ZAP.t('calloutBossClear', { dna: window.ZAP.formatNum(bossDnaEarned) }), '#10b981', 21, true);
         if (isSpeedClear) {
           state.data.speedClears = (state.data.speedClears || 0) + 1;
           this.spawnText(m.x, m.y - 52, window.ZAP.t('calloutSpeed'), '#ffca00', 16, true);
@@ -1337,16 +1522,17 @@ window.ZAP = window.ZAP || {};
           this._checkAchievements();
         }
         if (this.inkMarks.length < 18 || isCrit || m.type === 'golden' || m.type === 'bomb') {
-          const markKind = weapon.tier >= 3 || m.type === 'bomb' ? 'scorch' : 'splat';
+          const markKind = isElecKill || (isSprayKill && weapon.tier === 2) || m.type === 'bomb' ? 'scorch' : 'splat';
           this.spawnInkMark(m.x, m.y, markKind, m.type === 'fat' || m.type === 'bomb' ? 1.2 : 0.9);
         }
         window.ZAP.Audio.playHit(weapon.soundType, this.combo, isCrit, true);
         if (isCrit) this.addShake(2.6);
         if (m.type === 'golden') {
-          this.spawnText(m.x, m.y - 14, `GOLDEN +⚡${window.ZAP.formatNum(totalVolts)}`, '#d97706', 16, true);
+          this.spawnText(m.x, m.y - 14, window.ZAP.t('calloutGolden', { volt: window.ZAP.formatNum(totalVolts) }), '#d97706', 16, true);
           this.addShake(4.5);
         } else if (isCrit) {
-          const w = weapon.sfxWords ? weapon.sfxWords[Math.floor(Math.random() * weapon.sfxWords.length)] : 'CRIT!';
+          const words = window.ZAP.I18N ? window.ZAP.I18N.weaponSfxWords(weapon) : (weapon.sfxWords || ['CRIT!']);
+          const w = words[Math.floor(Math.random() * words.length)];
           this.spawnText(m.x, m.y - 12, `${w} +${window.ZAP.formatNum(totalVolts)}`, '#e5383b', 14, true);
         } else if (Math.random() < 0.28) {
           this.spawnText(m.x, m.y - 10, `+${window.ZAP.formatNum(totalVolts)}`, '#141414', 11, false);
@@ -1609,9 +1795,9 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      // 1. Gradual Stair-Step Spawning (60FPS-safe cap <= 230)
+      // 1. Gradual Stair-Step Spawning (Locked 60FPS cap <= 180)
       const spawnMult = this.feverActive ? 1.8 : 1;
-      const maxPop = Math.min(230, stats.maxMosquitoes + (this.feverActive ? 15 : 0));
+      const maxPop = Math.min(180, stats.maxMosquitoes + (this.feverActive ? 12 : 0));
 
       this.spawnTimer -= dt * spawnMult;
       let spawnedThisFrame = 0;
@@ -1648,53 +1834,62 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      // 2. Active Cursor Weapon Tick, Vortex Pull, T9 Gravity & T10 Solar Flares
+      // 2. Active Cursor Weapon Tick, Path Passive Auras (T5 Cosmic Pull & Solar Flare / Flame Spray Mist)
       const effectiveRadius = stats.zapRadius * (this.feverActive ? 1.38 : 1);
       const tickInterval = 1 / (stats.ticksPerSec * (this.feverActive ? 1.35 : 1));
       this.zapTimer -= dt;
+      const isElecPath = weapon.pathId === 'zapper';
+      const isSprayPath = weapon.pathId === 'spray';
 
-      if (weapon.tier >= 8 && this.mouse.active) {
-        const bhRadius = effectiveRadius * 2.1;
-        const bhPull = weapon.tier >= 9 ? 460 : 340;
-        for (const m of this.mosquitoes) {
+      if (weapon.tier >= 4 && this.mouse.active) {
+        // All T5 Cosmic Ultimates gently pull nearby normal swarms & fire periodic cosmic pulses!
+        const bhRadius = effectiveRadius * 1.95;
+        const bhRSq = bhRadius * bhRadius;
+        const bhPull = 340;
+        const mx = this.mouse.x, my = this.mouse.y;
+        for (let i = 0, n = this.mosquitoes.length; i < n; i++) {
+          const m = this.mosquitoes[i];
           if (m.dead || m.type === 'boss') continue;
-          const dx = this.mouse.x - m.x;
-          const dy = this.mouse.y - m.y;
-          const d = Math.hypot(dx, dy) || 1;
-          if (d < bhRadius && d > 14) {
-            const f = bhPull * (1 - d / bhRadius);
-            m.vx += (dx / d) * f * dt * 4.2;
-            m.vy += (dy / d) * f * dt * 4.2;
+          const dx = mx - m.x;
+          const dy = my - m.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < bhRSq && dSq > 196) {
+            const d = Math.sqrt(dSq);
+            const f = bhPull * (1 - d / bhRadius) * dt * 3.8 / d;
+            m.vx += dx * f;
+            m.vy += dy * f;
           }
         }
-      }
-
-      if (weapon.tier >= 9 && this.mouse.active) {
         this.solarFlareTimer -= dt;
         if (this.solarFlareTimer <= 0) {
-          this.solarFlareTimer = 3.2;
-          const flareR = effectiveRadius * 1.9;
+          this.solarFlareTimer = 3.1;
+          const flareR = effectiveRadius * 1.85;
+          const flareRSq = flareR * flareR;
           this._pushRing({
-            x: this.mouse.x, y: this.mouse.y, r: 20, maxR: flareR,
-            life: 0.4, maxLife: 0.4, color: '#ffca00', width: 5, isSpiky: true,
+            x: mx, y: my, r: 20, maxR: flareR,
+            life: 0.4, maxLife: 0.4, color: weapon.color || '#ffca00', width: 5, isSpiky: true,
           }, true);
-          this.addShake(7);
-          for (const m of this.mosquitoes) {
-            if (!m.dead && Math.hypot(m.x - this.mouse.x, m.y - this.mouse.y) <= flareR) {
-              this.damageMosquito(m, stats.baseDamage * 3.0, true, 'plasma', this.mouse.x, this.mouse.y, false);
+          this.addShake(6.5);
+          for (let i = 0, n = this.mosquitoes.length; i < n; i++) {
+            const m = this.mosquitoes[i];
+            if (m.dead) continue;
+            const dx = m.x - mx, dy = m.y - my;
+            if (dx * dx + dy * dy <= flareRSq) {
+              this.damageMosquito(m, stats.baseDamage * 2.8, true, isElecPath ? 'plasma' : weapon.soundType, mx, my, false);
             }
           }
         }
       }
 
-      if (weapon.tier === 2 && this.mouse.active && Math.random() < 0.45 && this.particles.length < 95) {
+      if (isSprayPath && this.mouse.active && Math.random() < 0.45 && this.particles.length < 95) {
         const a = rand(-0.6, 0.6) - Math.PI * 0.75;
         const rad = rand(18, effectiveRadius * 0.85);
+        const mistCol = weapon.tier === 2 ? (Math.random() < 0.65 ? '#ea580c' : '#ffca00') : weapon.tier >= 3 ? '#10b981' : '#0096c7';
         this.particles.push({
           x: this.mouse.x + Math.cos(a) * rad + rand(-18, 18),
           y: this.mouse.y + Math.sin(a) * rad + rand(-18, 18),
           vx: rand(-24, 24), vy: rand(-24, 24),
-          r: rand(3, 7), life: 0.3, maxLife: 0.3, color: '#0096c7', kind: 'mist',
+          r: rand(3, 7), life: 0.3, maxLife: 0.3, color: mistCol, kind: 'mist',
         });
       }
 
@@ -1716,7 +1911,7 @@ window.ZAP = window.ZAP || {};
       if (this.mouse.active && this.zapTimer <= 0) {
         this.zapTimer = tickInterval;
         const swingBonus = 1 + Math.min(0.55, this.mouse.speed / 50);
-        const srcKind = weapon.tier >= 5 ? 'plasma' : weapon.tier >= 3 ? 'electric' : weapon.soundType;
+        const srcKind = isElecPath ? (weapon.tier >= 2 ? 'plasma' : 'electric') : weapon.soundType;
         let multiHits = 0;
         let cursorChains = 0;
 
@@ -1734,85 +1929,107 @@ window.ZAP = window.ZAP || {};
             multiHits++;
           }
         }
-        if (multiHits >= 3 && weapon.tier >= 3) {
+        if (multiHits >= 3 && isElecPath) {
           window.ZAP.Audio.playArcSizzle();
         }
       }
 
-      // 3. Orbiting Tesla Satellites
+      // 3. Orbiting Tesla Satellites (Distance-Squared)
       this.orbitAngle += dt * 3.5;
       if (stats.orbitTeslaCount > 0 && this.mouse.active) {
         const orbitR = effectiveRadius + 46;
+        const mList = this.mosquitoes;
+        const mN = mList.length;
         for (let i = 0; i < stats.orbitTeslaCount; i++) {
           const ang = this.orbitAngle + (i / stats.orbitTeslaCount) * Math.PI * 2;
           const ox = this.mouse.x + Math.cos(ang) * orbitR;
           const oy = this.mouse.y + Math.sin(ang) * orbitR;
           if (Math.random() < dt * 8) {
-            let best = null, bestD = 130;
-            for (const m of this.mosquitoes) {
+            let best = null, bestDSq = 16900;
+            for (let j = 0; j < mN; j++) {
+              const m = mList[j];
               if (m.dead) continue;
-              const d = Math.hypot(m.x - ox, m.y - oy);
-              if (d < bestD) { bestD = d; best = m; }
+              const dx = m.x - ox, dy = m.y - oy;
+              const dSq = dx * dx + dy * dy;
+              if (dSq < bestDSq) { bestDSq = dSq; best = m; }
             }
             if (best) this.damageMosquito(best, stats.baseDamage * 0.95 * (stats.supportDmgMult || 1), false, 'electric', ox, oy, true);
           }
         }
       }
 
-      // 4. Permanent Autonomous Electric Drones
-      for (const dr of this.drones) {
+      // 4. Permanent Autonomous Electric Drones (Distance-Squared)
+      const mosqArr = this.mosquitoes;
+      const mosqCount = mosqArr.length;
+      for (let di = 0; di < this.drones.length; di++) {
+        const dr = this.drones[di];
         dr.phase += dt * 6;
         dr.zapCd -= dt;
         let target = null;
         let bestScore = Infinity;
-        for (const m of this.mosquitoes) {
+        for (let j = 0; j < mosqCount; j++) {
+          const m = mosqArr[j];
           if (m.dead) continue;
-          const d = Math.hypot(m.x - dr.x, m.y - dr.y);
-          const priority = m.type === 'golden' ? 0.25 : m.type === 'bomb' ? 0.4 : m.type === 'boss' ? 0.55 : 1;
-          const score = d * priority;
+          const dx = m.x - dr.x, dy = m.y - dr.y;
+          const dSq = dx * dx + dy * dy;
+          const pSq = m.type === 'golden' ? 0.0625 : m.type === 'bomb' ? 0.16 : m.type === 'boss' ? 0.3025 : 1;
+          const score = dSq * pSq;
           if (score < bestScore) { bestScore = score; target = m; }
         }
         if (target) {
           const dx = target.x - dr.x;
           const dy = target.y - dr.y;
-          const d = Math.hypot(dx, dy) || 1;
+          const dSq = dx * dx + dy * dy;
+          const d = Math.sqrt(dSq) || 1;
           dr.vx += (dx / d) * 680 * dt;
           dr.vy += (dy / d) * 680 * dt;
-          if (d < 78 && dr.zapCd <= 0) {
+          if (dSq < 6084 && dr.zapCd <= 0) {
             dr.zapCd = 0.28;
             this.damageMosquito(target, stats.baseDamage * 0.9 * (stats.droneDmgMult || 1), Math.random() < stats.critChance, 'electric', dr.x, dr.y, true);
           }
         }
-        const spd = Math.hypot(dr.vx, dr.vy) || 1;
-        if (spd > 280) { dr.vx = (dr.vx / spd) * 280; dr.vy = (dr.vy / spd) * 280; }
+        const spdSq = dr.vx * dr.vx + dr.vy * dr.vy;
+        if (spdSq > 78400) {
+          const inv = 280 / Math.sqrt(spdSq);
+          dr.vx *= inv;
+          dr.vy *= inv;
+        }
         dr.x = clamp(dr.x + dr.vx * dt, 40, this.width - 40);
         dr.y = clamp(dr.y + dr.vy * dt, 40, this.height - 40);
       }
 
-      // 5. Mosquito Coils
-      for (const coil of this.coils) {
+      // 5. Mosquito Coils (Distance-Squared)
+      for (let ci = 0; ci < this.coils.length; ci++) {
+        const coil = this.coils[ci];
         coil.angle += dt * 1.4;
         coil.tickAcc += dt;
         const doTick = coil.tickAcc >= 0.25;
         if (doTick) coil.tickAcc = 0;
-        for (const m of this.mosquitoes) {
+        const cr = coil.radius;
+        for (let j = 0; j < mosqArr.length; j++) {
+          const m = mosqArr[j];
           if (m.dead) continue;
-          if (Math.hypot(m.x - coil.x, m.y - coil.y) <= coil.radius + m.radius) {
+          const dx = m.x - coil.x, dy = m.y - coil.y;
+          const rr = cr + m.radius;
+          if (dx * dx + dy * dy <= rr * rr) {
             m.slowTimer = 0.25;
             if (doTick) this.damageMosquito(m, stats.baseDamage * 0.55 * (stats.supportDmgMult || 1), false, 'spray', coil.x, coil.y, false);
           }
         }
       }
 
-      // 6. Auto Laser Turrets
-      for (const turret of this.turrets) {
+      // 6. Auto Laser Turrets (Distance-Squared)
+      for (let ti = 0; ti < this.turrets.length; ti++) {
+        const turret = this.turrets[ti];
         turret.cooldown -= dt;
-        if (turret.cooldown <= 0 && this.mosquitoes.length > 0) {
-          let best = null, bestD = Infinity;
-          for (const m of this.mosquitoes) {
+        if (turret.cooldown <= 0 && mosqArr.length > 0) {
+          let best = null, bestDSq = Infinity;
+          for (let j = 0; j < mosqArr.length; j++) {
+            const m = mosqArr[j];
             if (m.dead) continue;
-            const d = Math.hypot(m.x - turret.x, m.y - turret.y);
-            if (d < bestD) { bestD = d; best = m; }
+            const dx = m.x - turret.x, dy = m.y - turret.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < bestDSq) { bestDSq = dSq; best = m; }
           }
           if (best) {
             turret.angle = Math.atan2(best.y - turret.y, best.x - turret.x);
@@ -1850,8 +2067,8 @@ window.ZAP = window.ZAP || {};
         if (b.x > this.width + 120) this.orbitalBeams.splice(i, 1);
       }
 
-      // 8. Mosquito Airborne Flight AI (O(1) swap-pop)
-      const recordNormalTrails = this.mosquitoes.length < 55;
+      // 8. Mosquito Airborne Flight AI (O(1) swap-pop, Zero atan2/hypot!)
+      const recordNormalTrails = this.mosquitoes.length < 24;
       for (let i = this.mosquitoes.length - 1; i >= 0; i--) {
         const m = this.mosquitoes[i];
         if (m.dead) {
@@ -1955,27 +2172,35 @@ window.ZAP = window.ZAP || {};
             m.turnTimer = rand(0.35, 1.05);
             m.curveRate = rand(-3.4, 3.4);
           }
-          const heading = Math.atan2(m.vy, m.vx) + m.curveRate * dt;
-          const spd = Math.hypot(m.vx, m.vy) || m.baseSpeed;
-          m.vx = Math.cos(heading) * spd;
-          m.vy = Math.sin(heading) * spd;
+          // Fast 2D rotation matrix (ZERO atan2/hypot per mosquito per frame!)
+          const dAng = m.curveRate * dt;
+          const ca = Math.cos(dAng);
+          const sa = Math.sin(dAng);
+          const rvx = m.vx * ca - m.vy * sa;
+          const rvy = m.vx * sa + m.vy * ca;
+          m.vx = rvx;
+          m.vy = rvy;
 
           m.dartTimer -= dt;
           if (m.dartTimer <= 0) {
             m.dartTimer = rand(0.7, 1.9);
-            const boost = rand(0.75, 1.38);
-            m.vx = Math.cos(heading) * m.baseSpeed * boost;
-            m.vy = Math.sin(heading) * m.baseSpeed * boost;
+            const curS = Math.sqrt(m.vx * m.vx + m.vy * m.vy) || 1;
+            const boost = (m.baseSpeed * rand(0.75, 1.38)) / curS;
+            m.vx *= boost;
+            m.vy *= boost;
           }
 
-          for (const lamp of this.uvLamps) {
+          for (let li = 0; li < this.uvLamps.length; li++) {
+            const lamp = this.uvLamps[li];
             const dx = lamp.x - m.x;
             const dy = lamp.y - m.y;
-            const d = Math.hypot(dx, dy) || 1;
-            if (d < lamp.radius * 1.65) {
-              const pull = stats.uvPullStrength * (1 - d / (lamp.radius * 1.8));
-              m.vx += (dx / d) * pull * dt * 4.5;
-              m.vy += (dy / d) * pull * dt * 4.5;
+            const maxR = lamp.radius * 1.65;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < maxR * maxR && dSq > 1) {
+              const d = Math.sqrt(dSq);
+              const pull = stats.uvPullStrength * (1 - d / (lamp.radius * 1.8)) * dt * 4.5 / d;
+              m.vx += dx * pull;
+              m.vy += dy * pull;
             }
           }
 
@@ -1985,11 +2210,12 @@ window.ZAP = window.ZAP || {};
           if (m.y < 68) m.vy += 260 * dt;
           if (m.y > this.height - 68) m.vy -= 260 * dt;
 
-          const curSpd = Math.hypot(m.vx, m.vy) || 1;
+          const curSpdSq = m.vx * m.vx + m.vy * m.vy;
           const cap = m.baseSpeed * 1.45;
-          if (curSpd > cap) {
-            m.vx = (m.vx / curSpd) * cap;
-            m.vy = (m.vy / curSpd) * cap;
+          if (curSpdSq > cap * cap) {
+            const inv = cap / Math.sqrt(curSpdSq);
+            m.vx *= inv;
+            m.vy *= inv;
           }
         }
 
@@ -2035,7 +2261,7 @@ window.ZAP = window.ZAP || {};
         if (distSq < 784 || o.age > 5.0) {
           state.data.volts += o.value;
           state.data.totalVolts += o.value;
-          this.voltHistory.push({ t: this.time, v: o.value });
+          this._recordVolt(o.value);
           window.ZAP.Audio.playOrb();
           this.orbs[i] = this.orbs[this.orbs.length - 1];
           this.orbs.pop();
@@ -2061,17 +2287,22 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      const cutoff = this.time - 3.0;
-      let sumV = 0;
-      while (this.voltHistory.length > 0 && this.voltHistory[0].t < cutoff) this.voltHistory.shift();
-      for (let i = 0; i < this.voltHistory.length; i++) sumV += this.voltHistory[i].v;
-      this.currentVPS = sumV / 3.0;
-
-      if (this.dmgHistory) {
-        const dCut = this.time - 2.0;
+      // O(1) Ring-Buffer Rolling Windows for VPS (3.0s) & DPS (2.0s) — ZERO shift(), ZERO GC!
+      this._bucketAcc += dt;
+      if (this._bucketAcc >= 0.1) {
+        const steps = Math.min(30, Math.floor(this._bucketAcc / 0.1));
+        this._bucketAcc -= steps * 0.1;
+        for (let s = 0; s < steps; s++) {
+          this._voltBucketIdx = (this._voltBucketIdx + 1) % 30;
+          this._voltBuckets[this._voltBucketIdx] = 0;
+          this._dmgBucketIdx = (this._dmgBucketIdx + 1) % 20;
+          this._dmgBuckets[this._dmgBucketIdx] = 0;
+        }
+        let sumV = 0;
+        for (let i = 0; i < 30; i++) sumV += this._voltBuckets[i];
+        this.currentVPS = sumV / 3.0;
         let sumD = 0;
-        while (this.dmgHistory.length > 0 && this.dmgHistory[0].t < dCut) this.dmgHistory.shift();
-        for (let i = 0; i < this.dmgHistory.length; i++) sumD += this.dmgHistory[i].d;
+        for (let i = 0; i < 20; i++) sumD += this._dmgBuckets[i];
         this.currentDPS = sumD / 2.0;
         if (this.currentDPS > (state.data.peakDPS || 0)) state.data.peakDPS = this.currentDPS;
       }
@@ -2221,6 +2452,39 @@ window.ZAP = window.ZAP || {};
           }
           this.voidWells.splice(i, 1);
         }
+      }
+      // Update Buddha Palms, Excalibur Slashes, & Orbital Swatter Armada!
+      for (let i = this.buddhaPalms.length - 1; i >= 0; i--) {
+        this.buddhaPalms[i].life -= dt;
+        if (this.buddhaPalms[i].life <= 0) this.buddhaPalms.splice(i, 1);
+      }
+      for (let i = this.excaliburSlashes.length - 1; i >= 0; i--) {
+        this.excaliburSlashes[i].life -= dt;
+        if (this.excaliburSlashes[i].life <= 0) this.excaliburSlashes.splice(i, 1);
+      }
+      for (let i = this.orbitalSwatters.length - 1; i >= 0; i--) {
+        const os = this.orbitalSwatters[i];
+        if (os.delay > 0) { os.delay -= dt; continue; }
+        os.life -= dt;
+        if (os.fall > 0) {
+          os.fall = Math.max(0, os.fall - dt * 6.2);
+          if (os.fall === 0 && !os.hit) {
+            os.hit = true;
+            this.addShake(6.5);
+            window.ZAP.Audio.playHit('smack', this.combo, true, true);
+            this.spawnInkMark(os.x, os.y, 'scorch', 1.25);
+            this._pushRing({ x: os.x, y: os.y, r: 14, maxR: os.r, life: 0.28, maxLife: 0.28, color: '#10b981', width: 4.2, isSpiky: true }, true);
+            const rSq = os.r * os.r;
+            for (const m of this.mosquitoes) {
+              if (m.dead) continue;
+              const dx = m.x - os.x, dy = m.y - os.y;
+              if (dx * dx + dy * dy <= rSq) {
+                this.damageMosquito(m, os.dmg, true, 'smack', os.x, os.y, false);
+              }
+            }
+          }
+        }
+        if (os.life <= 0) this.orbitalSwatters.splice(i, 1);
       }
       // Update Z5 Queen Phase-Blink Afterimages
       for (let i = this.afterimages.length - 1; i >= 0; i--) {

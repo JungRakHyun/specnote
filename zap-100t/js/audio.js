@@ -613,74 +613,173 @@ window.ZAP = window.ZAP || {};
       osc.stop(now + 0.095);
     },
 
-    playEMP(soundType = 'zap') {
+    playEMP(soundType = 'zap', tier = 0, pathId = '') {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
 
       if (soundType === 'slap' || soundType === 'smack') {
-        this._playExternalSfx('slap', 0.82, 0.04, 0.94);
+        const pitchBase = tier >= 4 ? 0.72 : tier === 3 ? 0.82 : 0.94;
+        this._playExternalSfx('slap', tier >= 3 ? 0.92 : 0.82, 0.04, pitchBase);
         if (this.noiseBuffer) {
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
           const filter = this.ctx.createBiquadFilter();
           filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(1100, now);
-          filter.Q.value = 1.1;
+          filter.frequency.setValueAtTime(tier >= 3 ? 820 : 1100, now);
+          filter.Q.value = tier >= 3 ? 0.85 : 1.1;
           const g = this.ctx.createGain();
-          g.gain.setValueAtTime(0.55, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          g.gain.setValueAtTime(tier >= 3 ? 0.62 : 0.52, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (tier >= 3 ? 0.22 : 0.13));
           src.connect(filter);
           filter.connect(g);
           g.connect(this.master);
           src.start(now);
-          src.stop(now + 0.14);
+          src.stop(now + 0.24);
         }
         const sub = this.ctx.createOscillator();
         const sg = this.ctx.createGain();
         sub.type = 'sine';
-        sub.frequency.setValueAtTime(160, now);
-        sub.frequency.exponentialRampToValueAtTime(55, now + 0.12);
-        sg.gain.setValueAtTime(0.32, now);
-        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        sub.frequency.setValueAtTime(tier >= 3 ? 115 : 160, now);
+        sub.frequency.exponentialRampToValueAtTime(tier >= 3 ? 28 : 55, now + (tier >= 3 ? 0.34 : 0.12));
+        sg.gain.setValueAtTime(tier >= 4 ? 0.56 : tier === 3 ? 0.46 : 0.32, now);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + (tier >= 3 ? 0.38 : 0.14));
         sub.connect(sg);
         sg.connect(this.master);
         sub.start(now);
-        sub.stop(now + 0.15);
+        sub.stop(now + 0.4);
+
+        // Palm Stage 3 (천수관음): rapid staggered double echo clap
+        if (pathId === 'palm' && tier === 2) {
+          for (let k = 1; k <= 2; k++) {
+            const t = now + k * 0.055;
+            const o = this.ctx.createOscillator();
+            const og = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(240 + k * 50, t);
+            o.frequency.exponentialRampToValueAtTime(85, t + 0.055);
+            og.gain.setValueAtTime(0.22, t);
+            og.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+            o.connect(og);
+            og.connect(this.master);
+            o.start(t);
+            o.stop(t + 0.065);
+          }
+        }
+        // Palm Stage 4–5 (금강 / 우주 여래신장): deep sacred temple bell harmonic resonance!
+        if (pathId === 'palm' && tier >= 3) {
+          const bellFreqs = tier >= 4 ? [196, 293.66, 587.33] : [220, 329.63, 659.25];
+          const bellDur = tier >= 4 ? 0.68 : 0.48;
+          for (let i = 0; i < bellFreqs.length; i++) {
+            const bo = this.ctx.createOscillator();
+            const bg = this.ctx.createGain();
+            bo.type = i === 0 ? 'sine' : 'triangle';
+            bo.frequency.setValueAtTime(bellFreqs[i], now);
+            bo.frequency.exponentialRampToValueAtTime(bellFreqs[i] * 0.985, now + bellDur);
+            bg.gain.setValueAtTime((i === 0 ? 0.16 : 0.08) * (tier >= 4 ? 1.2 : 1), now);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + bellDur);
+            bo.connect(bg);
+            bg.connect(this.master);
+            bo.start(now);
+            bo.stop(now + bellDur + 0.02);
+          }
+        }
+        // Swatter Stage 4–5 (엑스칼리버 / 궤도 군단): razor blade sweep + metallic ring!
+        if (pathId === 'swatter' && tier >= 3) {
+          if (this.noiseBuffer) {
+            const ns = this.ctx.createBufferSource();
+            ns.buffer = this.noiseBuffer;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(3800, now);
+            bp.frequency.exponentialRampToValueAtTime(640, now + 0.24);
+            bp.Q.value = 2.6;
+            const ng = this.ctx.createGain();
+            ng.gain.setValueAtTime(0.36, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            ns.connect(bp);
+            bp.connect(ng);
+            ng.connect(this.master);
+            ns.start(now);
+            ns.stop(now + 0.28);
+          }
+          const ring = this.ctx.createOscillator();
+          const rg = this.ctx.createGain();
+          ring.type = 'sine';
+          ring.frequency.setValueAtTime(tier >= 4 ? 740 : 987.77, now);
+          ring.frequency.exponentialRampToValueAtTime(tier >= 4 ? 520 : 880, now + 0.34);
+          rg.gain.setValueAtTime(0.14, now);
+          rg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          ring.connect(rg);
+          rg.connect(this.master);
+          ring.start(now);
+          ring.stop(now + 0.38);
+        }
         return;
       }
 
       if (soundType === 'spray') {
-        this._playExternalSfx('spray', 0.85, 0.04, 0.96);
+        this._playExternalSfx('spray', tier >= 3 ? 0.92 : 0.85, 0.04, tier === 2 ? 0.84 : tier >= 3 ? 0.78 : 0.96);
+        if (tier >= 2 && this.noiseBuffer) {
+          const ns = this.ctx.createBufferSource();
+          ns.buffer = this.noiseBuffer;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = tier === 2 ? 'lowpass' : 'bandpass';
+          lp.frequency.setValueAtTime(tier === 2 ? 620 : 1450, now);
+          lp.frequency.exponentialRampToValueAtTime(tier === 2 ? 190 : 420, now + 0.32);
+          lp.Q.value = tier === 2 ? 1.4 : 1.8;
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(tier >= 4 ? 0.44 : 0.34, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          ns.connect(lp);
+          lp.connect(ng);
+          ng.connect(this.master);
+          ns.start(now);
+          ns.stop(now + 0.36);
+        }
         return;
       }
 
-      this._playExternalSfx('zap', 0.85, 0.04, 0.9);
+      this._playExternalSfx('zap', tier >= 3 ? 0.94 : 0.85, 0.04, tier >= 4 ? 0.76 : tier === 3 ? 0.82 : 0.9);
       const sub = this.ctx.createOscillator();
       const sg = this.ctx.createGain();
       sub.type = 'sine';
-      sub.frequency.setValueAtTime(195, now);
-      sub.frequency.exponentialRampToValueAtTime(42, now + 0.22);
-      sg.gain.setValueAtTime(0.38, now);
-      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      sub.frequency.setValueAtTime(tier >= 3 ? 170 : 195, now);
+      sub.frequency.exponentialRampToValueAtTime(tier >= 3 ? 30 : 42, now + (tier >= 3 ? 0.34 : 0.22));
+      sg.gain.setValueAtTime(tier >= 4 ? 0.54 : tier === 3 ? 0.46 : 0.38, now);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + (tier >= 3 ? 0.38 : 0.24));
       sub.connect(sg);
       sg.connect(this.master);
       sub.start(now);
-      sub.stop(now + 0.25);
+      sub.stop(now + 0.4);
 
       if (this.noiseBuffer) {
         const src = this.ctx.createBufferSource();
         src.buffer = this.noiseBuffer;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'highpass';
-        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.setValueAtTime(tier >= 3 ? 1100 : 1400, now);
         const ng = this.ctx.createGain();
-        ng.gain.setValueAtTime(0.3, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        ng.gain.setValueAtTime(tier >= 3 ? 0.4 : 0.3, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + (tier >= 3 ? 0.26 : 0.16));
         src.connect(filter);
         filter.connect(ng);
         ng.connect(this.master);
         src.start(now);
-        src.stop(now + 0.17);
+        src.stop(now + 0.28);
+      }
+      if (tier >= 3) {
+        // Zeus / Orbital Ion electric harmonic crack shimmer
+        const cr = this.ctx.createOscillator();
+        const cg = this.ctx.createGain();
+        cr.type = 'sawtooth';
+        cr.frequency.setValueAtTime(tier >= 4 ? 880 : 660, now + 0.03);
+        cr.frequency.exponentialRampToValueAtTime(140, now + 0.3);
+        cg.gain.setValueAtTime(0.14, now + 0.03);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        cr.connect(cg);
+        cg.connect(this.master);
+        cr.start(now + 0.03);
+        cr.stop(now + 0.34);
       }
     },
 

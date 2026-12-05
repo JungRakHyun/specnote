@@ -23,6 +23,7 @@ window.ZAP = window.ZAP || {};
     gear: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="4.2" fill="#ffca00" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
     sun: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="4.6" fill="#ffca00" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#e5383b" stroke-width="2.1" stroke-linecap="round"/></svg>',
     drone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 8h5.5M15.5 8H21" stroke="#0096c7" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="12" cy="14" rx="5.5" ry="6.2" fill="#ffca00" stroke="currentColor" stroke-width="2"/><path d="M12 10.5v7M9.2 14h5.6" stroke="#0096c7" stroke-width="1.6"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4.5 19A2.2 2.2 0 0 1 6.7 16.8H19.5V3.5H6.7A2.2 2.2 0 0 0 4.5 5.7V19z" fill="#ffca00" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4.5 19A2.2 2.2 0 0 0 6.7 21h12.8v-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 7.5h7M8.5 11.2h4.8" stroke="#141414" stroke-width="1.8" stroke-linecap="round"/></svg>',
     globe: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8.2" fill="#10b981" fill-opacity="0.55" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="3.8" ry="8.2" stroke="currentColor" stroke-width="1.6"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.6"/></svg>',
   };
 
@@ -111,11 +112,10 @@ window.ZAP = window.ZAP || {};
       <path d="M23.5 5c0 6.5-15 6.5-15 11s15 4.5 15 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M10.5 8.5h11M10.5 23.5h11" stroke="#ffca00" stroke-width="2.6" stroke-linecap="round"/>
     </svg>`,
-    metaStartWeapon: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
-      <ellipse cx="18.5" cy="12" rx="8.5" ry="9.5" transform="rotate(34 18.5 12)" fill="#ffca00" stroke="currentColor" stroke-width="2.3"/>
-      <ellipse cx="18.5" cy="12" rx="5.2" ry="6.2" transform="rotate(34 18.5 12)" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/>
-      <path d="M14.5 9.5l7.5 5.5M19 6.8l-3.8 10.2" stroke="#0096c7" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M12.5 19.8L6 28" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    metaSlamBoost: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <circle cx="16" cy="16" r="10.5" fill="#0096c7" fill-opacity="0.22" stroke="currentColor" stroke-width="2.1" stroke-dasharray="4 3"/>
+      <path d="M16 4l2.8 7.2 7.2-1.8-4.5 6.1 6.2 4.4-7.6.8L18.2 28 14 21.6l-7.2 1.8 4.4-6.2L5 12.8l7.6-.8L16 4z" fill="#ffca00" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="2.8" fill="#e5383b"/>
     </svg>`,
     metaCrit: `<svg viewBox="0 0 32 32" width="24" height="24" fill="none">
       <path d="M16 2.5l3.6 8.2 8.9 1.2-6.5 6.1 1.7 9-7.7-4.5-7.7 4.5 1.7-9-6.5-6.1 8.9-1.2L16 2.5z" fill="#e5383b" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
@@ -154,6 +154,9 @@ window.ZAP = window.ZAP || {};
     hoveredNodeId: null,
     hoveredAnchorY: 120,
     activeModal: null,
+    trophiesTab: 'trophies',
+    _ascendArmed: false,
+    _ascendTimer: null,
 
     init() {
       this._cacheDom();
@@ -183,6 +186,7 @@ window.ZAP = window.ZAP || {};
         dockWeaponCanvas: $('dock-weapon-canvas'),
         weaponIcon: $('weapon-icon'),
         weaponReadyDot: $('weapon-ready-dot'),
+        weaponLockHint: $('weapon-lock-hint'),
         weaponLockDot: $('weapon-lock-dot'),
 
         dockList: $('dock-list'),
@@ -213,6 +217,7 @@ window.ZAP = window.ZAP || {};
         bossPortraitCanvas: $('boss-portrait-canvas'),
         bossTag: $('boss-tag'),
         bossName: $('boss-name'),
+        bossTraitPill: $('boss-trait-pill'),
         bossHpText: $('boss-hp-text'),
         bossHpFill: $('boss-hp-fill'),
         bossHpTrail: $('boss-hp-trail'),
@@ -222,6 +227,8 @@ window.ZAP = window.ZAP || {};
         hintTextB: $('hint-text-b'),
 
         btnReturnHome: $('btn-return-home'),
+        btnCodex: $('btn-codex'),
+        codexCountChip: $('codex-count-chip'),
         btnTrophies: $('btn-trophies'),
         trophyCountChip: $('trophy-count-chip'),
         btnLang: $('btn-lang'),
@@ -248,14 +255,19 @@ window.ZAP = window.ZAP || {};
         receiptKills: $('receipt-kills'),
         receiptDna: $('receipt-dna'),
         receiptCombo: $('receipt-combo'),
+        receiptNextCue: $('receipt-next-cue'),
         homeBestRecordLbl: $('home-best-record-lbl'),
         homeBossMeta: $('home-boss-meta'),
         homeStageChips: $('home-stage-chips'),
         homeBossPreview: $('home-boss-preview'),
         homeBossPreviewCanvas: $('home-boss-preview-canvas'),
         homeBossPreviewTag: $('home-boss-preview-tag'),
+        homeBossPreviewTrait: $('home-boss-preview-trait'),
         homeBossPreviewName: $('home-boss-preview-name'),
         homeBossPreviewStats: $('home-boss-preview-stats'),
+        homePathLbl: $('home-path-lbl'),
+        homePathDesc: $('home-path-desc'),
+        homePathChips: $('home-path-chips'),
         homeDoctrineLbl: $('home-doctrine-lbl'),
         homeDoctrineDesc: $('home-doctrine-desc'),
         homeDoctrineChips: $('home-doctrine-chips'),
@@ -279,15 +291,23 @@ window.ZAP = window.ZAP || {};
         btnMetaStartLabel: $('btn-meta-start-label'),
         metaFooterHint: document.querySelector('.meta-footer-hint'),
         metaDnaDisplay: $('meta-dna-display'),
+        metaTechHeading: $('meta-tech-heading'),
+        metaTechActivePill: $('meta-tech-active-pill'),
+        metaTechKeys: $('meta-tech-keys'),
+        metaCommonHeading: $('meta-common-heading'),
+        metaCommonKeys: $('meta-common-keys'),
+        metaTechGrid: $('meta-tech-grid'),
         metaUpgradesGrid: $('meta-upgrades-grid'),
         metaSummaryBar: $('meta-summary-bar'),
 
         feverWidget: $('fever-widget'),
+        feverTitle: $('fever-title'),
         feverPercent: $('fever-percent'),
         feverFill: $('fever-fill'),
         empIndicator: $('emp-indicator'),
         empProgress: $('emp-progress'),
         empTitle: $('emp-title'),
+        empKey: $('emp-key'),
 
         themeBtn: $('btn-theme'),
         soundBtn: $('btn-sound'),
@@ -330,12 +350,23 @@ window.ZAP = window.ZAP || {};
 
         trophiesModal: $('trophies-modal'),
         trophiesTitle: $('trophies-title'),
+        tabBtnTrophies: $('tab-btn-trophies'),
+        tabBtnCodex: $('tab-btn-codex'),
+        tabLblTrophies: $('tab-lbl-trophies'),
+        tabLblCodex: $('tab-lbl-codex'),
         trophiesProgressPill: $('trophies-progress-pill'),
+        codexProgressPill: $('codex-progress-pill'),
+        trophiesPanel: $('trophies-panel'),
+        codexPanel: $('codex-panel'),
         trophiesSub: $('trophies-sub'),
         trophiesBonusVal: $('trophies-bonus-val'),
         trophiesGrid: $('trophies-grid'),
+        codexSub: $('codex-sub'),
+        codexCollectedVal: $('codex-collected-val'),
+        codexGrid: $('codex-grid'),
 
         victoryModal: $('victory-modal'),
+        victoryBadge: $('victory-badge'),
         victoryTitle: $('victory-title'),
         victorySub: $('victory-sub'),
         victoryStats: $('victory-stats'),
@@ -361,6 +392,7 @@ window.ZAP = window.ZAP || {};
     },
 
     applyLanguage() {
+      this._hudCache = {};
       const lang = window.ZAP.I18N ? window.ZAP.I18N.getLang() : 'ko';
       const isEn = lang === 'en';
       document.documentElement.lang = lang;
@@ -373,7 +405,8 @@ window.ZAP = window.ZAP || {};
         this.el.btnReturnHome.textContent = tr('baseBtn');
         this.el.btnReturnHome.title = isEn ? 'Return to Base (ESC)' : '기지로 복귀 (ESC)';
       }
-      if (this.el.btnTrophies) this.el.btnTrophies.title = tr('trophiesTitle');
+      if (this.el.btnCodex) this.el.btnCodex.title = tr('tabCodex');
+      if (this.el.btnTrophies) this.el.btnTrophies.title = tr('tabTrophies');
       if (this.el.btnLang) this.el.btnLang.title = tr('setLang');
       if (this.el.themeBtn) this.el.themeBtn.title = isEn ? 'Light / Dark Theme' : '라이트 / 다크 테마';
       if (this.el.soundBtn) this.el.soundBtn.title = isEn ? 'Toggle Sound' : '효과음 켜기/끄기';
@@ -388,6 +421,9 @@ window.ZAP = window.ZAP || {};
 
       if (this.el.hintTextA) this.el.hintTextA.textContent = tr('onboardingA');
       if (this.el.hintTextB) this.el.hintTextB.textContent = tr('onboardingB');
+      if (this.el.feverTitle) this.el.feverTitle.textContent = tr('overdriveTitle');
+      if (this.el.empKey) this.el.empKey.textContent = tr('empKeyHint');
+      if (this.el.receiptNewRecord) this.el.receiptNewRecord.textContent = tr('receiptNewRecord');
       if (this.el.homeTitle) this.el.homeTitle.innerHTML = tr('homeTitleHtml');
       if (this.el.homeSub) this.el.homeSub.innerHTML = tr('homeSubHtml');
       if (this.el.receiptStatLbls && this.el.receiptStatLbls.length >= 3) {
@@ -395,12 +431,17 @@ window.ZAP = window.ZAP || {};
         this.el.receiptStatLbls[1].textContent = tr('receiptDnaLbl');
         this.el.receiptStatLbls[2].textContent = tr('receiptComboLbl');
       }
+      if (this.el.homePathLbl) this.el.homePathLbl.textContent = tr('pathHeading');
       if (this.el.homeDoctrineLbl) this.el.homeDoctrineLbl.textContent = tr('doctrineHeading');
       if (this.el.btnOpenMetaLabel) this.el.btnOpenMetaLabel.textContent = tr('ctaMeta');
 
       if (this.el.btnMetaHome) this.el.btnMetaHome.textContent = tr('homeBtn');
       if (this.el.metaTitleText) this.el.metaTitleText.textContent = tr('metaTitle');
       if (this.el.metaSubTag) this.el.metaSubTag.textContent = tr('metaSub');
+      if (this.el.metaTechHeading) this.el.metaTechHeading.textContent = tr('metaTechHeading');
+      if (this.el.metaTechKeys) this.el.metaTechKeys.textContent = tr('metaTechKeys');
+      if (this.el.metaCommonHeading) this.el.metaCommonHeading.textContent = tr('metaCommonHeading');
+      if (this.el.metaCommonKeys) this.el.metaCommonKeys.textContent = tr('metaCommonKeys');
       if (this.el.btnMetaStartLabel) this.el.btnMetaStartLabel.textContent = tr('ctaMetaLaunch');
       if (this.el.metaFooterHint) this.el.metaFooterHint.textContent = tr('metaFooterHint');
 
@@ -428,7 +469,11 @@ window.ZAP = window.ZAP || {};
       this._syncFullscreenLabel();
 
       if (this.el.trophiesTitle) this.el.trophiesTitle.textContent = tr('trophiesTitle');
+      if (this.el.tabLblTrophies) this.el.tabLblTrophies.textContent = tr('tabTrophies');
+      if (this.el.tabLblCodex) this.el.tabLblCodex.textContent = tr('tabCodex');
       if (this.el.trophiesSub) this.el.trophiesSub.textContent = tr('trophiesSub');
+      if (this.el.codexSub) this.el.codexSub.textContent = tr('codexSub');
+      if (this.el.victoryBadge) this.el.victoryBadge.textContent = tr('victoryBadge');
       if (this.el.victoryTitle) this.el.victoryTitle.textContent = tr('victoryTitle');
       if (this.el.victorySub) this.el.victorySub.textContent = tr('victorySub');
       if (this.el.btnContinueEndless) this.el.btnContinueEndless.textContent = tr('victoryEndless');
@@ -448,6 +493,7 @@ window.ZAP = window.ZAP || {};
         }
       } else if (this.activeModal === 'trophies') {
         this.renderTrophiesModal();
+        if (this.trophiesTab === 'codex') this.renderCodexModal();
       }
       this.updateHUD();
       this.renderDock(true);
@@ -560,12 +606,31 @@ window.ZAP = window.ZAP || {};
         this.toggleModal('settings');
       });
 
+      if (this.el.btnCodex) {
+        this.el.btnCodex.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.ZAP.Audio.unlock();
+          window.ZAP.Audio.playUiClick('normal');
+          if (this.activeModal === 'trophies' && this.trophiesTab === 'codex') {
+            this.closeModal();
+          } else {
+            this.trophiesTab = 'codex';
+            this.openModal('trophies');
+          }
+        });
+      }
+
       if (this.el.btnTrophies) {
         this.el.btnTrophies.addEventListener('click', (e) => {
           e.stopPropagation();
           window.ZAP.Audio.unlock();
           window.ZAP.Audio.playUiClick('normal');
-          this.toggleModal('trophies');
+          if (this.activeModal === 'trophies' && this.trophiesTab === 'trophies') {
+            this.closeModal();
+          } else {
+            this.trophiesTab = 'trophies';
+            this.openModal('trophies');
+          }
         });
       }
 
@@ -598,6 +663,29 @@ window.ZAP = window.ZAP || {};
       if (this.el.btnAscendProtocol) {
         this.el.btnAscendProtocol.addEventListener('click', (e) => {
           e.stopPropagation();
+          window.ZAP.Audio.unlock();
+          if (!this._ascendArmed) {
+            this._ascendArmed = true;
+            window.ZAP.Audio.playUiClick('toggle');
+            const nextRom = window.ZAP.I18N.roman(window.ZAP.State.getProtocol() + 1);
+            if (this.el.btnAscendLabel) this.el.btnAscendLabel.textContent = tr('protocolAscendConfirm', { rom: nextRom });
+            if (this.el.btnAscendSub) this.el.btnAscendSub.textContent = tr('protocolAscendConfirmSub');
+            this.el.btnAscendProtocol.classList.add('armed');
+            clearTimeout(this._ascendTimer);
+            this._ascendTimer = setTimeout(() => {
+              this._ascendArmed = false;
+              if (this.el.btnAscendProtocol) {
+                this.el.btnAscendProtocol.classList.remove('armed');
+                const rom2 = window.ZAP.I18N.roman(window.ZAP.State.getProtocol() + 1);
+                if (this.el.btnAscendLabel) this.el.btnAscendLabel.textContent = tr('protocolAscendBtn', { rom: rom2 });
+                if (this.el.btnAscendSub) this.el.btnAscendSub.textContent = tr('protocolAscendTip');
+              }
+            }, 3500);
+            return;
+          }
+          clearTimeout(this._ascendTimer);
+          this._ascendArmed = false;
+          this.el.btnAscendProtocol.classList.remove('armed');
           this._handleProtocolAscend();
         });
       }
@@ -605,6 +693,30 @@ window.ZAP = window.ZAP || {};
         this.el.btnVictoryAscend.addEventListener('click', (e) => {
           e.stopPropagation();
           this._handleProtocolAscend();
+        });
+      }
+      if (this.el.tabBtnTrophies) {
+        this.el.tabBtnTrophies.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.ZAP.Audio.playUiClick('toggle');
+          this.setTrophiesTab('trophies');
+        });
+      }
+      if (this.el.tabBtnCodex) {
+        this.el.tabBtnCodex.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.ZAP.Audio.playUiClick('toggle');
+          this.setTrophiesTab('codex');
+        });
+      }
+      if (this.el.receiptNextCue) {
+        this.el.receiptNextCue.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (this.el.receiptNextCue.classList.contains('actionable')) {
+            window.ZAP.Audio.unlock();
+            window.ZAP.Audio.playUiClick('normal');
+            window.ZAP.Engine.openMetaScreen();
+          }
         });
       }
 
@@ -914,9 +1026,7 @@ window.ZAP = window.ZAP || {};
         window.ZAP.Engine.triggerEvolutionBurst();
         window.ZAP.Engine._checkAchievements();
         if (this.el.weaponBtn) {
-          this.el.weaponBtn.classList.remove('evolved-pop');
-          void this.el.weaponBtn.offsetWidth;
-          this.el.weaponBtn.classList.add('evolved-pop');
+          this._retriggerAnim(this.el.weaponBtn, 'evolved-pop');
         }
       }
 
@@ -939,7 +1049,7 @@ window.ZAP = window.ZAP || {};
       const wName = i18n ? i18n.weaponName(w) : w.name;
 
       const items = [
-        [tr('statWeapon'), `${w.tag} ${wName}`],
+        [tr('statWeapon'), wName],
         [tr('statPop'), tr('statPopVal', { n: fmt(d.totalPopKilled) })],
         [tr('statDps'), `${fmt(Math.max(d.peakDPS || 0, window.ZAP.Engine.currentDPS || 0))}/s`],
         [tr('statCombo'), `${d.maxCombo} COMBO`],
@@ -965,7 +1075,11 @@ window.ZAP = window.ZAP || {};
       const bonus = state.getAchievementBonus();
 
       if (this.el.trophiesProgressPill) {
-        this.el.trophiesProgressPill.textContent = `${bonus.count} / ${list.length}`;
+        this.el.trophiesProgressPill.textContent = `${bonus.count}/${list.length}`;
+      }
+      if (this.el.codexProgressPill) {
+        const disc = state.getTotalDiscoveredWeapons();
+        this.el.codexProgressPill.textContent = `${disc.count}/${disc.total}`;
       }
       if (this.el.trophiesBonusVal) {
         this.el.trophiesBonusVal.textContent = tr('trophiesBonus', { dmg: bonus.dmgPct, dna: bonus.dnaPct });
@@ -996,6 +1110,91 @@ window.ZAP = window.ZAP || {};
       this.el.trophiesGrid.appendChild(frag);
     },
 
+    setTrophiesTab(tab = 'trophies') {
+      this.trophiesTab = tab === 'codex' ? 'codex' : 'trophies';
+      const isCodex = this.trophiesTab === 'codex';
+      if (this.el.tabBtnTrophies) {
+        this.el.tabBtnTrophies.classList.toggle('active', !isCodex);
+        this.el.tabBtnTrophies.setAttribute('aria-selected', String(!isCodex));
+      }
+      if (this.el.tabBtnCodex) {
+        this.el.tabBtnCodex.classList.toggle('active', isCodex);
+        this.el.tabBtnCodex.setAttribute('aria-selected', String(isCodex));
+      }
+      if (this.el.trophiesPanel) this.el.trophiesPanel.classList.toggle('hidden', isCodex);
+      if (this.el.codexPanel) this.el.codexPanel.classList.toggle('hidden', !isCodex);
+      if (isCodex) this.renderCodexModal();
+    },
+
+    renderCodexModal() {
+      if (!this.el.codexGrid) return;
+      const state = window.ZAP.State;
+      const cfg = window.ZAP.CONFIG;
+      const i18n = window.ZAP.I18N;
+      const isEn = i18n && i18n.getLang() === 'en';
+      const disc = state.getTotalDiscoveredWeapons();
+
+      if (this.el.codexProgressPill) this.el.codexProgressPill.textContent = `${disc.count}/${disc.total}`;
+      if (this.el.codexCollectedVal) {
+        this.el.codexCollectedVal.textContent = tr('codexCollected', { c: disc.count, t: disc.total });
+      }
+
+      const frag = document.createDocumentFragment();
+      const canvasJobs = [];
+      for (const path of cfg.WEAPON_PATHS || []) {
+        const bestDisc = state.getDiscoveredTier(path.id);
+        const row = document.createElement('div');
+        row.className = 'codex-row';
+        row.style.setProperty('--codex-col', path.color || 'var(--ink)');
+        const pName = i18n ? i18n.pathName(path) : path.name;
+
+        const slotsHtml = (path.tiers || []).map((tier, idx) => {
+          const found = idx <= bestDisc;
+          const stageLbl = i18n ? i18n.weaponStageTag(tier) : tier.tag;
+          const wName = found ? (i18n ? i18n.weaponName(tier) : tier.name) : tr('codexUnknown');
+          let metaTxt = '';
+          if (found) {
+            metaTxt = isEn ? `DMG ×${window.ZAP.formatMult(tier.dmgMult)}` : `화력 ×${window.ZAP.formatMult(tier.dmgMult)}`;
+          } else {
+            const parts = [];
+            if (tier.reqTechLv) parts.push(isEn ? `Lab${tier.reqTechLv}` : `진화${tier.reqTechLv}`);
+            if (tier.reqStage) parts.push(isEn ? `A${tier.reqStage + 1}` : `${tier.reqStage + 1}구역`);
+            if (tier.reqSkill) parts.push(isEn ? `Pwr${tier.reqSkill.level}` : `화력${tier.reqSkill.level}`);
+            metaTxt = parts.length > 0 ? parts.join('·') : tr('codexHintBase');
+          }
+          return `
+            <div class="codex-slot${found ? '' : ' locked'}">
+              <span class="codex-stage-pill mono">${stageLbl}</span>
+              <div class="codex-thumb-wrap">
+                <canvas class="codex-canvas" data-path="${path.id}" data-tier="${idx}" width="46" height="36"></canvas>
+                ${found ? '' : '<span class="codex-qmark mono">?</span>'}
+              </div>
+              <div class="codex-name">${wName}</div>
+              <div class="codex-meta mono">${metaTxt}</div>
+            </div>
+          `;
+        }).join('');
+
+        row.innerHTML = `
+          <div class="codex-row-head">
+            <span class="codex-row-title"><span class="path-dot" style="background:${path.color}"></span>${pName}</span>
+            <span class="codex-row-count mono">${bestDisc + 1} / ${(path.tiers || []).length}</span>
+          </div>
+          <div class="codex-slots">${slotsHtml}</div>
+        `;
+        row.querySelectorAll('.codex-canvas').forEach((cv) => {
+          canvasJobs.push({ canvas: cv, pathId: cv.dataset.path, tierIdx: Number(cv.dataset.tier) || 0 });
+        });
+        frag.appendChild(row);
+      }
+
+      this.el.codexGrid.innerHTML = '';
+      this.el.codexGrid.appendChild(frag);
+      for (const job of canvasJobs) {
+        window.ZAP.Renderer.drawWeaponThumb(job.canvas, job.tierIdx, job.pathId);
+      }
+    },
+
     openModal(name) {
       this.closeModal(true);
       this.activeModal = name;
@@ -1008,6 +1207,7 @@ window.ZAP = window.ZAP || {};
         this.el.settingsModal.classList.remove('hidden');
       } else if (name === 'trophies') {
         this.renderTrophiesModal();
+        this.setTrophiesTab(this.trophiesTab || 'trophies');
         if (this.el.trophiesModal) this.el.trophiesModal.classList.remove('hidden');
       } else if (name === 'victory') {
         this.renderStatsGrid(this.el.victoryStats);
@@ -1067,39 +1267,64 @@ window.ZAP = window.ZAP || {};
       }
     },
 
+    // Async zero-reflow CSS animation re-trigger (replaces synchronous `void el.offsetWidth` layout thrash!)
+    _retriggerAnim(el, cls, clearMs = 0) {
+      if (!el) return;
+      el.classList.remove(cls);
+      requestAnimationFrame(() => {
+        if (!el) return;
+        el.classList.add(cls);
+        if (clearMs > 0) {
+          setTimeout(() => el && el.classList.remove(cls), clearMs);
+        }
+      });
+    },
+
+    _setText(cacheKey, el, val) {
+      if (!el) return;
+      if (!this._hudCache) this._hudCache = {};
+      if (this._hudCache[cacheKey] !== val) {
+        this._hudCache[cacheKey] = val;
+        el.textContent = val;
+      }
+    },
+
+    _setWidth(cacheKey, el, val) {
+      if (!el) return;
+      if (!this._hudCache) this._hudCache = {};
+      if (this._hudCache[cacheKey] !== val) {
+        this._hudCache[cacheKey] = val;
+        el.style.width = val;
+      }
+    },
+
     updateHUD() {
       const state = window.ZAP.State;
       const eng = window.ZAP.Engine;
       const stats = state.getStats();
       const stage = state.getStage();
       const fmt = window.ZAP.formatNum;
+      const i18n = window.ZAP.I18N;
 
       const curVolts = state.data.volts;
-      this.el.volt.textContent = fmt(curVolts);
+      this._setText('volt', this.el.volt, fmt(curVolts));
       if (this.el.voltPill && curVolts > this.lastDisplayedVolts * 1.18 + 20) {
-        this.el.voltPill.classList.remove('bump');
-        void this.el.voltPill.offsetWidth;
-        this.el.voltPill.classList.add('bump');
-        setTimeout(() => this.el.voltPill && this.el.voltPill.classList.remove('bump'), 150);
+        this._retriggerAnim(this.el.voltPill, 'bump', 150);
       }
       this.lastDisplayedVolts = curVolts;
-      this.el.vps.textContent = `+${fmt(eng.currentVPS)}/s`;
+      this._setText('vps', this.el.vps, `+${fmt(eng.currentVPS)}/s`);
       const curDna = state.data.dna;
-      this.el.dna.textContent = fmt(curDna);
+      this._setText('dna', this.el.dna, fmt(curDna));
       if (curDna > this.lastDisplayedDna) {
         const gained = curDna - this.lastDisplayedDna;
         if (this.el.dnaPill) {
-          this.el.dnaPill.classList.remove('bump');
-          void this.el.dnaPill.offsetWidth;
-          this.el.dnaPill.classList.add('bump');
-          setTimeout(() => this.el.dnaPill && this.el.dnaPill.classList.remove('bump'), 170);
+          this._retriggerAnim(this.el.dnaPill, 'bump', 170);
         }
         if (this.el.dnaDeltaPop && eng.mode === 'playing' && this.lastDisplayedDna > 0) {
           this._dnaBurstSum = (this._dnaBurstSum || 0) + gained;
           this.el.dnaDeltaPop.textContent = `+${fmt(this._dnaBurstSum)}`;
-          this.el.dnaDeltaPop.classList.remove('hidden', 'pop-show');
-          void this.el.dnaDeltaPop.offsetWidth;
-          this.el.dnaDeltaPop.classList.add('pop-show');
+          this.el.dnaDeltaPop.classList.remove('hidden');
+          this._retriggerAnim(this.el.dnaDeltaPop, 'pop-show');
           clearTimeout(this._dnaBurstTimer);
           this._dnaBurstTimer = setTimeout(() => {
             this._dnaBurstSum = 0;
@@ -1109,13 +1334,15 @@ window.ZAP = window.ZAP || {};
       }
       this.lastDisplayedDna = curDna;
 
-      const metaAffordable = state.countAffordableMeta();
-      if (this.el.homeMetaBadge) {
-        this.el.homeMetaBadge.textContent = metaAffordable;
-        this.el.homeMetaBadge.classList.toggle('hidden', metaAffordable === 0);
-      }
-      if (this.el.btnOpenMeta) {
-        this.el.btnOpenMeta.classList.toggle('has-upgrades', metaAffordable > 0);
+      if (eng.mode !== 'playing') {
+        const metaAffordable = state.countAffordableMeta();
+        if (this.el.homeMetaBadge) {
+          this._setText('metaBadge', this.el.homeMetaBadge, String(metaAffordable));
+          this.el.homeMetaBadge.classList.toggle('hidden', metaAffordable === 0);
+        }
+        if (this.el.btnOpenMeta) {
+          this.el.btnOpenMeta.classList.toggle('has-upgrades', metaAffordable > 0);
+        }
       }
 
       const curW = stats.weapon;
@@ -1123,14 +1350,22 @@ window.ZAP = window.ZAP || {};
       const weaponLock = state.getWeaponEvolutionLockReason();
       const canEvolve = state.canAffordNode('weaponTier');
       const isWeaponMax = !nextW;
-      this.el.weaponIcon.textContent = curW.tag;
+      this._setText('wTag', this.el.weaponIcon, i18n ? i18n.weaponStageTag(curW) : curW.tag);
       this.el.weaponBtn.classList.toggle('can-evolve', canEvolve);
       this.el.weaponBtn.classList.toggle('evolve-locked', !!weaponLock && !isWeaponMax);
       this.el.weaponBtn.classList.toggle('maxed', isWeaponMax);
       if (this.el.weaponReadyDot) {
         this.el.weaponReadyDot.classList.toggle('hidden', !canEvolve);
       }
-      if (this.el.weaponLockDot) {
+      const shortLockHint = (!isWeaponMax && weaponLock) ? state.getWeaponEvolutionShortHint() : '';
+      if (this.el.weaponLockHint) {
+        this._setText('wLockHint', this.el.weaponLockHint, shortLockHint);
+        this.el.weaponLockHint.classList.toggle('hidden', !shortLockHint);
+      }
+      const lockStateKey = isWeaponMax ? 'max' : weaponLock ? 'lock' : 'open';
+      if (this.el.weaponLockDot && (!this._hudCache || this._hudCache.wLock !== lockStateKey)) {
+        if (!this._hudCache) this._hudCache = {};
+        this._hudCache.wLock = lockStateKey;
         if (isWeaponMax) {
           this.el.weaponLockDot.className = 'tile-corner-badge check';
           this.el.weaponLockDot.textContent = '✓';
@@ -1142,25 +1377,22 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      const i18n = window.ZAP.I18N;
       const remaining = Math.max(0, window.ZAP.CONFIG.TARGET_POPULATION - state.data.totalPopKilled);
-      if (this.el.stageZoneDot) {
+      if (this.el.stageZoneDot && (!this._hudCache || this._hudCache.dotSt !== stage.id)) {
+        if (!this._hudCache) this._hudCache = {};
+        this._hudCache.dotSt = stage.id;
         const zTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[stage.id]) || { accent: '#e5383b' };
         this.el.stageZoneDot.style.background = zTheme.accent;
       }
       const stName = i18n ? i18n.stageName(stage) : stage.name;
-      this.el.stageBadge.textContent = `Z${stage.id + 1} · ${stName}`;
-      this.el.scaleBadge.textContent = `×${fmt(stats.popPerKill)}`;
+      this._setText('stageBadge', this.el.stageBadge, tr('stageBanner', { n: stage.id + 1, name: stName }));
+      this._setText('scaleBadge', this.el.scaleBadge, `×${fmt(stats.popPerKill)}`);
       if (this.el.stageChipPill && this.lastDisplayedStage >= 0 && stage.id !== this.lastDisplayedStage) {
-        this.el.stageChipPill.classList.remove('zone-bump');
-        void this.el.stageChipPill.offsetWidth;
-        this.el.stageChipPill.classList.add('zone-bump');
+        this._retriggerAnim(this.el.stageChipPill, 'zone-bump');
       }
       this.lastDisplayedStage = stage.id;
-      this.el.remaining.textContent = remaining === 0 ? tr('extinctDone') : window.ZAP.formatExactPop(remaining);
-      if (this.el.popMiniFill) {
-        this.el.popMiniFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
-      }
+      this._setText('remPop', this.el.remaining, remaining === 0 ? tr('extinctDone') : window.ZAP.formatExactPop(remaining));
+      this._setWidth('popFill', this.el.popMiniFill, `${this._calcExtinctionBarPct(state.data.totalPopKilled).toFixed(2)}%`);
 
       const kills = state.data.stageKills[stage.id] || 0;
       const quota = state.getEffectiveBossQuota(stage.id);
@@ -1168,17 +1400,19 @@ window.ZAP = window.ZAP || {};
       const pct = Math.min(100, (kills / quota) * 100);
       const progressTrack = this.el.stageProgressFill && this.el.stageProgressFill.parentElement;
       if (eng.boss && !eng.boss.dead) {
-        this.el.stageProgressFill.style.width = '100%';
-        this.el.stageProgressText.textContent = tr('bossFighting');
+        this._setWidth('stFill', this.el.stageProgressFill, '100%');
+        this._setText('stProg', this.el.stageProgressText, tr('bossFighting'));
         if (progressTrack) {
           progressTrack.classList.add('boss-active');
           progressTrack.classList.remove('near-boss');
         }
       } else {
-        this.el.stageProgressFill.style.width = `${pct}%`;
-        this.el.stageProgressText.textContent = isFast
-          ? tr('bossQuotaFast', { k: kills, q: quota })
-          : tr('bossQuota', { k: kills, q: quota });
+        this._setWidth('stFill', this.el.stageProgressFill, `${pct.toFixed(1)}%`);
+        this._setText(
+          'stProg',
+          this.el.stageProgressText,
+          isFast ? tr('bossQuotaFast', { k: kills, q: quota }) : tr('bossQuota', { k: kills, q: quota })
+        );
         if (progressTrack) {
           progressTrack.classList.remove('boss-active');
           progressTrack.classList.toggle('near-boss', pct >= 80);
@@ -1188,31 +1422,41 @@ window.ZAP = window.ZAP || {};
       if (eng.boss && !eng.boss.dead) {
         const wasHidden = this.el.bossHud.classList.contains('hidden');
         const bid = eng.boss.stageId !== undefined ? eng.boss.stageId : stage.id;
-        const bTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[bid]) || { accent: '#e5383b', tagBg: '#e5383b', tagInk: '#ffffff' };
-        this.el.bossHud.style.setProperty('--boss-accent', bTheme.accent);
-        this.el.bossHud.style.setProperty('--boss-tag-bg', eng.boss.phase2 ? '#e5383b' : bTheme.tagBg);
-        this.el.bossHud.style.setProperty('--boss-tag-ink', eng.boss.phase2 ? '#ffffff' : bTheme.tagInk);
+        const bKey = `${bid}|${eng.boss.phase2 ? 1 : 0}`;
+        if (!this._hudCache || this._hudCache.bossTheme !== bKey) {
+          if (!this._hudCache) this._hudCache = {};
+          this._hudCache.bossTheme = bKey;
+          const bTheme = (window.ZAP.Renderer.BOSS_THEMES && window.ZAP.Renderer.BOSS_THEMES[bid]) || { accent: '#e5383b', tagBg: '#e5383b', tagInk: '#ffffff' };
+          this.el.bossHud.style.setProperty('--boss-accent', bTheme.accent);
+          this.el.bossHud.style.setProperty('--boss-tag-bg', eng.boss.phase2 ? '#e5383b' : bTheme.tagBg);
+          this.el.bossHud.style.setProperty('--boss-tag-ink', eng.boss.phase2 ? '#ffffff' : bTheme.tagInk);
+        }
         this.el.bossHud.classList.toggle('phase2', !!eng.boss.phase2);
         this.el.bossHud.classList.toggle('boss-hit', (eng.bossHitFlash || 0) > 0);
         this.el.bossHud.classList.remove('hidden');
         if (wasHidden) {
-          this.el.bossHud.classList.remove('boss-pop');
-          void this.el.bossHud.offsetWidth;
-          this.el.bossHud.classList.add('boss-pop');
+          this._retriggerAnim(this.el.bossHud, 'boss-pop');
         }
         const themeKey = `${bid}|${state.data.settings.theme === 'dark' ? 'dark' : 'light'}`;
         if (this.el.bossPortraitCanvas && themeKey !== this.lastBossPortraitKey) {
           this.lastBossPortraitKey = themeKey;
           window.ZAP.Renderer.drawBossPortrait(this.el.bossPortraitCanvas, bid);
         }
-        if (this.el.bossTag) this.el.bossTag.textContent = eng.boss.phase2 ? tr('bossEnrage') : tr('bossTag');
-        this.el.bossName.textContent = i18n ? i18n.bossName(stage) : stage.bossName;
-        this.el.bossHpText.textContent = `${fmt(Math.max(0, eng.boss.hp))} / ${fmt(eng.boss.maxHp)}`;
-        const hpPct = `${Math.max(0, (eng.boss.hp / eng.boss.maxHp) * 100)}%`;
-        this.el.bossHpFill.style.width = hpPct;
-        if (this.el.bossHpTrail) this.el.bossHpTrail.style.width = hpPct;
+        this._setText('bossTag', this.el.bossTag, eng.boss.phase2 ? tr('bossEnrage') : tr('bossTag'));
+        const baseBossName = i18n ? i18n.bossName(stage) : stage.bossName;
+        const roundSuffix = (eng.boss.z6Round && eng.boss.z6Round >= 2) ? ` (${tr('bossRound', { n: eng.boss.z6Round })})` : '';
+        this._setText('bossName', this.el.bossName, `${baseBossName}${roundSuffix}`);
+        if (this.el.bossTraitPill) {
+          const traitTxt = i18n ? i18n.bossTrait(stage) : (stage.bossTrait || '');
+          this._setText('bossTrait', this.el.bossTraitPill, traitTxt);
+          this.el.bossTraitPill.classList.toggle('hidden', !traitTxt);
+        }
+        this._setText('bossHp', this.el.bossHpText, `${fmt(Math.max(0, eng.boss.hp))} / ${fmt(eng.boss.maxHp)}`);
+        const hpPct = `${Math.max(0, (eng.boss.hp / eng.boss.maxHp) * 100).toFixed(2)}%`;
+        this._setWidth('bossFill', this.el.bossHpFill, hpPct);
+        this._setWidth('bossTrail', this.el.bossHpTrail, hpPct);
         const tl = Math.max(0, eng.boss.timeLeft || 0);
-        this.el.bossTimerBadge.textContent = `${tl.toFixed(1)}s`;
+        this._setText('bossTime', this.el.bossTimerBadge, `${tl.toFixed(1)}s`);
         this.el.bossTimerBadge.classList.toggle('urgent', tl <= 5.0);
       } else {
         this.el.bossHud.classList.add('hidden');
@@ -1223,50 +1467,56 @@ window.ZAP = window.ZAP || {};
         this.el.comboContainer.classList.toggle('tier-1', eng.combo >= 20 && eng.combo < 50);
         this.el.comboContainer.classList.toggle('tier-2', eng.combo >= 50 && eng.combo < 100);
         this.el.comboContainer.classList.toggle('tier-3', eng.combo >= 100);
-        this.el.comboCount.textContent = eng.combo;
+        this._setText('combo', this.el.comboCount, String(eng.combo));
         if (eng.combo > this.lastDisplayedCombo && (eng.combo <= 20 || eng.combo % 10 === 0 || eng.combo - this.lastDisplayedCombo >= 8)) {
-          this.el.comboCount.classList.remove('combo-pop');
-          void this.el.comboCount.offsetWidth;
-          this.el.comboCount.classList.add('combo-pop');
+          this._retriggerAnim(this.el.comboCount, 'combo-pop');
         }
         this.lastDisplayedCombo = eng.combo;
-        this.el.comboMult.textContent = `×${eng.getComboMultiplier().toFixed(1)}`;
-        this.el.comboDecayFill.style.width = `${Math.max(0, (eng.comboTimer / stats.comboDecayTime) * 100)}%`;
-      } else {
+        this._setText('comboMult', this.el.comboMult, `×${eng.getComboMultiplier().toFixed(1)}`);
+        this._setWidth('comboFill', this.el.comboDecayFill, `${Math.max(0, (eng.comboTimer / stats.comboDecayTime) * 100).toFixed(1)}%`);
+      } else if (this.lastDisplayedCombo !== 0 || !this.el.comboContainer.classList.contains('hidden')) {
         this.lastDisplayedCombo = 0;
         this.el.comboContainer.classList.add('hidden');
         this.el.comboContainer.classList.remove('tier-1', 'tier-2', 'tier-3');
       }
 
-      // Overdrive appears cleanly once unlocked (Z2+) — keeps Z1 whisper-clean!
+      // Overdrive appears cleanly once unlocked (Area 2+)
       const odUnlocked = state.isOverdriveUnlocked();
       this.el.feverWidget.classList.toggle('hidden', !odUnlocked);
       if (odUnlocked) {
-        this.el.feverPercent.textContent = eng.feverActive
-          ? `MAX · ${Math.max(0, eng.feverTimer).toFixed(1)}s`
-          : `${Math.floor(eng.fever)}%`;
-        this.el.feverFill.style.width = `${eng.fever}%`;
+        this._setText(
+          'feverPct',
+          this.el.feverPercent,
+          eng.feverActive ? `MAX · ${Math.max(0, eng.feverTimer).toFixed(1)}s` : `${Math.floor(eng.fever)}%`
+        );
+        this._setWidth('feverFill', this.el.feverFill, `${eng.fever.toFixed(1)}%`);
       }
 
       const ratio = 1 - Math.min(1, eng.empTimer / Math.max(0.01, stats.empCooldown));
-      this.el.empProgress.style.strokeDashoffset = (87.96 * (1 - ratio)).toFixed(2);
-      this.el.empTitle.textContent = i18n ? i18n.weaponPulse(curW) : curW.pulseName;
+      const dashOff = (87.96 * (1 - ratio)).toFixed(1);
+      if (!this._hudCache || this._hudCache.empOff !== dashOff) {
+        if (!this._hudCache) this._hudCache = {};
+        this._hudCache.empOff = dashOff;
+        this.el.empProgress.style.strokeDashoffset = dashOff;
+      }
+      this._setText('empTitle', this.el.empTitle, i18n ? i18n.weaponPulse(curW) : curW.pulseName);
       if (this.el.empIndicator) {
         const ready = eng.empTimer <= 0.02;
         if (this.wasEmpReady && !ready) {
-          this.el.empIndicator.classList.remove('emp-fired');
-          void this.el.empIndicator.offsetWidth;
-          this.el.empIndicator.classList.add('emp-fired');
+          this._retriggerAnim(this.el.empIndicator, 'emp-fired');
         }
         this.wasEmpReady = ready;
         this.el.empIndicator.classList.toggle('emp-ready', ready);
         this.el.empIndicator.classList.toggle('emp-charging', !ready);
       }
 
-      this.renderDock(false);
+      if (eng.mode === 'playing') {
+        this.renderDock(false);
+      }
     },
 
     setMode(mode, runSummary = null) {
+      this._hudCache = {};
       const isHome = mode === 'home';
       const isMeta = mode === 'meta';
       const isRun = mode === 'playing';
@@ -1302,6 +1552,30 @@ window.ZAP = window.ZAP || {};
       return Math.min(99.5, Math.max(linPct, logPct * 0.25 + linPct * 0.75));
     },
 
+    buyPathTechByIndex(idx) {
+      const list = window.ZAP.CONFIG.PATH_TECH_UPGRADES || [];
+      const tu = list[idx];
+      if (!tu) return false;
+      return this.buyPathTech(tu.id);
+    },
+
+    buyPathTech(techId) {
+      const state = window.ZAP.State;
+      if (!state.canAffordMeta(techId)) return false;
+      if (state.buyMeta(techId)) {
+        this.lastPurchasedMetaId = techId;
+        window.ZAP.Audio.playUpgrade(true);
+        window.ZAP.Engine._checkAchievements();
+        if (this.el.metaWalletChip) {
+          this._retriggerAnim(this.el.metaWalletChip, 'bump');
+        }
+        this.renderMetaLab();
+        this.updateHUD();
+        return true;
+      }
+      return false;
+    },
+
     buyMetaByIndex(idx) {
       const cfg = window.ZAP.CONFIG;
       const mu = cfg.META_UPGRADES && cfg.META_UPGRADES[idx];
@@ -1310,12 +1584,10 @@ window.ZAP = window.ZAP || {};
       if (!state.canAffordMeta(mu.id)) return false;
       if (state.buyMeta(mu.id)) {
         this.lastPurchasedMetaId = mu.id;
-        window.ZAP.Audio.playUpgrade(mu.id === 'metaStartWeapon');
+        window.ZAP.Audio.playUpgrade(mu.id === 'metaSlamBoost' || mu.id === 'metaDrones');
         window.ZAP.Engine._checkAchievements();
         if (this.el.metaWalletChip) {
-          this.el.metaWalletChip.classList.remove('bump');
-          void this.el.metaWalletChip.offsetWidth;
-          this.el.metaWalletChip.classList.add('bump');
+          this._retriggerAnim(this.el.metaWalletChip, 'bump');
         }
         this.renderMetaLab();
         this.updateHUD();
@@ -1329,32 +1601,62 @@ window.ZAP = window.ZAP || {};
       const cfg = window.ZAP.CONFIG;
       const fmt = window.ZAP.formatNum;
       const i18n = window.ZAP.I18N;
+      const activePath = state.getActivePath();
+      const activePathTiers = state.getWeaponTiers(activePath.id);
+      const isEn = i18n && i18n.getLang() === 'en';
 
       this.el.metaDnaDisplay.textContent = fmt(state.data.dna);
 
-      const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
-      const ecoX = window.ZAP.formatMult(Math.pow(1.28, state.getMetaLevel('metaEconomy')));
+      const techBon = state.getPathTechBonuses(activePath.id);
+      const dmgX = window.ZAP.formatMult(Math.pow(1.32, state.getMetaLevel('metaDamage')) * techBon.dmgMult);
+      const ecoX = window.ZAP.formatMult(Math.pow(1.24, state.getMetaLevel('metaEconomy')));
       const startV = fmt(state.getStartVolts());
       const bTime = state.getBossTimeBonus();
       const drones = state.getMetaLevel('metaDrones');
-      const startW = cfg.WEAPON_TIERS[state.getStartWeaponTier()];
+      const startTierIdx = state.getStartWeaponTier(activePath.id);
+      const startW = activePathTiers[startTierIdx] || activePathTiers[0];
+      const startLabel = state.isWeaponDiscovered(startTierIdx, activePath.id)
+        ? (i18n ? i18n.weaponShort(startW) : startW.shortName)
+        : (isEn ? `${i18n.pathShort(activePath)} Lv.${startTierIdx + 1}` : `${activePath.shortName} ${startTierIdx + 1}단계`);
       this.el.metaSummaryBar.innerHTML = tr('metaSummary', {
         dmg: dmgX,
         sec: bTime,
-        tag: startW.tag,
+        tag: startLabel,
         ico: BOLT_MINI_SVG,
         volt: startV,
         eco: ecoX,
         drones,
       });
 
+      if (this.el.metaTechActivePill) {
+        const pShort = i18n ? i18n.pathShort(activePath) : activePath.shortName;
+        this.el.metaTechActivePill.textContent = isEn ? `ACTIVE: ${pShort}` : `출격 무기 · ${pShort}`;
+      }
+
       let totalMetaLv = 0;
       let totalMetaMax = 0;
       let recommendedId = null;
       let bestScore = Infinity;
+
+      const techList = cfg.PATH_TECH_UPGRADES || [];
+      for (const tu of techList) {
+        const lv = state.getMetaLevel(tu.id);
+        totalMetaLv += lv;
+        totalMetaMax += tu.maxLevel;
+        if (state.canAffordMeta(tu.id)) {
+          // Prioritize awakening the currently equipped path's T4/T5 brainrot evolutions!
+          const w = tu.pathId === activePath.id ? (lv < 2 ? 0.65 : 0.78) : 1.08;
+          const sc = state.getMetaCost(tu.id) * w;
+          if (sc < bestScore) {
+            bestScore = sc;
+            recommendedId = tu.id;
+          }
+        }
+      }
+
       const prioWeights = {
         metaDamage: 0.80,
-        metaStartWeapon: 0.82,
+        metaSlamBoost: 0.84,
         metaEconomy: 0.88,
         metaDrones: 0.90,
         metaStartVolt: 0.94,
@@ -1382,6 +1684,107 @@ window.ZAP = window.ZAP || {};
       const animateIn = this.metaAnimateIn;
       this.metaAnimateIn = false;
 
+      // ---- SECTION 1: 4 WEAPON PATH TECH AWAKENING CARDS (T4-T5 BRAINROT EVOLUTIONS!) ----
+      if (this.el.metaTechGrid) {
+        const techFrag = document.createDocumentFragment();
+        const canvasJobs = [];
+        techList.forEach((tu, idx) => {
+          const lv = state.getMetaLevel(tu.id);
+          const maxed = lv >= tu.maxLevel;
+          const cost = state.getMetaCost(tu.id);
+          const canBuy = state.canAffordMeta(tu.id);
+          const isBest = !maxed && canBuy && tu.id === recommendedId;
+          const isActive = tu.pathId === activePath.id;
+          const bon = state.getPathTechBonuses(tu.pathId);
+
+          const pips = [];
+          for (let i = 0; i < tu.maxLevel; i++) {
+            pips.push(`<span class="meta-pip${i < lv ? ' filled' : ''}"></span>`);
+          }
+
+          const card = document.createElement('div');
+          card.className = `meta-card meta-tech-card${isActive ? ' active-path' : ''}${maxed ? ' maxed' : canBuy ? ' can-buy' : ''}${isBest ? ' is-recommended' : ''}${justBoughtId === tu.id ? ' just-bought' : ''}${animateIn ? ' meta-enter' : ''}`;
+          card.style.setProperty('--meta-col', tu.color || 'var(--ink)');
+          if (animateIn) card.style.setProperty('--stagger-i', idx);
+
+          const tName = i18n ? i18n.techName(tu) : tu.name;
+          const discTier = state.getDiscoveredTier(tu.pathId);
+          const nextMs = maxed
+            ? tr('metaTechLvMax')
+            : tr('metaTechNext', { text: i18n ? i18n.techMilestone(tu, lv) : tu.milestones[lv] });
+          const startPart = bon.startTier === 0
+            ? (isEn ? 'Base Start' : '기본 시작')
+            : (isEn ? `Start Stage ${bon.startTier + 1}` : `${bon.startTier + 1}단계 시작`);
+          const effLine = isEn
+            ? `DMG ×${bon.dmgMult.toFixed(1)} · ${startPart}`
+            : `화력 ×${bon.dmgMult.toFixed(1)} · ${startPart}`;
+          const equipLbl = isActive ? (isEn ? 'ACTIVE' : '장착중') : (isEn ? 'EQUIP' : '장착');
+
+          const techKeys = ['Q', 'W', 'E', 'R'];
+          const techKey = techKeys[idx] || '';
+          card.innerHTML = `
+            <div>
+              <div class="meta-card-top">
+                <span class="meta-tech-thumb"><canvas class="meta-tech-canvas" width="44" height="36"></canvas>${techKey ? `<kbd class="meta-kbd mono">${techKey}</kbd>` : ''}</span>
+                <div class="meta-card-titles">
+                  <div class="meta-card-name-row">
+                    <span class="meta-card-name">${tName}</span>
+                    <button type="button" class="meta-tech-equip-pill mono${isActive ? ' equipped' : ''}">${equipLbl}</button>
+                  </div>
+                  <div class="meta-tech-sub-row">
+                    <div class="meta-pips">${pips.join('')}</div>
+                    <span class="meta-lv-label mono">${isBest ? `<span class="meta-best-pill">${tr('metaBestTag')}</span>` : ''}Lv.${lv}/${tu.maxLevel}</span>
+                  </div>
+                </div>
+              </div>
+              <p class="meta-tech-milestone">${nextMs}</p>
+            </div>
+            <div class="meta-card-footer">
+              <span class="meta-effect mono">${effLine}</span>
+              <button type="button" class="meta-buy-btn" ${maxed || !canBuy ? 'disabled' : ''}>
+                ${maxed ? 'MAX' : `${DNA_MINI_SVG}<span>${fmt(cost)}</span>`}
+              </button>
+            </div>
+          `;
+
+          const canvas = card.querySelector('.meta-tech-canvas');
+          // Zero spoilers! Only render the highest form ACTUALLY discovered in this weapon path!
+          canvasJobs.push({ canvas, tierIdx: discTier, pathId: tu.pathId });
+
+          const equipBtn = card.querySelector('.meta-tech-equip-pill');
+          if (equipBtn) {
+            equipBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              window.ZAP.Audio.unlock();
+              window.ZAP.Audio.playUiClick('toggle');
+              if (state.setWeaponPath(tu.pathId)) {
+                this.lastDockWeaponKey = '';
+                this.renderMetaLab();
+                this.updateHUD();
+              }
+            });
+          }
+
+          if (!maxed && canBuy) {
+            const buyAction = (e) => {
+              e.stopPropagation();
+              window.ZAP.Audio.unlock();
+              this.buyPathTech(tu.id);
+            };
+            card.addEventListener('pointerenter', () => window.ZAP.Audio.playUiHover());
+            card.addEventListener('click', buyAction);
+            card.querySelector('.meta-buy-btn').addEventListener('click', buyAction);
+          }
+          techFrag.appendChild(card);
+        });
+        this.el.metaTechGrid.innerHTML = '';
+        this.el.metaTechGrid.appendChild(techFrag);
+        for (const job of canvasJobs) {
+          window.ZAP.Renderer.drawWeaponThumb(job.canvas, job.tierIdx, job.pathId);
+        }
+      }
+
+      // ---- SECTION 2: 8 UNIVERSAL PERMANENT UPGRADES (HOTKEYS 1-8) ----
       const frag = document.createDocumentFragment();
       cfg.META_UPGRADES.forEach((mu, idx) => {
         const lv = state.getMetaLevel(mu.id);
@@ -1400,7 +1803,7 @@ window.ZAP = window.ZAP || {};
         const card = document.createElement('div');
         card.className = `meta-card${maxed ? ' maxed' : canBuy ? ' can-buy' : ''}${isBest ? ' is-recommended' : ''}${justBoughtId === mu.id ? ' just-bought' : ''}${animateIn ? ' meta-enter' : ''}`;
         card.style.setProperty('--meta-col', mu.color || 'var(--ink)');
-        if (animateIn) card.style.setProperty('--stagger-i', idx);
+        if (animateIn) card.style.setProperty('--stagger-i', idx + 4);
         const iconMarkup = META_ICON_SVGS[mu.id] || `<span class="mono">${mu.icon}</span>`;
         const mName = i18n ? i18n.metaName(mu) : mu.name;
         const mDesc = i18n ? i18n.metaDesc(mu) : mu.desc;
@@ -1468,16 +1871,21 @@ window.ZAP = window.ZAP || {};
       if (this.el.homeBossPreviewTag) {
         this.el.homeBossPreviewTag.textContent = !unlocked
           ? tr('lockedTag', { n: idx + 1 })
-          : idx === bestIdx
-            ? tr('targetTag', { n: idx + 1 })
-            : cleared
-              ? tr('clearTag', { n: idx + 1 })
-              : `Z${idx + 1}`;
+          : cleared
+            ? tr('clearTag', { n: idx + 1 })
+            : idx === bestIdx
+              ? tr('targetTag', { n: idx + 1 })
+              : `${idx + 1}구역`;
         this.el.homeBossPreviewTag.style.background = !unlocked ? 'var(--surface-muted)' : bTheme.tagBg;
         this.el.homeBossPreviewTag.style.color = !unlocked ? 'var(--ink-soft)' : bTheme.tagInk;
       }
       if (this.el.homeBossPreviewName) {
         this.el.homeBossPreviewName.textContent = i18n ? i18n.bossName(st) : st.bossName;
+      }
+      if (this.el.homeBossPreviewTrait) {
+        const traitTxt = i18n ? i18n.bossTrait(st) : (st.bossTrait || '');
+        this.el.homeBossPreviewTrait.textContent = traitTxt;
+        this.el.homeBossPreviewTrait.classList.toggle('hidden', !traitTxt);
       }
       if (this.el.homeBossPreviewStats) {
         const rewardDna = Math.floor((st.bossDna || 50) * dnaMult);
@@ -1505,6 +1913,10 @@ window.ZAP = window.ZAP || {};
       if (this.el.trophyCountChip) {
         this.el.trophyCountChip.textContent = `${achBonus.count}/${achTotal}`;
       }
+      if (this.el.codexCountChip) {
+        const disc = state.getTotalDiscoveredWeapons();
+        this.el.codexCountChip.textContent = `${disc.count}/${disc.total}`;
+      }
 
       const protocol = state.getProtocol();
       if (this.el.homeProtocolPill) {
@@ -1521,10 +1933,18 @@ window.ZAP = window.ZAP || {};
         this.el.homeGlobalFill.style.width = `${this._calcExtinctionBarPct(state.data.totalPopKilled)}%`;
       }
 
-      const startTier = state.getStartWeaponTier();
-      const startW = cfg.WEAPON_TIERS[startTier] || cfg.WEAPON_TIERS[0];
-      window.ZAP.Renderer.drawWeaponThumb(this.el.homeWeaponCanvas, startTier);
-      this.el.homeStartTierTag.textContent = tr('startTag', { tag: startW.tag });
+      const activePath = state.getActivePath();
+      const activePathTiers = state.getWeaponTiers(activePath.id);
+      const startTier = state.getStartWeaponTier(activePath.id);
+      const startW = activePathTiers[startTier] || activePathTiers[0];
+      const isEn = i18n && i18n.getLang() === 'en';
+      const pShort = i18n ? i18n.pathShort(activePath) : activePath.shortName;
+      const startKnown = state.isWeaponDiscovered(startTier, activePath.id);
+      const startLabel = startKnown
+        ? (i18n ? i18n.weaponShort(startW) : startW.shortName)
+        : (isEn ? `${pShort} Lv.${startTier + 1}` : `${pShort} ${startTier + 1}단계`);
+      window.ZAP.Renderer.drawWeaponThumb(this.el.homeWeaponCanvas, startKnown ? startTier : 0, activePath.id);
+      this.el.homeStartTierTag.textContent = startLabel;
 
       const showReceipt = run && (run.outcome === 'boss_escaped' || run.outcome === 'manual_retreat');
       this.el.homeHeroBlock.classList.toggle('hidden', !!showReceipt);
@@ -1561,6 +1981,46 @@ window.ZAP = window.ZAP || {};
         }
 
         this._animateReceiptCounts(run.kills || 0, run.dnaEarned || 0, run.maxCombo || 0);
+        if (this.el.receiptNextCue) {
+          const buyableCount = state.countAffordableMeta();
+          if (buyableCount > 0) {
+            this.el.receiptNextCue.className = 'receipt-next-cue actionable';
+            this.el.receiptNextCue.textContent = tr('receiptCueBuyable', { n: buyableCount });
+          } else {
+            // Find the closest next permanent upgrade goal (active weapon tech first on ties)
+            let bestGoal = null;
+            let minNeed = Infinity;
+            const activeMetaId = activePath ? activePath.metaId : null;
+            for (const tu of cfg.PATH_TECH_UPGRADES || []) {
+              if (tu.id !== activeMetaId) continue;
+              const lv = state.getMetaLevel(tu.id);
+              if (lv < tu.maxLevel) {
+                const need = Math.max(1, state.getMetaCost(tu.id) - state.data.dna);
+                if (need < minNeed) {
+                  minNeed = need;
+                  bestGoal = `${i18n ? i18n.techName(tu) : tu.name} Lv.${lv + 1}`;
+                }
+              }
+            }
+            for (const mu of cfg.META_UPGRADES || []) {
+              const lv = state.getMetaLevel(mu.id);
+              if (lv < mu.maxLevel) {
+                const need = Math.max(1, state.getMetaCost(mu.id) - state.data.dna);
+                if (need < minNeed) {
+                  minNeed = need;
+                  bestGoal = `${i18n ? i18n.metaName(mu) : mu.name} Lv.${lv + 1}`;
+                }
+              }
+            }
+            if (bestGoal) {
+              this.el.receiptNextCue.className = 'receipt-next-cue';
+              this.el.receiptNextCue.innerHTML = tr('receiptCueNext', { name: bestGoal, ico: DNA_MINI_SVG, need: fmt(minNeed) });
+            } else {
+              this.el.receiptNextCue.className = 'receipt-next-cue';
+              this.el.receiptNextCue.textContent = tr('receiptCueAllMax');
+            }
+          }
+        }
         this.el.btnStartRunLabel.textContent = isEscaped ? tr('ctaRetry') : tr('ctaRelaunch');
       } else {
         this.el.btnStartRunLabel.textContent = tr('ctaLaunch');
@@ -1596,7 +2056,7 @@ window.ZAP = window.ZAP || {};
               ? '✓'
               : `${st.bossTimeLimit + bonusSec}s`;
         const shortName = i18n ? i18n.stageShort(st) : st.shortName;
-        pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>Z${idx + 1} ${shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
+        pill.innerHTML = `<span class="stage-chip-left"><span class="stage-boss-dot" style="background:${bTheme.accent}"></span>${idx + 1} · ${shortName}</span><span class="stage-chip-right mono">${rightHtml}</span>`;
         pill.addEventListener('pointerenter', () => {
           window.ZAP.Audio.playUiHover();
           this.renderHomeBossPreview(idx);
@@ -1610,6 +2070,45 @@ window.ZAP = window.ZAP || {};
         this.el.homeStageChips.appendChild(pill);
       });
       this.renderHomeBossPreview(bestIdx);
+
+      // 4 Starting Weapons (Zero spoilers — reveals evolved names only after you discover them!)
+      if (this.el.homePathChips && cfg.WEAPON_PATHS) {
+        const activeTechLv = state.getPathTechLevel(activePath.id);
+        const discTier = state.getDiscoveredTier(activePath.id);
+        if (this.el.homePathDesc) {
+          if (discTier > 0) {
+            const bestW = activePathTiers[discTier] || activePathTiers[0];
+            const bestName = i18n ? i18n.weaponName(bestW) : bestW.name;
+            this.el.homePathDesc.textContent = tr('pathDiscoveredMeta', { best: bestName, lv: activeTechLv });
+          } else {
+            const trait = i18n ? i18n.pathTrait(activePath) : activePath.trait;
+            this.el.homePathDesc.textContent = tr('pathTraitMeta', { trait, lv: activeTechLv });
+          }
+        }
+        this.el.homePathChips.innerHTML = '';
+        for (const p of cfg.WEAPON_PATHS) {
+          const isSel = activePath && activePath.id === p.id;
+          const tLv = state.getPathTechLevel(p.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `path-chip${isSel ? ' active' : ''}`;
+          btn.style.setProperty('--path-col', p.color || 'var(--accent-volt)');
+          const label = i18n ? i18n.pathShort(p) : p.shortName;
+          const lvBadge = tLv > 0 ? `<span class="path-lv-mini mono">Lv.${tLv}</span>` : '';
+          btn.innerHTML = `<span class="path-dot" style="background:${p.color}"></span><span class="path-name">${label}</span>${lvBadge}`;
+          btn.addEventListener('pointerenter', () => window.ZAP.Audio.playUiHover());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.ZAP.Audio.unlock();
+            window.ZAP.Audio.playUiClick('toggle');
+            if (state.setWeaponPath(p.id)) {
+              this.lastDockWeaponKey = '';
+              this.renderHome(run);
+            }
+          });
+          this.el.homePathChips.appendChild(btn);
+        }
+      }
 
       // 3 Run Loadout Doctrines
       if (this.el.homeDoctrineChips && cfg.DOCTRINES) {
@@ -1639,9 +2138,12 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      // Extinction Protocol II–V Ascension CTA (only once Z6 Boss or 100T cleared!)
+      // Extinction Protocol II–V Ascension CTA (unlocked after 100T Extinction, 2-step click confirm!)
       if (this.el.btnAscendProtocol) {
         const canAsc = state.canAscendProtocol();
+        this._ascendArmed = false;
+        clearTimeout(this._ascendTimer);
+        this.el.btnAscendProtocol.classList.remove('armed');
         this.el.btnAscendProtocol.classList.toggle('hidden', !canAsc);
         if (canAsc) {
           const nextRom = i18n ? i18n.roman(protocol + 1) : String(protocol + 1);
@@ -1650,13 +2152,14 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      const dmgX = window.ZAP.formatMult(Math.pow(1.36, state.getMetaLevel('metaDamage')));
+      const techBon = state.getPathTechBonuses(activePath.id);
+      const dmgX = window.ZAP.formatMult(Math.pow(1.32, state.getMetaLevel('metaDamage')) * techBon.dmgMult);
       const startV = fmt(state.getStartVolts());
       const drones = state.getMetaLevel('metaDrones');
       const dronePart = drones > 0 ? tr('dronePart', { n: drones }) : '';
       const achPart = achBonus.dmgPct > 0 ? tr('achPart', { pct: achBonus.dmgPct }) : '';
       this.el.homePowerStrip.innerHTML =
-        `<span>${tr('powerStripLeft', { dmg: dmgX, sec: bonusSec, drone: dronePart, ach: achPart })}</span><span>${tr('powerStripRight', { tag: startW.tag, ico: BOLT_MINI_SVG, volt: startV })}</span>`;
+        `<span>${tr('powerStripLeft', { dmg: dmgX, sec: bonusSec, drone: dronePart, ach: achPart })}</span><span>${tr('powerStripRight', { tag: startLabel, ico: BOLT_MINI_SVG, volt: startV })}</span>`;
     },
 
     _animateReceiptCounts(targetKills, targetDna, targetCombo) {
@@ -1753,9 +2256,10 @@ window.ZAP = window.ZAP || {};
         const nextW = state.getNextWeaponTier();
         const lockReason = state.getWeaponEvolutionLockReason();
         const curName = i18n ? i18n.weaponName(curW) : curW.name;
-        const nextShort = nextW ? (i18n ? i18n.weaponShort(nextW) : nextW.shortName) : '';
+        const nextKnown = nextW && state.isWeaponDiscovered(nextW.tier);
+        const nextShort = nextW ? (nextKnown ? (i18n ? i18n.weaponShort(nextW) : nextW.shortName) : '???') : '';
         this.el.dttName.textContent = nextW ? `${curName} → ${nextShort}` : curName;
-        this.el.dttLv.textContent = curW.tag;
+        this.el.dttLv.textContent = i18n ? i18n.weaponStageTag(curW) : curW.tag;
         this.el.dttEffect.textContent = i18n ? i18n.skillEffect(node, lv) : node.effectText(lv);
         this.el.dttCost.className = 'dtt-cost mono';
         if (!nextW) {
@@ -1820,16 +2324,17 @@ window.ZAP = window.ZAP || {};
       const cfg = window.ZAP.CONFIG;
       const i18n = window.ZAP.I18N;
       const curTier = state.getSkillLevel('weaponTier');
+      const pathId = state.data.weaponPath || 'palm';
       const theme = state.data.settings.theme === 'dark' ? 'dark' : 'light';
       const lang = i18n ? i18n.getLang() : 'ko';
 
-      const weaponKey = `${curTier}|${theme}`;
+      const weaponKey = `${pathId}|${curTier}|${theme}`;
       if (this.el.dockWeaponCanvas && (force || weaponKey !== this.lastDockWeaponKey)) {
         this.lastDockWeaponKey = weaponKey;
-        window.ZAP.Renderer.drawWeaponThumb(this.el.dockWeaponCanvas, curTier);
+        window.ZAP.Renderer.drawWeaponThumb(this.el.dockWeaponCanvas, curTier, pathId);
       }
 
-      let sig = `${this.buyMode}|${theme}|${lang}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|${this.lastPurchasedSkillId || ''}|`;
+      let sig = `${this.buyMode}|${theme}|${lang}|${pathId}|${state.data.stageIndex}|${state.data.unlockedStage}|${curTier}|${this.lastPurchasedSkillId || ''}|`;
       for (const n of cfg.SKILL_NODES) {
         if (n.id === 'weaponTier') continue;
         const lv = state.getSkillLevel(n.id);

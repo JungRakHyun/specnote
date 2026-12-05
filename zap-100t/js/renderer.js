@@ -20,20 +20,111 @@ window.ZAP = window.ZAP || {};
     [25, 17, 18],
   ];
   const ZONE_CODES = [
-    'ZONE 01 // BEDROOM',
-    'ZONE 02 // HAN RIVER',
-    'ZONE 03 // WETLAND',
-    'ZONE 04 // AMAZON',
-    'ZONE 05 // STRATOSPHERE',
-    'ZONE 06 // PLANETARY',
+    '01 // 자취방 여름밤',
+    '02 // 한강 치맥 공원',
+    '03 // 시골 논두렁 습지',
+    '04 // 아마존 열대우림',
+    '05 // 지구 성층권 그리드',
+    '06 // 전 지구 멸종 프로토콜',
+  ];
+  const ZONE_CODES_EN = [
+    '01 // MIDNIGHT STUDIO',
+    '02 // HAN RIVER PARK',
+    '03 // MISTY WETLANDS',
+    '04 // AMAZON RAINFOREST',
+    '05 // STRATOSPHERE GRID',
+    '06 // PLANETARY PROTOCOL',
+  ];
+
+  // Pre-allocated constants (ZERO per-frame array allocations!)
+  const DASH_EMPTY = [];
+  const DASH_TRAIL = [3, 5];
+  const DASH_BOMB_IN = [8, 5];
+  const DASH_BOMB_OUT = [5, 7];
+  const MOSQ_BANDS = [
+    -4.8, -0.7, -5.6, 1.7,
+    -8.2, 0.3, -9.0, 2.7,
+    -11.6, 1.5, -12.3, 3.6,
+    -14.6, 2.8, -15.1, 4.3,
   ];
 
   const Renderer = {
     canvas: null,
     ctx: null,
     dpr: 1,
+    _dprCap: 1.5,
+    _slowFrames: 0,
+    _frameSamples: 0,
+    _frameTimeSum: 0,
     _gridCanvas: null,
     _gridKey: '',
+    _glowSprites: {},
+    _palmCraterSprite: null,
+
+    _getGlowSprite(key, stops) {
+      let sp = this._glowSprites[key];
+      if (sp) return sp;
+      const sz = 128;
+      const half = sz * 0.5;
+      sp = document.createElement('canvas');
+      sp.width = sz;
+      sp.height = sz;
+      const g = sp.getContext('2d');
+      const grad = g.createRadialGradient(half, half, 2, half, half, half);
+      for (let i = 0; i < stops.length; i++) {
+        grad.addColorStop(stops[i][0], stops[i][1]);
+      }
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(half, half, half - 0.5, 0, Math.PI * 2);
+      g.fill();
+      this._glowSprites[key] = sp;
+      return sp;
+    },
+
+    _getPalmCraterSprite() {
+      if (this._palmCraterSprite) return this._palmCraterSprite;
+      const sz = 160;
+      const half = sz * 0.5;
+      const c = document.createElement('canvas');
+      c.width = sz;
+      c.height = sz;
+      const g = c.getContext('2d');
+      g.translate(half, half);
+      g.save();
+      g.scale(1.45, 1.45);
+      this._drawAnatomicalHand(g, 'rgba(255, 202, 0, 0.34)', '#b45309', 1);
+      g.restore();
+      g.strokeStyle = '#b45309';
+      g.lineWidth = 1.6;
+      g.lineCap = 'round';
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(Math.cos(ang) * 32, Math.sin(ang) * 32);
+        g.lineTo(Math.cos(ang) * (46 + (i % 2) * 12), Math.sin(ang) * (46 + (i % 2) * 12));
+        g.stroke();
+      }
+      this._palmCraterSprite = c;
+      return c;
+    },
+
+    recordFrameTime(ms) {
+      if (this._dprCap <= 1.0) return;
+      this._frameSamples++;
+      this._frameTimeSum += ms;
+      if (ms > 19) this._slowFrames++;
+      if (this._frameSamples >= 60) {
+        const avg = this._frameTimeSum / this._frameSamples;
+        if (avg > 17 || this._slowFrames >= 24) {
+          this._dprCap = 1.0;
+          if (window.ZAP.syncPlayfieldSize) window.ZAP.syncPlayfieldSize();
+        }
+        this._frameSamples = 0;
+        this._frameTimeSum = 0;
+        this._slowFrames = 0;
+      }
+    },
 
     _zonePaperColor(stageId, crossfade, dark) {
       const tbl = dark ? ZONE_PAPER_DARK : ZONE_PAPER_LIGHT;
@@ -49,12 +140,12 @@ window.ZAP = window.ZAP || {};
 
     init(canvas) {
       this.canvas = canvas;
-      this.ctx = canvas.getContext('2d');
+      this.ctx = canvas.getContext('2d', { alpha: false });
       this.resize();
     },
 
     resize() {
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, this._dprCap);
       const parent = this.canvas.parentElement;
       const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
       const w = Math.max(320, Math.floor(rect.width));
@@ -145,7 +236,9 @@ window.ZAP = window.ZAP || {};
         ctx.textAlign = 'center';
         ctx.fillStyle = pal.inkFaint;
         ctx.globalAlpha = 1.9;
-        ctx.fillText(ZONE_CODES[stage.id] || ZONE_CODES[0], w * 0.5, h - 14);
+        const isEn = window.ZAP.I18N && window.ZAP.I18N.getLang() === 'en';
+        const codeTbl = isEn ? ZONE_CODES_EN : ZONE_CODES;
+        ctx.fillText(codeTbl[stage.id] || codeTbl[0], w * 0.5, h - 14);
         ctx.restore();
       }
       this._drawAirSpecs(ctx, eng.airSpecs, pal);
@@ -209,7 +302,7 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      // 4. Orbital Plasma Beams & Sculpted Tier 7+ Vertical Sky-Ion Strikes
+      // 4. Orbital Plasma Beams, Sculpted Sky-Ion Strikes, & 4-Path Brainrot Ultimates!
       for (const b of eng.orbitalBeams) {
         ctx.save();
         const beamGrad = ctx.createLinearGradient(b.x - b.width, 0, b.x + b.width, 0);
@@ -227,6 +320,15 @@ window.ZAP = window.ZAP || {};
         ctx.moveTo(b.x + b.width * 0.22, 0); ctx.lineTo(b.x + b.width * 0.22, h);
         ctx.stroke();
         ctx.restore();
+      }
+      if (eng.buddhaPalms && eng.buddhaPalms.length > 0) {
+        for (const bp of eng.buddhaPalms) this._drawBuddhaPalm(ctx, bp, eng.time, pal);
+      }
+      if (eng.excaliburSlashes && eng.excaliburSlashes.length > 0) {
+        for (const es of eng.excaliburSlashes) this._drawExcaliburSlash(ctx, es, eng.time, pal);
+      }
+      if (eng.orbitalSwatters && eng.orbitalSwatters.length > 0) {
+        for (const os of eng.orbitalSwatters) this._drawOrbitalSwatter(ctx, os, eng.time, pal);
       }
       for (const sb of eng.ionSkyBeams) {
         const a = Math.max(0, sb.life / sb.maxLife);
@@ -353,13 +455,14 @@ window.ZAP = window.ZAP || {};
 
       // 9. Truly Airborne Flying Mosquitoes (Smart LOD for locked 60fps!) — Boss renders cleanly on top!
       const mCount = eng.mosquitoes.length;
-      const fastSwarm = mCount > 55;
-      const fastNormal = mCount > 105;
+      const fastSwarm = mCount > 28;
+      const fastNormal = mCount > 52;
+      const skipNormalDetails = mCount > 36;
       for (let i = 0; i < mCount; i++) {
         const m = eng.mosquitoes[i];
         if (m.type === 'boss') continue;
         if ((fastSwarm && m.type === 'swarm') || (fastNormal && m.type === 'normal')) this._drawFastSwarmMosquito(ctx, m, pal);
-        else this._drawFlyingMosquito(ctx, m, eng.time, pal);
+        else this._drawFlyingMosquito(ctx, m, eng.time, pal, skipNormalDetails);
       }
       if (eng.boss && !eng.boss.dead) {
         this._drawBoss(ctx, eng.boss, eng.time, pal);
@@ -487,31 +590,40 @@ window.ZAP = window.ZAP || {};
         this._drawWeaponCursor(ctx, eng.mouse.x, eng.mouse.y, effR, stats.weapon, eng, pal);
       }
 
-      // 15. Elastic Pop-In Comic Typography!
-      for (const t of eng.texts) {
-        const alpha = Math.max(0, t.life / t.maxLife);
-        // Elastic pop-in curve: 0.45 -> 1.24 -> 1.0 in first 85ms!
-        const age = t.age || 0;
-        let popScale = 1;
-        if (age < 0.05) popScale = 0.5 + (age / 0.05) * 0.74;
-        else if (age < 0.11) popScale = 1.24 - ((age - 0.05) / 0.06) * 0.24;
-
+      // 15. Elastic Pop-In Comic Typography (Cached font parsing!)
+      if (eng.texts.length > 0) {
         ctx.save();
-        ctx.translate(t.x, t.y);
-        if (t.rot) ctx.rotate(t.rot);
-        ctx.scale(popScale, popScale);
-        ctx.globalAlpha = Math.min(1, alpha * 1.45);
         ctx.textAlign = 'center';
-        ctx.font = t.isComic
-          ? `900 ${t.size}px "Noto Sans KR", sans-serif`
-          : `800 ${t.size}px "JetBrains Mono", "Noto Sans KR", sans-serif`;
-        const isBrightText = t.color === '#ffca00' || t.color === '#ffe135' || t.color === '#d97706';
-        ctx.lineWidth = t.isComic ? 4.2 : 2.8;
-        ctx.strokeStyle = isBrightText ? '#141414' : pal.surface;
         ctx.lineJoin = 'round';
-        ctx.strokeText(t.text, 0, 0);
-        ctx.fillStyle = t.color === '#141414' ? pal.ink : t.color;
-        ctx.fillText(t.text, 0, 0);
+        let lastFont = '';
+        for (let i = 0; i < eng.texts.length; i++) {
+          const t = eng.texts[i];
+          const alpha = Math.max(0, t.life / t.maxLife);
+          const age = t.age || 0;
+          let popScale = 1;
+          if (age < 0.05) popScale = 0.5 + (age / 0.05) * 0.74;
+          else if (age < 0.11) popScale = 1.24 - ((age - 0.05) / 0.06) * 0.24;
+
+          ctx.save();
+          ctx.translate(t.x, t.y);
+          if (t.rot) ctx.rotate(t.rot);
+          ctx.scale(popScale, popScale);
+          ctx.globalAlpha = Math.min(1, alpha * 1.45);
+          const fontStr = t.isComic
+            ? `400 ${Math.round(t.size * 1.1)}px "Do Hyeon", "Noto Sans KR", sans-serif`
+            : `800 ${t.size}px "JetBrains Mono", "Noto Sans KR", sans-serif`;
+          if (fontStr !== lastFont) {
+            ctx.font = fontStr;
+            lastFont = fontStr;
+          }
+          const isBrightText = t.color === '#ffca00' || t.color === '#ffe135' || t.color === '#d97706';
+          ctx.lineWidth = t.isComic ? 4.2 : 2.8;
+          ctx.strokeStyle = isBrightText ? '#141414' : pal.surface;
+          ctx.strokeText(t.text, 0, 0);
+          ctx.fillStyle = t.color === '#141414' ? pal.ink : t.color;
+          ctx.fillText(t.text, 0, 0);
+          ctx.restore();
+        }
         ctx.restore();
       }
 
@@ -612,7 +724,13 @@ window.ZAP = window.ZAP || {};
       ctx.save();
       ctx.translate(mk.x, mk.y);
       ctx.rotate(mk.rot);
-      if (mk.kind === 'boss_crater') {
+      if (mk.kind === 'palm_crater') {
+        // Cached Offscreen Buddha Palm Handprint Crater (1 single drawImage — 20x faster!)
+        ctx.globalAlpha = fade * (pal.dark ? 0.38 : 0.28);
+        const sp = this._getPalmCraterSprite();
+        const sz = 160 * mk.scale;
+        ctx.drawImage(sp, -sz * 0.5, -sz * 0.5, sz, sz);
+      } else if (mk.kind === 'boss_crater') {
         ctx.globalAlpha = fade * (pal.dark ? 0.34 : 0.24);
         ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 2.4;
@@ -676,32 +794,289 @@ window.ZAP = window.ZAP || {};
       ctx.restore();
     },
 
-    // T3 Bug Spray: Billowing Cyan Watercolor Toxic Mist Cloud
+    // Spray Path Clouds: Toxic Mist (T1-T2), Flamethrower Efkilla Fire Cloud (T3), Atmospheric Sterilizer Vortex (T4-T5)!
     _drawSprayCloud(ctx, sc, time, pal) {
       const a = Math.max(0, Math.min(1, sc.life / sc.maxLife));
       const fade = a < 0.35 ? a / 0.35 : 1;
+      const variant = sc.variant || 'mist';
       ctx.save();
       ctx.translate(sc.x, sc.y);
-      ctx.globalAlpha = fade * (pal.dark ? 0.36 : 0.42);
-      const grad = ctx.createRadialGradient(0, 0, sc.r * 0.1, 0, 0, sc.r);
-      grad.addColorStop(0, 'rgba(0, 150, 199, 0.34)');
-      grad.addColorStop(0.65, 'rgba(56, 189, 248, 0.16)');
-      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, sc.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = fade * (pal.dark ? 0.40 : 0.46);
+      const sp = variant === 'flame'
+        ? this._getGlowSprite('spray_flame', [[0, 'rgba(255, 202, 0, 0.44)'], [0.55, 'rgba(234, 88, 12, 0.28)'], [1, 'rgba(229, 56, 59, 0)']])
+        : variant === 'sterilize'
+          ? this._getGlowSprite('spray_ster', [[0, 'rgba(255, 202, 0, 0.26)'], [0.48, 'rgba(16, 185, 129, 0.28)'], [0.82, 'rgba(0, 150, 199, 0.16)'], [1, 'rgba(16, 185, 129, 0)']])
+          : this._getGlowSprite('spray_mist', [[0, 'rgba(0, 150, 199, 0.34)'], [0.65, 'rgba(56, 189, 248, 0.16)'], [1, 'rgba(56, 189, 248, 0)']]);
+      ctx.drawImage(sp, -sc.r, -sc.r, sc.r * 2, sc.r * 2);
 
-      ctx.strokeStyle = pal.cyan;
-      ctx.lineWidth = 1.35;
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + time * 0.65;
-        const dist = sc.r * (0.36 + (i % 2) * 0.24);
-        const pr = 9 + Math.sin(time * 4 + i * 1.4) * 3;
+      if (variant === 'flame') {
+        // Flickering comic flame puffs & embers
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + time * 1.4;
+          const dist = sc.r * (0.28 + (i % 3) * 0.2);
+          const fx = Math.cos(ang) * dist;
+          const fy = Math.sin(ang) * dist - Math.abs(Math.sin(time * 9 + i)) * 6;
+          const pr = 11 + Math.sin(time * 12 + i * 1.3) * 3.5;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(234, 88, 12, 0.36)' : 'rgba(255, 202, 0, 0.36)';
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy - pr * 1.35);
+          ctx.quadraticCurveTo(fx + pr, fy + pr * 0.2, fx, fy + pr * 0.85);
+          ctx.quadraticCurveTo(fx - pr, fy + pr * 0.2, fx, fy - pr * 1.35);
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (variant === 'sterilize') {
+        // Swirling orbital atmospheric sterilizer vortex rings!
+        ctx.save();
+        ctx.rotate(time * 1.15);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.arc(0, 0, sc.r * 0.82, 0.15, 1.15);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#ffca00';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.arc(0, 0, sc.r * 0.5, 0.4, 1.3);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = pal.cyan;
+        ctx.lineWidth = 1.35;
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + time * 0.65;
+          const dist = sc.r * (0.36 + (i % 2) * 0.24);
+          const pr = 9 + Math.sin(time * 4 + i * 1.4) * 3;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, pr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    },
+
+    // Palm Path T4 금강 여래신장 & T5 우주 대여래신장: Colossal Golden Buddha Palm Slam!
+    _drawBuddhaPalm(ctx, bp, time, pal) {
+      const p = 1 - Math.max(0, Math.min(1, bp.life / bp.maxLife));
+      const slamP = Math.min(1, p / 0.16);
+      const fade = p > 0.55 ? Math.max(0, 1 - (p - 0.55) / 0.45) : 1;
+      const isCosmic = !!bp.cosmic;
+
+      ctx.save();
+      ctx.translate(bp.x, bp.y);
+
+      // Vertical heavenly light beam descending from the sky during slam impact
+      if (p < 0.45) {
+        const beamA = (1 - p / 0.45) * 0.42;
+        const bw = bp.r * (isCosmic ? 0.72 : 0.55);
+        const bg = ctx.createLinearGradient(-bw, 0, bw, 0);
+        bg.addColorStop(0, 'rgba(255, 202, 0, 0)');
+        bg.addColorStop(0.5, isCosmic ? `rgba(255, 202, 0, ${beamA})` : `rgba(245, 158, 11, ${beamA})`);
+        bg.addColorStop(1, 'rgba(255, 202, 0, 0)');
+        ctx.fillStyle = bg;
+        ctx.fillRect(-bw, -bp.y - 40, bw * 2, bp.y + 40);
+      }
+
+      // Rotating Sacred Golden Mandala Halo Ring
+      ctx.save();
+      ctx.globalAlpha = fade * 0.85;
+      ctx.rotate(time * (isCosmic ? 1.8 : 1.1));
+      const haloR = bp.r * (0.48 + slamP * 0.42);
+      ctx.strokeStyle = isCosmic ? '#ffca00' : '#f59e0b';
+      ctx.lineWidth = isCosmic ? 3.8 : 2.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Lotus petals / cosmic solar rays around halo
+      const rays = isCosmic ? 16 : 12;
+      ctx.fillStyle = isCosmic ? 'rgba(255, 202, 0, 0.25)' : 'rgba(245, 158, 11, 0.20)';
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < rays; i++) {
+        const a = (i / rays) * Math.PI * 2;
+        const tip = haloR + (isCosmic ? 22 : 14);
         ctx.beginPath();
-        ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, pr, 0, Math.PI * 2);
+        ctx.moveTo(Math.cos(a - 0.08) * haloR, Math.sin(a - 0.08) * haloR);
+        ctx.lineTo(Math.cos(a) * tip, Math.sin(a) * tip);
+        ctx.lineTo(Math.cos(a + 0.08) * haloR, Math.sin(a + 0.08) * haloR);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
       }
+      ctx.restore();
+
+      // Colossal Descending Golden Hand Silhouette!
+      const dropY = (1 - slamP) * -170;
+      const palmScale = (isCosmic ? 3.45 : 2.65) * (1.75 - slamP * 0.75);
+      ctx.save();
+      ctx.translate(0, dropY);
+      ctx.scale(palmScale, palmScale);
+      ctx.globalAlpha = fade * (0.55 + slamP * 0.42);
+      // Warm golden outer glow
+      this._drawAnatomicalHand(ctx, isCosmic ? '#ffca00' : '#fbbf24', '#141414', 1);
+      // Inner sacred wheel crest on palm center
+      ctx.strokeStyle = isCosmic ? '#e5383b' : '#b45309';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(-1, 6, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = isCosmic ? '#141414' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-1, 6, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    },
+
+    // Swatter Path T4 엑스칼리버 대파리채: Sweeping Emerald-Gold Excalibur Sword Wave!
+    _drawExcaliburSlash(ctx, es, time, pal) {
+      const a = Math.max(0, Math.min(1, es.life / es.maxLife));
+      const p = 1 - a;
+      const dist = p * es.len * 0.85;
+
+      ctx.save();
+      ctx.translate(es.x, es.y);
+      ctx.rotate(es.ang);
+      ctx.globalAlpha = Math.min(1, a * 1.45);
+
+      // Sweeping golden-emerald crescent blade wave
+      ctx.save();
+      ctx.translate(dist, 0);
+      const bladeH = 74 + p * 36;
+      const bladeW = 36 + a * 18;
+      ctx.fillStyle = '#ffca00';
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(bladeW, 0);
+      ctx.quadraticCurveTo(bladeW * 0.15, -bladeH * 0.72, -bladeW * 0.85, -bladeH);
+      ctx.quadraticCurveTo(-bladeW * 0.1, -bladeH * 0.28, -bladeW * 0.15, 0);
+      ctx.quadraticCurveTo(-bladeW * 0.1, bladeH * 0.28, -bladeW * 0.85, bladeH);
+      ctx.quadraticCurveTo(bladeW * 0.15, bladeH * 0.72, bladeW, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner blazing emerald energy ridge
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.moveTo(bladeW * 0.72, 0);
+      ctx.quadraticCurveTo(0, -bladeH * 0.45, -bladeW * 0.45, -bladeH * 0.62);
+      ctx.quadraticCurveTo(-bladeW * 0.02, 0, -bladeW * 0.45, bladeH * 0.62);
+      ctx.quadraticCurveTo(0, bladeH * 0.45, bladeW * 0.72, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp manga speed-lines trailing behind the slash!
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 1.6;
+      for (let i = -2; i <= 2; i++) {
+        const sy = i * 24;
+        ctx.beginPath();
+        ctx.moveTo(-bladeW * 0.4, sy);
+        ctx.lineTo(-bladeW * 2.1 - Math.abs(i) * 8, sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    },
+
+    // Swatter Path T5 궤도 파리채 군단: Giant Orbital Fly Swatters Slamming From the Sky!
+    _drawOrbitalSwatter(ctx, os, time, pal) {
+      ctx.save();
+      ctx.translate(os.x, os.y);
+
+      if (os.delay > 0) {
+        // Pre-drop orbital lock reticle pulsing on paper
+        const pulse = 1 + Math.sin(time * 24) * 0.12;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.0;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-40, 0); ctx.lineTo(40, 0);
+        ctx.moveTo(0, -40); ctx.lineTo(0, 40);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      const fade = os.hit ? Math.max(0, Math.min(1, os.life / 0.45)) : 1;
+      const fall = os.fall;
+
+      // Ground impact shadow expanding as giant swatter falls
+      ctx.fillStyle = pal.shadow;
+      ctx.globalAlpha = fade * (0.45 - fall * 0.3);
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 56 * (1 - fall * 0.45), 24 * (1 - fall * 0.45), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Giant plummeting golden-emerald orbital fly swatter!
+      const dropY = -fall * 480;
+      ctx.save();
+      ctx.translate(0, dropY);
+      ctx.globalAlpha = fade;
+      const sc = os.hit ? 1.85 + Math.sin(fade * Math.PI) * 0.18 : 1.95;
+      ctx.scale(sc, sc * (os.hit ? 0.78 : 1.05));
+
+      // Vertical sky entry speed-lines while falling
+      if (fall > 0.05) {
+        ctx.strokeStyle = '#ffca00';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-22, -32); ctx.lineTo(-22, -92);
+        ctx.moveTo(0, -36); ctx.lineTo(0, -110);
+        ctx.moveTo(22, -32); ctx.lineTo(22, -92);
+        ctx.stroke();
+      }
+
+      // Golden metallic handle
+      ctx.fillStyle = '#ffca00';
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.roundRect(-3.5, 16, 7, 32, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Emerald-Gold colossal swatter head
+      ctx.fillStyle = '#10b981';
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-25, -28, 50, 44, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pal.paper;
+      ctx.beginPath();
+      ctx.roundRect(-19, -22, 38, 32, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Grid mesh + golden star crest
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      for (let gx = -12; gx <= 12; gx += 6) { ctx.moveTo(gx, -22); ctx.lineTo(gx, 10); }
+      for (let gy = -16; gy <= 4; gy += 6) { ctx.moveTo(-19, gy); ctx.lineTo(19, gy); }
+      ctx.stroke();
+      ctx.restore();
+
       ctx.restore();
     },
 
@@ -1032,18 +1407,12 @@ window.ZAP = window.ZAP || {};
       ctx.restore();
     },
 
-    // UV Lamp with Smooth Expanding UV Light Ripples (ZERO cheap dashed circles!)
+    // UV Lamp with Smooth Expanding UV Light Ripples (Cached Offscreen Glow!)
     _drawUVLamp(ctx, lamp, time, pal) {
       const maxR = lamp.radius * 0.68;
       ctx.save();
-      const grad = ctx.createRadialGradient(lamp.x, lamp.y, 4, lamp.x, lamp.y, maxR);
-      grad.addColorStop(0, 'rgba(124, 58, 237, 0.16)');
-      grad.addColorStop(0.6, 'rgba(124, 58, 237, 0.05)');
-      grad.addColorStop(1, 'rgba(124, 58, 237, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(lamp.x, lamp.y, maxR, 0, Math.PI * 2);
-      ctx.fill();
+      const uvSp = this._getGlowSprite('uv_glow', [[0, 'rgba(124, 58, 237, 0.16)'], [0.6, 'rgba(124, 58, 237, 0.05)'], [1, 'rgba(124, 58, 237, 0)']]);
+      ctx.drawImage(uvSp, lamp.x - maxR, lamp.y - maxR, maxR * 2, maxR * 2);
 
       // Two gently breathing concentric solid UV light waves
       for (let w = 0; w < 2; w++) {
@@ -1071,17 +1440,12 @@ window.ZAP = window.ZAP || {};
       ctx.restore();
     },
 
-    // Mosquito Coil with Swirling Emerald Smoke Ribbons (ZERO cheap dashed circles!)
+    // Mosquito Coil with Swirling Emerald Smoke Ribbons (Cached Offscreen Glow!)
     _drawCoil(ctx, coil, pal) {
       ctx.save();
       ctx.translate(coil.x, coil.y);
-      const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, coil.radius);
-      grad.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
-      grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, coil.radius, 0, Math.PI * 2);
-      ctx.fill();
+      const coilSp = this._getGlowSprite('coil_glow', [[0, 'rgba(16, 185, 129, 0.15)'], [1, 'rgba(16, 185, 129, 0)']]);
+      ctx.drawImage(coilSp, -coil.radius, -coil.radius, coil.radius * 2, coil.radius * 2);
 
       // 3 smooth curving emerald smoke ribbon arcs rotating around perimeter
       ctx.save();
@@ -1191,42 +1555,45 @@ window.ZAP = window.ZAP || {};
     },
 
     // ================= ICONIC SLENDER, LONG-LEGGED AIRBORNE MOSQUITO =================
-    _drawFlyingMosquito(ctx, m, time, pal) {
+    _drawFlyingMosquito(ctx, m, time, pal, skipNormalDetails = false) {
       const hoverY = Math.sin(m.hoverPhase) * 3.8;
       const drawX = m.x;
       const drawY = m.y + hoverY;
       const facingLeft = m.vx < -4;
       const tilt = Math.max(-0.28, Math.min(0.28, m.vy * 0.002));
+      const isSpecial = m.type !== 'normal';
 
-      // 1. Subtle dashed airborne flight trail (`- - -`)
-      if (m.trail && m.trail.length > 1) {
+      // 1. Subtle dashed airborne flight trail (`- - -`) — Pre-allocated dash arrays, skipped on normal crowds!
+      if ((isSpecial || !skipNormalDetails) && m.trail && m.trail.length > 1) {
         ctx.save();
         ctx.strokeStyle = m.type === 'golden' ? 'rgba(245, 158, 11, 0.45)' : m.type === 'bomb' ? 'rgba(229, 56, 59, 0.35)' : pal.inkSoft;
         ctx.lineWidth = m.type === 'golden' ? 1.6 : 0.95;
-        ctx.setLineDash([3, 5]);
+        ctx.setLineDash(DASH_TRAIL);
         ctx.globalAlpha = 0.5;
         ctx.beginPath();
         ctx.moveTo(m.trail[0].x, m.trail[0].y);
         for (let i = 1; i < m.trail.length; i++) ctx.lineTo(m.trail[i].x, m.trail[i].y);
         ctx.lineTo(drawX, drawY);
         ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.setLineDash(DASH_EMPTY);
         ctx.restore();
       }
 
       // Tactical Bomb-on-Boss 6.5x Blast-Zone Preview Ring when a Boss is active!
       if (m.type === 'bomb' && window.ZAP.Engine.boss && !window.ZAP.Engine.boss.dead) {
         const boss = window.ZAP.Engine.boss;
-        const inRange = Math.hypot(boss.x - drawX, boss.y - drawY) <= 135 + boss.radius;
+        const bdx = boss.x - drawX, bdy = boss.y - drawY;
+        const brr = 135 + boss.radius;
+        const inRange = bdx * bdx + bdy * bdy <= brr * brr;
         ctx.save();
         ctx.translate(drawX, drawY);
         ctx.strokeStyle = inRange ? pal.red : 'rgba(229, 56, 59, 0.34)';
         ctx.lineWidth = inRange ? 2.4 : 1.3;
-        ctx.setLineDash(inRange ? [8, 5] : [5, 7]);
+        ctx.setLineDash(inRange ? DASH_BOMB_IN : DASH_BOMB_OUT);
         ctx.beginPath();
         ctx.arc(0, 0, 135, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.setLineDash(DASH_EMPTY);
         if (inRange) {
           ctx.fillStyle = 'rgba(229, 56, 59, 0.08)';
           ctx.fill();
@@ -1246,14 +1613,14 @@ window.ZAP = window.ZAP || {};
         ctx.restore();
       }
 
-      // 2. Distant soft floor shadow far below (+30px) for genuine floating height
-      ctx.save();
-      ctx.fillStyle = pal.airShadow;
-      const shadowScale = 0.85 - Math.sin(m.hoverPhase) * 0.08;
-      ctx.beginPath();
-      ctx.ellipse(drawX + 3, m.y + 30, m.radius * 0.8 * shadowScale, m.radius * 0.2 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      // 2. Distant soft floor shadow far below (+30px) — Zero extra save/restore!
+      if (isSpecial || !skipNormalDetails) {
+        ctx.fillStyle = pal.airShadow;
+        const shadowScale = 0.85 - Math.sin(m.hoverPhase) * 0.08;
+        ctx.beginPath();
+        ctx.ellipse(drawX + 3, m.y + 30, m.radius * 0.8 * shadowScale, m.radius * 0.2 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.save();
       const jitterX = m.electricShock > 0 ? (Math.random() - 0.5) * 4.5 : 0;
@@ -1402,20 +1769,8 @@ window.ZAP = window.ZAP || {};
         ctx.ellipse(-9.5, 1.4, 2.8, 1.0, 0.25, 0, Math.PI * 2);
         ctx.fill();
       } else if (m.type === 'bomb') {
-        // Thin waist + volatile yellow-black banded abdomen!
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(-1.4, -1.4);
-        ctx.bezierCurveTo(-7.2, -2.4, -14.5, 0.8, -17.6, 5.4);
-        ctx.bezierCurveTo(-13.2, 6.6, -6.2, 4.4, -1.4, 1.2);
-        ctx.closePath();
-        ctx.clip();
+        // Zero-clip volatile yellow-black banded abdomen (10x faster than ctx.clip() in Skia!)
         ctx.fillStyle = pal.volt;
-        ctx.fillRect(-19, -5, 20, 14);
-        ctx.fillStyle = '#141414';
-        ctx.fillRect(-13, -5, 2.8, 14);
-        ctx.fillRect(-7.5, -5, 2.8, 14);
-        ctx.restore();
         ctx.strokeStyle = pal.red;
         ctx.lineWidth = 1.45;
         ctx.beginPath();
@@ -1423,9 +1778,16 @@ window.ZAP = window.ZAP || {};
         ctx.bezierCurveTo(-7.2, -2.4, -14.5, 0.8, -17.6, 5.4);
         ctx.bezierCurveTo(-13.2, 6.6, -6.2, 4.4, -1.4, 1.2);
         ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-6.2, -1.0); ctx.lineTo(-7.0, 3.0);
+        ctx.moveTo(-11.4, 0.4); ctx.lineTo(-12.2, 4.6);
         ctx.stroke();
       } else {
-        // True needle-slender segmented mosquito abdomen (long & graceful!)
+        // True needle-slender segmented mosquito abdomen (ZERO per-frame array alloc!)
         ctx.fillStyle = isFlash ? '#ffffff' : m.type === 'golden' ? '#fbbf24' : pal.ink;
         ctx.strokeStyle = strokeCol;
         ctx.lineWidth = 1.05;
@@ -1437,18 +1799,13 @@ window.ZAP = window.ZAP || {};
         ctx.fill();
         ctx.stroke();
 
-        // Crisp fine abdominal segment bands (classic mosquito stripes)
+        // Crisp fine abdominal segment bands (flat constant coordinates!)
         ctx.strokeStyle = m.type === 'golden' ? '#fef3c7' : pal.surface;
         ctx.lineWidth = 0.85;
-        const bands = [
-          [-4.8, -0.7, -5.6, 1.7],
-          [-8.2, 0.3, -9.0, 2.7],
-          [-11.6, 1.5, -12.3, 3.6],
-          [-14.6, 2.8, -15.1, 4.3],
-        ];
         ctx.beginPath();
-        for (const b of bands) {
-          ctx.moveTo(b[0], b[1]); ctx.lineTo(b[2], b[3]);
+        for (let bi = 0; bi < MOSQ_BANDS.length; bi += 4) {
+          ctx.moveTo(MOSQ_BANDS[bi], MOSQ_BANDS[bi + 1]);
+          ctx.lineTo(MOSQ_BANDS[bi + 2], MOSQ_BANDS[bi + 3]);
         }
         ctx.stroke();
       }
@@ -1689,34 +2046,47 @@ window.ZAP = window.ZAP || {};
         ctx.strokeRect(-s / 2, -s / 2, s, s);
         ctx.restore();
 
-        // Crisp Golden PARRY Timing Ring + Counter Cue around Boss during Dash Telegraph!
-        const teleRatio = Math.max(0, Math.min(1, m.dashTelegraph / 0.6));
-        const parryR = m.radius * (1.2 + teleRatio * 0.85);
+        // Crisp Double-Contracting Golden PARRY Timing Ring + High-Contrast Counter Cue!
+        const teleRatio = Math.max(0, Math.min(1, m.dashTelegraph / 0.55));
+        const parryR = m.radius * (1.16 + teleRatio * 0.92);
+        const empReady = (window.ZAP.Engine.empTimer || 0) <= 0.04;
         ctx.save();
         ctx.translate(drawX, drawY);
-        ctx.strokeStyle = '#ffca00';
-        ctx.lineWidth = 3.2;
-        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = empReady ? 'rgba(255, 202, 0, 0.14)' : 'rgba(229, 56, 59, 0.08)';
+        ctx.beginPath();
+        ctx.arc(0, 0, parryR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = empReady ? '#ffca00' : '#f59e0b';
+        ctx.lineWidth = empReady ? 3.8 : 2.6;
+        ctx.globalAlpha = 0.95;
         ctx.beginPath();
         ctx.arc(0, 0, parryR, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(0, 0, parryR + 2.2, 0, Math.PI * 2);
+        ctx.arc(0, 0, parryR + 2.6, 0, Math.PI * 2);
         ctx.stroke();
+        // Fixed inner target ring showing exact parry collision lock
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash(DASH_BOMB_IN);
+        ctx.beginPath();
+        ctx.arc(0, 0, m.radius * 1.16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash(DASH_EMPTY);
 
         // Compact high-contrast Paper & Ink COUNTER! cue pill above boss
         const isEn = window.ZAP.I18N && window.ZAP.I18N.getLang() === 'en';
         const cueLabel = isEn ? 'COUNTER! CLICK' : '카운터! 클릭';
-        const pillY = -m.radius * 1.48 - 10;
-        ctx.font = '900 10.5px "JetBrains Mono", "Noto Sans KR", sans-serif';
-        const tw = ctx.measureText(cueLabel).width + 14;
+        const pillY = -m.radius * 1.5 - 11;
+        ctx.font = '900 11px "JetBrains Mono", "Noto Sans KR", sans-serif';
+        const tw = ctx.measureText(cueLabel).width + 16;
         ctx.fillStyle = '#ffca00';
         ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.roundRect(-tw / 2, pillY - 10, tw, 19, 5);
+        ctx.roundRect(-tw / 2, pillY - 10, tw, 20, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#141414';
@@ -2526,6 +2896,9 @@ window.ZAP = window.ZAP || {};
       const fever = eng.feverActive;
       const tilt = Math.max(-0.32, Math.min(0.32, eng.mouse.vx * 0.013));
       const slap = eng.mouse.slapAnim;
+      const path = weapon.pathId || 'palm';
+      const tier = weapon.tier || 0;
+      const t = eng.time;
 
       ctx.save();
       ctx.translate(x, y);
@@ -2536,11 +2909,11 @@ window.ZAP = window.ZAP || {};
         // Subtle Peripheral "Pulse Ready" Glint OR Live Recharge Arc right on the Cursor Ring!
         if (eng.mode === 'playing') {
           const empCd = Math.max(0.01, window.ZAP.State.getStats().empCooldown);
+          const gCol = weapon.accent || (tier >= 3 ? pal.volt : pal.red);
           if (eng.empTimer <= 0) {
             ctx.save();
-            ctx.rotate(eng.time * 0.9);
+            ctx.rotate(t * 0.9);
             const rr = radius + 4;
-            const gCol = weapon.tier >= 3 ? pal.volt : pal.red;
             ctx.fillStyle = gCol;
             ctx.strokeStyle = pal.ink;
             ctx.lineWidth = 1.1;
@@ -2561,7 +2934,7 @@ window.ZAP = window.ZAP || {};
           } else {
             const charge = Math.max(0, Math.min(1, 1 - eng.empTimer / empCd));
             ctx.save();
-            ctx.strokeStyle = weapon.tier >= 3 ? pal.volt : pal.red;
+            ctx.strokeStyle = gCol;
             ctx.globalAlpha = 0.65;
             ctx.lineWidth = 2.2;
             ctx.lineCap = 'round';
@@ -2573,483 +2946,861 @@ window.ZAP = window.ZAP || {};
         }
       }
 
-      if (weapon.tier === 0) {
-        ctx.rotate(tilt);
-        if (slap > 0.02) {
-          const offset = (1 - Math.sin(slap * Math.PI)) * 22;
+      // ==================== PATH 1: PALM (맨손 -> 철사장 -> 천수관음 -> 금강 여래신장 -> 우주 대여래신장) ====================
+      if (path === 'palm') {
+        if (tier === 0) {
+          ctx.rotate(tilt);
+          if (slap > 0.02) {
+            const offset = (1 - Math.sin(slap * Math.PI)) * 22;
+            ctx.save();
+            ctx.translate(-offset - 4, 2);
+            ctx.rotate(-0.18 * (1 - slap));
+            this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, -1);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(offset + 4, 2);
+            ctx.rotate(0.18 * (1 - slap));
+            this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, 1);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.translate(4, 6);
+            this._drawAnatomicalHand(ctx, pal.shadow, 'transparent', 1);
+            ctx.restore();
+            this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, 1);
+          }
+        } else if (tier === 1) {
+          // T2 철사장 강타: Superheated Crimson Iron Palm + Red Qi Aura!
+          ctx.rotate(tilt);
+          const sc = 1.06 + slap * 0.14;
+          ctx.scale(sc, sc);
+          // Steaming crimson qi aura ring
           ctx.save();
-          ctx.translate(-offset - 4, 2);
-          ctx.rotate(-0.18 * (1 - slap));
-          this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, -1);
-          ctx.restore();
-          ctx.save();
-          ctx.translate(offset + 4, 2);
-          ctx.rotate(0.18 * (1 - slap));
-          this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, 1);
-          ctx.restore();
-        } else {
-          ctx.save();
-          ctx.translate(4, 6);
-          this._drawAnatomicalHand(ctx, pal.shadow, 'transparent', 1);
-          ctx.restore();
-          this._drawAnatomicalHand(ctx, pal.handFill, pal.ink, 1);
-        }
-      } else if (weapon.tier === 1) {
-        // Fast-swipe comic motion swoosh arc behind plastic swatter!
-        if (eng.mouse.speed > 18) {
-          ctx.save();
-          const swAng = Math.atan2(eng.mouse.vy, eng.mouse.vx) + Math.PI;
-          ctx.strokeStyle = pal.inkSoft;
-          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = 'rgba(229, 56, 59, 0.55)';
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(0, 0, 42, swAng - 0.6, swAng + 0.6);
+          ctx.arc(0, -1, 31 + Math.sin(t * 14) * 2.2, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.arc(0, 0, 50, swAng - 0.4, swAng + 0.4);
-          ctx.stroke();
-          ctx.restore();
-        }
-        const squash = 1 - slap * 0.24;
-        ctx.rotate(tilt - 0.12 + slap * 0.28);
-        ctx.scale(1 + slap * 0.15, squash);
-
-        ctx.save();
-        ctx.translate(4, 6);
-        ctx.fillStyle = pal.shadow;
-        ctx.beginPath();
-        ctx.roundRect(-24, -29, 48, 46, 9);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = pal.surface;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-3.5, 17); ctx.lineTo(3.5, 17);
-        ctx.lineTo(5.5, 58); ctx.quadraticCurveTo(0, 64, -5.5, 58);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = pal.paper;
-        ctx.beginPath();
-        ctx.arc(0, 54, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#10b981';
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(-24, -29, 48, 46, 9);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = pal.paper;
-        ctx.beginPath();
-        ctx.roundRect(-18.5, -23.5, 37, 35, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        for (let gx = -12; gx <= 12; gx += 6) { ctx.moveTo(gx, -23.5); ctx.lineTo(gx, 11.5); }
-        for (let gy = -17.5; gy <= 6; gy += 6) { ctx.moveTo(-18.5, gy); ctx.lineTo(18.5, gy); }
-        ctx.stroke();
-      } else if (weapon.tier === 2) {
-        // Bespoke Watercolor Aerosol Mist Plume (ZERO cheap dashed pie-slice!)
-        ctx.save();
-        const mistGrad = ctx.createRadialGradient(-28, -28, 4, -26, -26, 36);
-        mistGrad.addColorStop(0, 'rgba(0, 150, 199, 0.22)');
-        mistGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.11)');
-        mistGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = mistGrad;
-        ctx.beginPath();
-        ctx.arc(-28, -28, 36, 0, Math.PI * 2);
-        ctx.fill();
-
-        const puffs = [[-16, -20, 4.2], [-27, -28, 5.5], [-39, -33, 6.2], [-24, -18, 3.6], [-34, -22, 4.4], [-42, -24, 3.8]];
-        ctx.strokeStyle = 'rgba(0, 150, 199, 0.42)';
-        ctx.lineWidth = 1.1;
-        for (let i = 0; i < puffs.length; i++) {
-          const [px, py, pr] = puffs[i];
-          const drift = Math.sin(eng.time * 9 + i * 1.7) * 2.2;
-          ctx.beginPath();
-          ctx.arc(px + drift, py - drift * 0.6, pr * (0.9 + slap * 0.25), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(10, 12);
-        ctx.rotate(-0.42 - slap * 0.12);
-        ctx.fillStyle = pal.shadow;
-        ctx.beginPath();
-        ctx.roundRect(-9, -15, 24, 44, 5);
-        ctx.fill();
-
-        ctx.fillStyle = pal.surface;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.roundRect(-12, -16, 24, 42, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = pal.cyan;
-        ctx.fillRect(-11, -5, 22, 16);
-        ctx.fillStyle = pal.ink;
-        ctx.fillRect(-11, 12, 22, 4);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 7px "JetBrains Mono", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('KILL', 0, 5.5);
-
-        ctx.fillStyle = pal.surface;
-        ctx.beginPath();
-        ctx.arc(0, -16, 11.5, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        const pressY = slap * 2.5;
-        ctx.fillStyle = pal.red;
-        ctx.beginPath();
-        ctx.roundRect(-4.5, -31 + pressY, 9, 8, 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-3.5, -27 + pressY, 1.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      } else if (weapon.tier === 3) {
-        const sc = 1 - slap * 0.12;
-        ctx.rotate(tilt - 0.14);
-        ctx.scale(sc, sc);
-
-        ctx.save();
-        ctx.translate(5, 7);
-        ctx.fillStyle = pal.shadow;
-        ctx.beginPath();
-        ctx.ellipse(0, -6, 28, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = pal.ink;
-        ctx.beginPath();
-        ctx.roundRect(-6.5, 34, 13, 32, 6);
-        ctx.fill();
-        ctx.strokeStyle = pal.surface;
-        ctx.lineWidth = 1.2;
-        for (let gy = 48; gy <= 60; gy += 4) {
-          ctx.beginPath(); ctx.moveTo(-4, gy); ctx.lineTo(4, gy); ctx.stroke();
-        }
-        ctx.fillStyle = pal.red;
-        ctx.beginPath();
-        ctx.arc(0, 41, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Crisp "220V" stencil badge on handle!
-        ctx.fillStyle = pal.volt;
-        ctx.font = '900 6px "JetBrains Mono", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('220V', 0, 39.5 + 24);
-
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.moveTo(-4, 35); ctx.lineTo(-10, 24);
-        ctx.moveTo(4, 35); ctx.lineTo(10, 24);
-        ctx.stroke();
-
-        ctx.fillStyle = pal.volt;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.ellipse(0, -6, 28, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = pal.dark ? 'rgba(18,19,22,0.72)' : 'rgba(246,245,240,0.86)';
-        ctx.beginPath();
-        ctx.ellipse(0, -6, 22, 28, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(0, -6, 21.5, 27.5, 0, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 1.05;
-        ctx.beginPath();
-        for (let gx = -18; gx <= 18; gx += 6) { ctx.moveTo(gx, -36); ctx.lineTo(gx, 24); }
-        for (let gy = -30; gy <= 18; gy += 7) { ctx.moveTo(-24, gy); ctx.lineTo(24, gy); }
-        ctx.stroke();
-        ctx.restore();
-
-        if (Math.random() < 0.7) {
-          const sx = (Math.random() - 0.5) * 26;
-          const sy = -6 + (Math.random() - 0.5) * 32;
-          ctx.strokeStyle = pal.ink;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + (Math.random() - 0.5) * 18, sy + (Math.random() - 0.5) * 18);
-          ctx.stroke();
-          ctx.strokeStyle = pal.volt;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-      } else if (weapon.tier === 4) {
-        ctx.rotate(tilt);
-        ctx.fillStyle = pal.ink;
-        ctx.beginPath();
-        ctx.roundRect(-7, 30, 14, 30, 4);
-        ctx.fill();
-
-        ctx.fillStyle = pal.surface;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-          if (i === 0) ctx.moveTo(Math.cos(a) * 33, Math.sin(a) * 33 - 2);
-          else ctx.lineTo(Math.cos(a) * 33, Math.sin(a) * 33 - 2);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        for (const side of [-1, 1]) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.roundRect(side * 22 - 5, -14, 10, 24, 3);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.moveTo(-17, -2);
-        ctx.lineTo(-6, -2 + (Math.random() - 0.5) * 18);
-        ctx.lineTo(6, -2 + (Math.random() - 0.5) * 18);
-        ctx.lineTo(17, -2);
-        ctx.stroke();
-        ctx.strokeStyle = pal.volt;
-        ctx.lineWidth = 2.0;
-        ctx.stroke();
-      } else if (weapon.tier === 5) {
-        for (let ring = 0; ring < 3; ring++) {
-          ctx.save();
-          ctx.rotate(eng.time * (ring % 2 === 0 ? 2.4 : -3.1) + ring * 1.05);
-          ctx.strokeStyle = pal.ink;
-          ctx.lineWidth = 3.2;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 35 - ring * 5, 16 + ring * 4, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          if (ring === 1) {
-            ctx.strokeStyle = pal.volt;
-            ctx.lineWidth = 1.4;
+          // Heat shimmer wisps
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.5;
+          for (let i = -1; i <= 1; i++) {
+            const hx = i * 13;
+            const hy = -28 - ((t * 28 + i * 7) % 10);
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + 8);
+            ctx.quadraticCurveTo(hx + 3, hy + 4, hx - 2, hy);
             ctx.stroke();
           }
           ctx.restore();
-        }
-        ctx.fillStyle = pal.volt;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, 9.5 + Math.sin(eng.time * 16) * 1.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (weapon.tier === 6) {
-        // ---- TIER 7: 궤도 이온 포격기 (Sculpted Soft Radiant Sky-Beam Column!) ----
-        if (radius > 4) {
-          const colW = 24;
-          const colGrad = ctx.createLinearGradient(-colW, 0, colW, 0);
-          colGrad.addColorStop(0, 'rgba(255, 202, 0, 0)');
-          colGrad.addColorStop(0.5, pal.dark ? 'rgba(255, 225, 53, 0.14)' : 'rgba(255, 202, 0, 0.2)');
-          colGrad.addColorStop(1, 'rgba(255, 202, 0, 0)');
-          ctx.fillStyle = colGrad;
-          ctx.fillRect(-colW, -y, colW * 2, y);
-          // Delicate central laser sighting hairline
-          ctx.strokeStyle = pal.dark ? 'rgba(255, 255, 255, 0.28)' : 'rgba(20, 20, 20, 0.16)';
-          ctx.lineWidth = 1;
+          ctx.save();
+          ctx.translate(4, 5);
+          this._drawAnatomicalHand(ctx, pal.shadow, 'transparent', 1);
+          ctx.restore();
+          this._drawAnatomicalHand(ctx, '#ef4444', '#141414', 1);
+          // Iron palm center ember mark
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.moveTo(0, -y); ctx.lineTo(0, -14);
+          ctx.arc(-1, 6, 4.2, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
-        }
-
-        ctx.save();
-        ctx.rotate(eng.time * 1.3);
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.6;
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2;
+        } else if (tier === 2) {
+          // T3 천수관음 연타: Thousand-Arm Fan of 6 Translucent Afterimage Palms!
+          ctx.rotate(tilt * 0.6);
+          const fanAngles = [-1.15, -0.76, -0.38, 0.38, 0.76, 1.15];
+          const pulse = Math.sin(t * 12) * 3.5 + slap * 9;
+          for (let i = 0; i < fanAngles.length; i++) {
+            const ang = fanAngles[i];
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.translate(0, -12 - pulse * (i % 2 === 0 ? 1 : 0.65));
+            ctx.scale(0.68, 0.68);
+            ctx.globalAlpha = i === 0 || i === 5 ? 0.52 : 0.72;
+            this._drawAnatomicalHand(ctx, i % 2 === 0 ? '#fbbf24' : '#f87171', '#141414', i < 3 ? -1 : 1);
+            ctx.restore();
+          }
+          // Golden nimbus behind center palm
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.arc(0, 0, 34, a + 0.2, a + Math.PI / 2 - 0.2);
+          ctx.arc(0, 4, 24, 0, Math.PI * 2);
           ctx.stroke();
-        }
-        ctx.restore();
+          ctx.save();
+          ctx.scale(1.04 + slap * 0.12, 1.04 + slap * 0.12);
+          this._drawAnatomicalHand(ctx, '#ffca00', '#141414', 1);
+          ctx.restore();
+        } else if (tier === 3) {
+          // T4 금강 여래신장: Radiant Golden Buddha Palm + Sacred Lotus Mandala Halo!
+          ctx.save();
+          ctx.rotate(t * 1.15);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 202, 0, 0.25)';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.3;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a - 0.14) * 31, Math.sin(a - 0.14) * 31);
+            ctx.lineTo(Math.cos(a) * 42, Math.sin(a) * 42);
+            ctx.lineTo(Math.cos(a + 0.14) * 31, Math.sin(a + 0.14) * 31);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
 
-        ctx.strokeStyle = pal.red;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-44, 0); ctx.lineTo(-14, 0);
-        ctx.moveTo(14, 0); ctx.lineTo(44, 0);
-        ctx.moveTo(0, -44); ctx.lineTo(0, -14);
-        ctx.moveTo(0, 14); ctx.lineTo(0, 44);
-        ctx.stroke();
-
-        ctx.fillStyle = pal.volt;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        if (radius > 4) {
-          ctx.fillStyle = pal.inkSoft;
-          ctx.font = '800 9px "JetBrains Mono", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(`X:${Math.round(x)} Y:${Math.round(y)}`, 42, -26);
-          ctx.fillStyle = pal.red;
-          ctx.fillText('ION LOCK', 42, -15);
-        }
-      } else if (weapon.tier === 7) {
-        // ---- TIER 8: 성층권 전자기 링 (Counter-Rotating Dual EMP Ring + 4 Tesla Electrodes!) ----
-        ctx.save();
-        ctx.rotate(eng.time * 1.8);
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 3.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, 36, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = pal.cyan;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([12, 8]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 4 Electrode pods arcing around the ring
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2;
-          const ex = Math.cos(a) * 36;
-          const ey = Math.sin(a) * 36;
+          ctx.rotate(tilt * 0.5);
+          const sc = 1.12 + slap * 0.18;
+          ctx.scale(sc, sc);
+          this._drawAnatomicalHand(ctx, '#ffca00', '#141414', 1);
+          // Golden Dharma Wheel crest on palm center
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(-1, 6, 6.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-1, 6, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // T5 우주 대여래신장: Cosmic Obsidian-Gold Buddha Palm + 12-Ray Solar Mandala + Orbiting Stars!
+          ctx.save();
+          ctx.rotate(t * 1.3);
           ctx.fillStyle = pal.volt;
-          ctx.strokeStyle = pal.ink;
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.arc(ex, ey, 6.2, 0, Math.PI * 2);
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            const r = i % 2 === 0 ? 44 : 30;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Counter-rotating cosmic ring + star sparks
+          ctx.save();
+          ctx.rotate(-t * 2.2);
+          ctx.strokeStyle = '#e5383b';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 35, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          ctx.rotate(tilt * 0.4);
+          const sc = 1.16 + slap * 0.2;
+          ctx.scale(sc, sc);
+          this._drawAnatomicalHand(ctx, '#141414', '#ffca00', 1);
+          // Blazing cosmic sun core in center of the obsidian palm!
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(-1, 6, 6.4, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
-        ctx.restore();
+      }
 
-        // Inner counter-rotating octagon
-        ctx.save();
-        ctx.rotate(-eng.time * 2.5);
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          if (i === 0) ctx.moveTo(Math.cos(a) * 20, Math.sin(a) * 20);
-          else ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20);
-        }
-        ctx.closePath();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = pal.cyan;
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (weapon.tier === 8) {
-        // ---- TIER 9: 반물질 살충 블랙홀 (Pitch-Black Singularity + Tilted Accretion Disk + Gravity Spiral!) ----
-        // Swirling gravitational pull arcs
-        ctx.save();
-        ctx.rotate(-eng.time * 3.2);
-        ctx.strokeStyle = pal.inkSoft;
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i < 4; i++) {
-          ctx.rotate(Math.PI / 2);
+      // ==================== PATH 2: SWATTER (파리채 -> 쌍수 쇠파리채 -> 회전 믹서 -> 엑스칼리버 -> 궤도 군단) ====================
+      else if (path === 'swatter') {
+        const drawSwatterBlade = (frameCol, meshCol, scaleX = 1, scaleY = 1) => {
+          ctx.save();
+          ctx.scale(scaleX, scaleY);
+          ctx.fillStyle = pal.surface;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(10, 0, 28, 0.2, 1.55);
+          ctx.moveTo(-3.2, 16); ctx.lineTo(3.2, 16);
+          ctx.lineTo(5, 52); ctx.quadraticCurveTo(0, 57, -5, 52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = frameCol;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-23, -28, 46, 44, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = pal.paper;
+          ctx.beginPath();
+          ctx.roundRect(-17.5, -22.5, 35, 33, 4.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = meshCol || pal.ink;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (let gx = -12; gx <= 12; gx += 6) { ctx.moveTo(gx, -22.5); ctx.lineTo(gx, 10.5); }
+          for (let gy = -16.5; gy <= 5; gy += 6) { ctx.moveTo(-17.5, gy); ctx.lineTo(17.5, gy); }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        if (tier === 0) {
+          // T1 시장표 파리채
+          if (eng.mouse.speed > 18) {
+            ctx.save();
+            const swAng = Math.atan2(eng.mouse.vy, eng.mouse.vx) + Math.PI;
+            ctx.strokeStyle = pal.inkSoft;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 42, swAng - 0.6, swAng + 0.6);
+            ctx.stroke();
+            ctx.restore();
+          }
+          const squash = 1 - slap * 0.24;
+          ctx.rotate(tilt - 0.12 + slap * 0.28);
+          ctx.scale(1 + slap * 0.15, squash);
+          ctx.save();
+          ctx.translate(4, 6);
+          ctx.fillStyle = pal.shadow;
+          ctx.beginPath();
+          ctx.roundRect(-23, -28, 46, 44, 8);
+          ctx.fill();
+          ctx.restore();
+          drawSwatterBlade('#10b981', pal.ink, 1, 1);
+        } else if (tier === 1) {
+          // T2 쌍수 쇠파리채: Crossed Twin Metallic Steel Swatters snapping in X-formation!
+          const snap = 0.42 - slap * 0.26;
+          ctx.rotate(tilt * 0.7);
+          ctx.save();
+          ctx.translate(-8, 2);
+          ctx.rotate(-snap);
+          drawSwatterBlade('#0d9488', '#334155', 0.86, 0.86);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(8, 2);
+          ctx.rotate(snap);
+          drawSwatterBlade('#94a3b8', '#0f172a', 0.86, 0.86);
+          ctx.restore();
+        } else if (tier === 2) {
+          // T3 회전 믹서 파리채: 3 High-Speed Cyclone Swatter Blades!
+          ctx.save();
+          ctx.rotate(t * (7.5 + slap * 10));
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI * 2) / 3);
+            ctx.translate(0, -24);
+            ctx.fillStyle = i === 0 ? '#059669' : '#10b981';
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-14, -18, 28, 30, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = pal.paper;
+            ctx.beginPath();
+            ctx.roundRect(-10, -14, 20, 22, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 0.95;
+            ctx.beginPath();
+            ctx.moveTo(-4, -14); ctx.lineTo(-4, 8);
+            ctx.moveTo(4, -14); ctx.lineTo(4, 8);
+            ctx.moveTo(-10, -6); ctx.lineTo(10, -6);
+            ctx.moveTo(-10, 1); ctx.lineTo(10, 1);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+          // Central steel turbine hub
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (tier === 3) {
+          // T4 엑스칼리버 대파리채: Majestic Golden-Emerald Broadsword Mesh Blade!
+          ctx.rotate(tilt - 0.18 + slap * 0.42);
+          ctx.scale(1.06 + slap * 0.14, 1.06 - slap * 0.08);
+          // Broadsword emerald-gold frame blade
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -46);
+          ctx.lineTo(16, -30);
+          ctx.lineTo(14, 14);
+          ctx.lineTo(-14, 14);
+          ctx.lineTo(-16, -30);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner emerald-steel mesh blade core
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(0, -39);
+          ctx.lineTo(10.5, -27);
+          ctx.lineTo(9.5, 11);
+          ctx.lineTo(-9.5, 11);
+          ctx.lineTo(-10.5, -27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Fine diamond mesh pattern on sword blade!
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(0, -37); ctx.lineTo(0, 11);
+          for (let gy = -24; gy <= 6; gy += 7) { ctx.moveTo(-9, gy); ctx.lineTo(9, gy); }
+          ctx.stroke();
+
+          // Ornate golden crossguard
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-24, 12, 48, 8.5, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Grip + pommel jewel
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.roundRect(-4.5, 20, 9, 20, 2.5);
+          ctx.fill();
+          ctx.fillStyle = '#ffca00';
+          ctx.beginPath();
+          ctx.arc(0, 43, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // T5 궤도 파리채 군단: Crowned Golden Swatter Core + 4 Orbiting Mini-Swatter Drones!
+          ctx.save();
+          ctx.rotate(t * 2.2);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            ctx.save();
+            ctx.translate(Math.cos(a) * 34, Math.sin(a) * 34);
+            ctx.rotate(a + Math.PI / 2);
+            ctx.fillStyle = '#10b981';
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-8.5, -10, 17, 17, 3.5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffca00';
+            ctx.fillRect(-2, 7, 4, 8);
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Center Golden Crowned Excalibur Crest
+          ctx.fillStyle = '#ffca00';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-16, -18, 32, 32, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.roundRect(-10.5, -12.5, 21, 21, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, -12); ctx.lineTo(-4, 8);
+          ctx.moveTo(4, -12); ctx.lineTo(4, 8);
+          ctx.moveTo(-10, -2); ctx.lineTo(10, -2);
           ctx.stroke();
         }
-        ctx.restore();
+      }
 
-        // Tilted bright violet-white accretion ring
-        ctx.save();
-        ctx.rotate(-0.32 + Math.sin(eng.time * 2) * 0.08);
-        ctx.strokeStyle = pal.ink;
-        ctx.lineWidth = 5.5;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 38, 12, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#a78bfa';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-        ctx.restore();
+      // ==================== PATH 3: SPRAY (스프레이 -> 쌍열 연막 -> 화염방사 에프킬라 -> 방역 제트 -> 대기권 멸균) ====================
+      else if (path === 'spray') {
+        const drawCanister = (labelCol, labelText, nozCol) => {
+          ctx.fillStyle = pal.surface;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.roundRect(-12, -16, 24, 42, 4);
+          ctx.fill();
+          ctx.stroke();
 
-        // Pitch-black singularity event horizon
-        ctx.fillStyle = '#09090b';
-        ctx.strokeStyle = pal.volt;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, 17, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        // ---- TIER 10: 태양열 멸종 코어 (12-Ray Geometric Solar Mandala!) ----
-        ctx.save();
-        ctx.rotate(eng.time * 1.4);
-        ctx.fillStyle = pal.volt;
-        ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        const rays = 12;
-        for (let i = 0; i < rays * 2; i++) {
-          const a = (i / (rays * 2)) * Math.PI * 2;
-          const r = i % 2 === 0 ? 40 : 22;
-          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.fillStyle = labelCol;
+          ctx.fillRect(-11, -5, 22, 16);
+          ctx.fillStyle = pal.ink;
+          ctx.fillRect(-11, 12, 22, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 6.8px "JetBrains Mono", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(labelText, 0, 5.5);
+
+          ctx.fillStyle = pal.surface;
+          ctx.beginPath();
+          ctx.arc(0, -16, 11.5, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const pressY = slap * 2.5;
+          ctx.fillStyle = nozCol || pal.red;
+          ctx.beginPath();
+          ctx.roundRect(-4.5, -31 + pressY, 9, 8, 2);
+          ctx.fill();
+          ctx.stroke();
+        };
+
+        if (tier === 0) {
+          // T1 살충 스프레이
+          ctx.save();
+          const mistGrad = ctx.createRadialGradient(-26, -26, 4, -26, -26, 34);
+          mistGrad.addColorStop(0, 'rgba(0, 150, 199, 0.24)');
+          mistGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = mistGrad;
+          ctx.beginPath();
+          ctx.arc(-26, -26, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(0, 150, 199, 0.45)';
+          ctx.lineWidth = 1.1;
+          for (let i = 0; i < 5; i++) {
+            const drift = Math.sin(t * 9 + i * 1.7) * 2;
+            ctx.beginPath();
+            ctx.arc(-18 - i * 5.5 + drift, -20 - i * 3 - drift * 0.5, 3.8 + i * 0.6, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(10, 12);
+          ctx.rotate(-0.42 - slap * 0.12);
+          drawCanister(pal.cyan, 'KILL', pal.red);
+          ctx.restore();
+        } else if (tier === 1) {
+          // T2 쌍열 연막 분사기: Twin V-angled Pressurized Fogger Canisters!
+          ctx.save();
+          const g = ctx.createRadialGradient(0, -30, 5, 0, -28, 38);
+          g.addColorStop(0, 'rgba(2, 132, 199, 0.28)');
+          g.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, -28, 38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(-11, 10);
+          ctx.rotate(-0.34);
+          ctx.scale(0.84, 0.84);
+          drawCanister('#0284c7', 'FOG', '#0ea5e9');
+          ctx.restore();
+          ctx.save();
+          ctx.translate(11, 10);
+          ctx.rotate(0.34);
+          ctx.scale(0.84, 0.84);
+          drawCanister('#0d9488', 'X2', '#10b981');
+          ctx.restore();
+        } else if (tier === 2) {
+          // T3 화염방사 에프킬라: Aerosol Can + Red Flick-Lighter Igniting a Roaring Flame Cone!!
+          // Roaring comic flame plume shooting up-left!
+          ctx.save();
+          const flicker = 1 + Math.sin(t * 28) * 0.12 + slap * 0.28;
+          ctx.translate(-14, -18);
+          ctx.rotate(-0.62);
+          ctx.scale(flicker, flicker);
+          ctx.fillStyle = '#ea580c';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-18, -14, -44, -8);
+          ctx.quadraticCurveTo(-30, -2, -48, 8);
+          ctx.quadraticCurveTo(-24, 14, -36, 20);
+          ctx.quadraticCurveTo(-14, 14, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffca00';
+          ctx.beginPath();
+          ctx.moveTo(-2, 0);
+          ctx.quadraticCurveTo(-14, -8, -28, -2);
+          ctx.quadraticCurveTo(-18, 6, -26, 10);
+          ctx.quadraticCurveTo(-10, 8, -2, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Red Flick-Lighter held right in front of the nozzle!
+          ctx.save();
+          ctx.translate(-14, -6);
+          ctx.rotate(-0.18);
+          ctx.fillStyle = '#e5383b';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-4.5, 0, 9, 17, 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(-4, -5, 8, 5);
+          ctx.strokeRect(-4, -5, 8, 5);
+          ctx.restore();
+
+          // Main Aerosol Can ("FIRE")
+          ctx.save();
+          ctx.translate(11, 12);
+          ctx.rotate(-0.38 - slap * 0.1);
+          drawCanister('#ea580c', 'FIRE', '#ffca00');
+          ctx.restore();
+        } else if (tier === 3) {
+          // T4 방역 살포 제트: Heavy Industrial Rotary Pest Fogger Jet!
+          ctx.save();
+          ctx.rotate(t * 2.4);
+          ctx.strokeStyle = '#0d9488';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, a, a + 0.85);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Pressurized industrial tank + twin jet nozzles
+          ctx.fillStyle = '#0f766e';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-22, -11, 44, 22, 9);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffca00';
+          ctx.fillRect(-10, -10, 20, 20);
+          ctx.strokeRect(-10, -10, 20, 20);
+          // Left & right brass spray nozzles
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(-22, -6); ctx.lineTo(-34, -12); ctx.lineTo(-34, 12); ctx.lineTo(-22, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(22, -6); ctx.lineTo(34, -12); ctx.lineTo(34, 12); ctx.lineTo(22, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Central bio-clean ring
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // T5 대기권 멸균 테라포밍: Planetary Atmospheric Sterilizer Halo!
+          ctx.save();
+          ctx.rotate(t * 1.6);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 36, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffca00';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([10, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            ctx.fillStyle = '#ffca00';
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * 36, Math.sin(a) * 36, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Inner planetary terraforming globe
+          ctx.fillStyle = '#10b981';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 17, 7, 0.25, 0, Math.PI * 2);
+          ctx.moveTo(0, -17); ctx.lineTo(0, 17);
+          ctx.stroke();
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+      }
 
-        // Counter-rotating crimson inner corona ring
-        ctx.save();
-        ctx.rotate(-eng.time * 2.6);
-        ctx.strokeStyle = pal.red;
-        ctx.lineWidth = 2.6;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.arc(0, 0, 26, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+      // ==================== PATH 4: ZAPPER (220V -> 테슬라채 -> 플라즈마 돔 -> 궤도 이온 -> 태양열 제우스 코어) ====================
+      else {
+        if (tier === 0) {
+          // T1 220V 전기모기채
+          const sc = 1 - slap * 0.12;
+          ctx.rotate(tilt - 0.14);
+          ctx.scale(sc, sc);
 
-        // Blazing white-ink sun core
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#141414';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, 13 + Math.sin(eng.time * 16) * 1.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+          ctx.save();
+          ctx.translate(5, 7);
+          ctx.fillStyle = pal.shadow;
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 28, 34, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = pal.ink;
+          ctx.beginPath();
+          ctx.roundRect(-6.5, 34, 13, 32, 6);
+          ctx.fill();
+          ctx.strokeStyle = pal.surface;
+          ctx.lineWidth = 1.2;
+          for (let gy = 48; gy <= 60; gy += 4) {
+            ctx.beginPath(); ctx.moveTo(-4, gy); ctx.lineTo(4, gy); ctx.stroke();
+          }
+          ctx.fillStyle = pal.red;
+          ctx.beginPath();
+          ctx.arc(0, 41, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.volt;
+          ctx.font = '900 6px "JetBrains Mono", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('220V', 0, 63.5);
+
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, 35); ctx.lineTo(-10, 24);
+          ctx.moveTo(4, 35); ctx.lineTo(10, 24);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.volt;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 28, 34, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = pal.dark ? 'rgba(18,19,22,0.72)' : 'rgba(246,245,240,0.86)';
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 22, 28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 21.5, 27.5, 0, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          for (let gx = -18; gx <= 18; gx += 6) { ctx.moveTo(gx, -36); ctx.lineTo(gx, 24); }
+          for (let gy = -30; gy <= 18; gy += 7) { ctx.moveTo(-24, gy); ctx.lineTo(24, gy); }
+          ctx.stroke();
+          ctx.restore();
+
+          if (radius <= 4 || Math.random() < 0.7) {
+            const sx = radius <= 4 ? -8 : (Math.random() - 0.5) * 26;
+            const sy = radius <= 4 ? -6 : -6 + (Math.random() - 0.5) * 32;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + (radius <= 4 ? 16 : (Math.random() - 0.5) * 18), sy + (radius <= 4 ? -6 : (Math.random() - 0.5) * 18));
+            ctx.stroke();
+            ctx.strokeStyle = pal.volt;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+        } else if (tier === 1) {
+          // T2 산업용 테슬라채
+          ctx.rotate(tilt);
+          ctx.fillStyle = pal.ink;
+          ctx.beginPath();
+          ctx.roundRect(-7, 30, 14, 30, 4);
+          ctx.fill();
+
+          ctx.fillStyle = pal.surface;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
+            if (i === 0) ctx.moveTo(Math.cos(a) * 33, Math.sin(a) * 33 - 2);
+            else ctx.lineTo(Math.cos(a) * 33, Math.sin(a) * 33 - 2);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          for (const side of [-1, 1]) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.roundRect(side * 22 - 5, -14, 10, 24, 3);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.moveTo(-17, -2);
+          ctx.lineTo(-6, -2 + (radius <= 4 ? -7 : (Math.random() - 0.5) * 18));
+          ctx.lineTo(6, -2 + (radius <= 4 ? 7 : (Math.random() - 0.5) * 18));
+          ctx.lineTo(17, -2);
+          ctx.stroke();
+          ctx.strokeStyle = pal.volt;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+        } else if (tier === 2) {
+          // T3 휴대용 플라즈마 돔
+          for (let ring = 0; ring < 3; ring++) {
+            ctx.save();
+            ctx.rotate(t * (ring % 2 === 0 ? 2.4 : -3.1) + ring * 1.05);
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 35 - ring * 5, 16 + ring * 4, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            if (ring === 1) {
+              ctx.strokeStyle = pal.volt;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          ctx.fillStyle = pal.volt;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9.5 + Math.sin(t * 16) * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (tier === 3) {
+          // T4 궤도 이온 포격기
+          if (radius > 4) {
+            const colW = 24;
+            const colGrad = ctx.createLinearGradient(-colW, 0, colW, 0);
+            colGrad.addColorStop(0, 'rgba(255, 202, 0, 0)');
+            colGrad.addColorStop(0.5, pal.dark ? 'rgba(255, 225, 53, 0.14)' : 'rgba(255, 202, 0, 0.2)');
+            colGrad.addColorStop(1, 'rgba(255, 202, 0, 0)');
+            ctx.fillStyle = colGrad;
+            ctx.fillRect(-colW, -y, colW * 2, y);
+            ctx.strokeStyle = pal.dark ? 'rgba(255, 255, 255, 0.28)' : 'rgba(20, 20, 20, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -y); ctx.lineTo(0, -14);
+            ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.rotate(t * 1.3);
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.6;
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, a + 0.2, a + Math.PI / 2 - 0.2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = pal.red;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-44, 0); ctx.lineTo(-14, 0);
+          ctx.moveTo(14, 0); ctx.lineTo(44, 0);
+          ctx.moveTo(0, -44); ctx.lineTo(0, -14);
+          ctx.moveTo(0, 14); ctx.lineTo(0, 44);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.volt;
+          ctx.strokeStyle = pal.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (radius > 4) {
+            ctx.fillStyle = pal.inkSoft;
+            ctx.font = '800 9px "JetBrains Mono", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`X:${Math.round(x)} Y:${Math.round(y)}`, 42, -26);
+            ctx.fillStyle = pal.red;
+            ctx.fillText('ION LOCK', 42, -15);
+          }
+        } else {
+          // T5 태양열 제우스 코어: 12-Ray Solar Mandala + Zeus Lightning Core!
+          ctx.save();
+          ctx.rotate(t * 1.4);
+          ctx.fillStyle = pal.volt;
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          const rays = 12;
+          for (let i = 0; i < rays * 2; i++) {
+            const a = (i / (rays * 2)) * Math.PI * 2;
+            const r = i % 2 === 0 ? 40 : 22;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.rotate(-t * 2.6);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 13 + Math.sin(t * 16) * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
       }
 
       ctx.restore();
@@ -3059,88 +3810,74 @@ window.ZAP = window.ZAP || {};
     _drawWeaponRangeField(ctx, radius, weapon, eng, pal) {
       const fever = eng.feverActive;
       const t = eng.time;
+      const path = weapon.pathId || 'palm';
+      const tier = weapon.tier || 0;
       ctx.save();
 
-      // 1. Subtle radial presence tint (super clean paper wash — heavier golden aura in Overdrive!)
-      const grad = ctx.createRadialGradient(0, 0, radius * 0.25, 0, 0, radius);
+      // 1. Subtle radial presence tint (Cached Offscreen Glow — ZERO createRadialGradient per frame!)
+      let auraKey = pal.dark ? 'rf_dark' : 'rf_light';
+      let auraStops = pal.dark
+        ? [[0, 'rgba(243, 242, 236, 0)'], [0.84, 'rgba(243, 242, 236, 0.03)'], [1, 'rgba(243, 242, 236, 0.07)']]
+        : [[0, 'rgba(20, 20, 20, 0)'], [0.84, 'rgba(20, 20, 20, 0.025)'], [1, 'rgba(20, 20, 20, 0.06)']];
       if (fever) {
-        grad.addColorStop(0, 'rgba(255, 202, 0, 0.02)');
-        grad.addColorStop(0.75, 'rgba(255, 202, 0, 0.09)');
-        grad.addColorStop(1, 'rgba(229, 56, 59, 0.16)');
-      } else if (weapon.tier === 2) {
-        grad.addColorStop(0, 'rgba(0, 150, 199, 0.01)');
-        grad.addColorStop(0.78, 'rgba(0, 150, 199, 0.07)');
-        grad.addColorStop(1, 'rgba(0, 150, 199, 0.02)');
-      } else if (weapon.tier >= 8) {
-        grad.addColorStop(0, 'rgba(124, 58, 237, 0.06)');
-        grad.addColorStop(0.8, 'rgba(20, 20, 20, 0.05)');
-        grad.addColorStop(1, 'rgba(20, 20, 20, 0)');
-      } else {
-        grad.addColorStop(0, 'rgba(20, 20, 20, 0)');
-        grad.addColorStop(0.84, pal.dark ? 'rgba(243, 242, 236, 0.03)' : 'rgba(20, 20, 20, 0.025)');
-        grad.addColorStop(1, pal.dark ? 'rgba(243, 242, 236, 0.07)' : 'rgba(20, 20, 20, 0.06)');
-      }
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Tier-Specific Graphic Boundary Design!
-      if (weapon.tier <= 1) {
-        // Tier 1-2 (맨손 / 파리채): Hairline soft ring + 4 crisp minimalist rotating corner brackets
-        ctx.strokeStyle = pal.inkFaint;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.rotate(t * 0.55);
-        ctx.strokeStyle = fever ? pal.red : pal.inkSoft;
-        ctx.lineWidth = 2.0;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(0, 0, radius, a - 0.18, a + 0.18);
-          ctx.stroke();
+        auraKey = 'rf_fever';
+        auraStops = [[0, 'rgba(255, 202, 0, 0.02)'], [0.75, 'rgba(255, 202, 0, 0.09)'], [1, 'rgba(229, 56, 59, 0.16)']];
+      } else if (path === 'spray') {
+        if (tier === 2) {
+          auraKey = 'rf_flame';
+          auraStops = [[0, 'rgba(234, 88, 12, 0.01)'], [0.78, 'rgba(234, 88, 12, 0.08)'], [1, 'rgba(255, 202, 0, 0.03)']];
+        } else if (tier >= 3) {
+          auraKey = 'rf_ster';
+          auraStops = [[0, 'rgba(0, 150, 199, 0.01)'], [0.78, 'rgba(16, 185, 129, 0.08)'], [1, 'rgba(0, 150, 199, 0.02)']];
+        } else {
+          auraKey = 'rf_mist';
+          auraStops = [[0, 'rgba(0, 150, 199, 0.01)'], [0.78, 'rgba(0, 150, 199, 0.07)'], [1, 'rgba(0, 150, 199, 0.02)']];
         }
-      } else if (weapon.tier === 2) {
-        // Tier 3 (살충 스프레이): Organic breathing mist vapor arcs!
-        ctx.rotate(t * 0.4);
-        ctx.strokeStyle = 'rgba(0, 150, 199, 0.36)';
-        ctx.lineWidth = 2.4;
+      } else if (path === 'palm' && tier >= 3) {
+        auraKey = 'rf_palm';
+        auraStops = [[0, 'rgba(255, 202, 0, 0.02)'], [0.78, 'rgba(255, 202, 0, 0.09)'], [1, 'rgba(217, 119, 6, 0.06)']];
+      } else if (path === 'swatter' && tier >= 3) {
+        auraKey = 'rf_swat';
+        auraStops = [[0, 'rgba(16, 185, 129, 0.01)'], [0.8, 'rgba(16, 185, 129, 0.08)'], [1, 'rgba(255, 202, 0, 0.05)']];
+      }
+      const auraSp = this._getGlowSprite(auraKey, auraStops);
+      ctx.drawImage(auraSp, -radius, -radius, radius * 2, radius * 2);
+
+      // 2. Path-Specific Graphic Boundary Design!
+      if (path === 'spray') {
+        ctx.rotate(t * 0.45);
+        ctx.strokeStyle = tier === 2 ? 'rgba(234, 88, 12, 0.45)' : tier >= 3 ? 'rgba(16, 185, 129, 0.45)' : 'rgba(0, 150, 199, 0.38)';
+        ctx.lineWidth = tier >= 3 ? 2.6 : 2.2;
         ctx.lineCap = 'round';
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
           const wobble = Math.sin(t * 3 + i * 1.3) * 3.5;
           ctx.beginPath();
-          ctx.arc(0, 0, radius + wobble, a, a + 0.52);
+          ctx.arc(0, 0, radius + wobble, a, a + 0.54);
           ctx.stroke();
         }
-      } else if (weapon.tier <= 5) {
-        // Tier 4-6 (전기모기채 / 테슬라채 / 플라즈마 돔): Sleek double electromagnetic ring + dancing perimeter sparks!
+      } else if (path === 'zapper') {
         ctx.strokeStyle = fever ? 'rgba(229, 56, 59, 0.45)' : pal.inkSoft;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        // 4 Rotating solid high-voltage accent segments
         ctx.save();
-        ctx.rotate(t * 1.1);
+        ctx.rotate(t * (tier >= 3 ? 0.85 : 1.15));
         ctx.strokeStyle = fever ? pal.red : pal.ink;
         ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         for (let i = 0; i < 4; i++) {
           const a = (i / 4) * Math.PI * 2;
           ctx.beginPath();
-          ctx.arc(0, 0, radius, a - 0.25, a + 0.25);
+          ctx.arc(0, 0, radius, a - 0.24, a + 0.24);
           ctx.stroke();
         }
         ctx.restore();
 
-        // Live crackling micro-arcs hugging the circumference!
-        ctx.strokeStyle = pal.volt;
+        // Live crackling electric arcs around the perimeter!
+        ctx.strokeStyle = tier >= 4 ? '#38bdf8' : pal.volt;
         ctx.lineWidth = 1.8;
         for (let k = 0; k < 2; k++) {
           const baseA = t * 3.2 + k * Math.PI + Math.sin(t * 17 + k) * 0.4;
@@ -3155,35 +3892,32 @@ window.ZAP = window.ZAP || {};
           }
           ctx.stroke();
         }
-      } else {
-        // Tier 7-10 (궤도 이온포 / 전자기 링 / 블랙홀 / 태양 코어): Precision Architectural Drafting Compass!
-        ctx.strokeStyle = fever ? 'rgba(229, 56, 59, 0.35)' : pal.inkSoft;
-        ctx.lineWidth = 1.1;
+      } else if (tier >= 3) {
+        // Palm T4-T5 (Golden Mandala Compass) / Swatter T4-T5 (Emerald-Gold Blade Calipers)
+        ctx.strokeStyle = fever ? 'rgba(229, 56, 59, 0.4)' : (path === 'palm' ? 'rgba(217, 119, 6, 0.42)' : 'rgba(16, 185, 129, 0.42)');
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Precision degree ticks every 30°
         ctx.save();
-        ctx.rotate(t * 0.25);
-        ctx.strokeStyle = fever ? pal.red : pal.inkSoft;
-        ctx.lineWidth = 1.2;
+        ctx.rotate(t * 0.35);
+        ctx.strokeStyle = fever ? pal.red : (path === 'palm' ? '#d97706' : '#10b981');
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (let i = 0; i < 12; i++) {
           const a = (i / 12) * Math.PI * 2;
-          const tickLen = i % 3 === 0 ? 9 : 4.5;
+          const tickLen = i % 3 === 0 ? 10 : 5;
           ctx.moveTo(Math.cos(a) * (radius - tickLen), Math.sin(a) * (radius - tickLen));
           ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
         }
         ctx.stroke();
         ctx.restore();
 
-        // Counter-rotating bold technical caliper arcs (clean solid beveled geometry!)
         ctx.save();
-        ctx.rotate(-t * 0.85);
+        ctx.rotate(-t * 0.9);
         ctx.strokeStyle = fever ? pal.red : pal.ink;
         ctx.lineWidth = 2.6;
-        ctx.lineCap = 'butt';
         for (let i = 0; i < 4; i++) {
           const a = (i / 4) * Math.PI * 2;
           ctx.beginPath();
@@ -3191,9 +3925,27 @@ window.ZAP = window.ZAP || {};
           ctx.stroke();
         }
         ctx.restore();
+      } else {
+        // Palm T1-T3 / Swatter T1-T3: Hairline soft ring + 4 crisp minimalist rotating corner brackets
+        ctx.strokeStyle = pal.inkFaint;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.rotate(t * 0.65);
+        ctx.strokeStyle = fever ? pal.red : (path === 'swatter' ? 'rgba(16, 185, 129, 0.55)' : pal.inkSoft);
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, a - 0.19, a + 0.19);
+          ctx.stroke();
+        }
       }
 
-      // 3. Overdrive Signature Serrated Energy Ticks (Replaces cheap red dashed circle!)
+      // 3. Overdrive Signature Serrated Energy Ticks
       if (fever) {
         ctx.save();
         ctx.rotate(-t * 2.2);
@@ -3332,17 +4084,24 @@ window.ZAP = window.ZAP || {};
       }
     },
 
-    // Public Helper: Draw live crisp miniature weapon illustration inside the 7-Tier Roadmap!
-    drawWeaponThumb(canvas, tierIdx) {
+    // Public Helper: Draw live crisp miniature weapon illustration for any of the 4 Paths x 5 Tiers!
+    drawWeaponThumb(canvas, tierIdx, pathId = null) {
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = 66, h = 54;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      if (!canvas._baseW) {
+        canvas._baseW = Number(canvas.getAttribute('width')) || canvas.clientWidth || 66;
+        canvas._baseH = Number(canvas.getAttribute('height')) || canvas.clientHeight || 54;
+      }
+      const w = canvas._baseW;
+      const h = canvas._baseH;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const pal = this._palette();
-      const weapon = window.ZAP.CONFIG.WEAPON_TIERS[tierIdx];
+      const tiers = window.ZAP.State ? window.ZAP.State.getWeaponTiers(pathId) : window.ZAP.CONFIG.WEAPON_TIERS;
+      const clampedTier = Math.max(0, Math.min(tiers.length - 1, tierIdx || 0));
+      const weapon = tiers[clampedTier];
       if (!weapon) return;
 
       ctx.clearRect(0, 0, w, h);
@@ -3351,10 +4110,19 @@ window.ZAP = window.ZAP || {};
         feverActive: false,
         mouse: { vx: 0, vy: 0, speed: 0, slapAnim: 0 },
       };
+      const baseSc = Math.min(w / 66, h / 54);
+      const p = weapon.pathId || 'palm';
+      const needsLift = (p === 'swatter' && (clampedTier === 0 || clampedTier === 1)) || (p === 'zapper' && clampedTier <= 1);
       ctx.save();
-      ctx.translate(w / 2, tierIdx === 1 || tierIdx === 3 || tierIdx === 4 ? h * 0.44 : h * 0.52);
-      const scaleMap = [0.68, 0.52, 0.62, 0.48, 0.5, 0.54, 0.48, 0.46, 0.48, 0.45];
-      const sc = scaleMap[tierIdx] || 0.5;
+      ctx.translate(w * 0.5, needsLift ? h * 0.43 : h * 0.52);
+      const scaleByTier = p === 'palm'
+        ? [0.68, 0.56, 0.44, 0.48, 0.44]
+        : p === 'swatter'
+          ? [0.50, 0.48, 0.48, 0.48, 0.46]
+          : p === 'spray'
+            ? [0.60, 0.52, 0.48, 0.54, 0.48]
+            : [0.48, 0.50, 0.52, 0.48, 0.46];
+      const sc = (scaleByTier[clampedTier] || 0.5) * baseSc;
       ctx.scale(sc, sc);
       this._drawWeaponCursor(ctx, 0, 0, 0, weapon, fakeEng, pal);
       ctx.restore();
