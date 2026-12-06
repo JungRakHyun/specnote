@@ -178,5 +178,14 @@
     "affiliateType": "none",
     "monetization": "High Search Volume AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-llm-api-pricing-comparison",
+    "title": "2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱",
+    "category": "dev-coding",
+    "tags": ["LLMAPI", "GPT62", "Claude55", "Gemini4", "DeepSeekV4", "프롬프트캐싱"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]
