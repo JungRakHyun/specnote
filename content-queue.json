@@ -187,5 +187,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-voice-tts-dubbing-comparison",
+    "title": "2026 AI 음성 합성·더빙 비교: ElevenLabs·타입캐스트·수퍼톤·클로바더빙",
+    "category": "ai-tools",
+    "tags": ["AI음성합성", "TTS", "ElevenLabs", "타입캐스트", "수퍼톤플레이", "클로바더빙"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
   }
 ]
