@@ -21,6 +21,21 @@ interface ShowcaseApp {
 
 const APPS: ShowcaseApp[] = [
   {
+    id: 'merge-squad',
+    name: '합성원정대',
+    enName: 'Merge Squad: Random Defense',
+    genre: '오프라인 랜덤 디펜스',
+    tagline: '소환·합성·초월로 심연 99층에 도전하는 싱글 디펜스.',
+    description:
+      '룬 잉크로 영웅을 소환해 드래그 합성하고, 4개 계열 12종 신화 영웅을 모아 초월 영웅으로 각성시키는 오프라인 싱글 랜덤 디펜스입니다. 캠프 유물 강화와 Google 계정 백업을 지원합니다.',
+    badges: ['오프라인 싱글', '신화·초월 융합', '심연 99층', 'Google 백업 지원'],
+    playUrl: 'https://play.google.com/store/apps/details?id=com.jrhapps.mergesquad&hl=ko',
+    reviewPath: '/posts/app-review-merge-squad/',
+    extraUrl: { label: '초월 강림 영상', href: 'https://www.youtube.com/watch?v=jh3wP3pZ6KU' },
+    iconUrl: '/images/icons/merge-squad-icon.svg',
+    thumbUrl: '/images/covers/app-review-merge-squad.svg',
+  },
+  {
     id: 'link-shift',
     name: 'Link Shift',
     enName: '사천성 타일 퍼즐',
@@ -85,8 +100,8 @@ const appPosts = allPosts.filter((p) => p.data.category === 'apps');
 ---
 
 <BaseLayout
-  title="추천 앱 — 무료 오프라인 · 힐링 퍼즐 4선"
-  description="로그인 없이, 시간 제한 없이 출퇴근길과 휴식 시간에 가볍게 즐길 수 있는 Google Play 무료 퍼즐 앱 4종(Link Shift, 꽃담, Cable Fix, Link Trail)을 소개합니다."
+  title="추천 앱 — 무료 오프라인 디펜스 · 힐링 퍼즐 5선"
+  description="오프라인 싱글 랜덤 디펜스 합성원정대부터 로그인·시간 제한 없이 즐기는 무료 퍼즐 4종(Link Shift, 꽃담, Cable Fix, Link Trail)까지 Google Play 추천 앱 5선을 소개합니다."
 >
   <div class="mx-auto max-w-6xl px-4 sm:px-6 py-10">
     <!-- Breadcrumb -->
@@ -103,10 +118,10 @@ const appPosts = allPosts.filter((p) => p.data.category === 'apps');
           Google Play 무료 출시작
         </span>
         <h1 class="mt-3 text-3xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white">
-          스펙노트 추천 무료 퍼즐 앱 4선
+          스펙노트 추천 무료 앱 5선
         </h1>
         <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          복잡한 과금 유도나 시간 압박 없이, 일하다 잠시 머리 식힐 때나 출퇴근길에 가볍게 즐길 수 있는 무료 안드로이드 퍼즐 앱을 모았습니다.
+          출퇴근길이나 휴식 시간에 혼자 편하게 즐길 수 있는 오프라인 싱글 랜덤 디펜스와 무료 안드로이드 퍼즐 앱을 모았습니다.
         </p>
       </div>
       <a
@@ -119,14 +134,14 @@ const appPosts = allPosts.filter((p) => p.data.category === 'apps');
       </a>
     </header>
 
-    <!-- 4-App Showcase Grid -->
+    <!-- 5-App Showcase Grid -->
     <section class="grid gap-6 md:grid-cols-2">
       {APPS.map((app) => (
         <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs hover:shadow-md transition-shadow">
           <!-- Play Screenshot Banner -->
           <div class="relative aspect-[16/9] overflow-hidden bg-slate-950 border-b border-slate-100 dark:border-slate-800">
             <img
-              src={app.thumbUrl}
+              src={withBase(app.thumbUrl)}
               alt={`${app.name} 실제 플레이 화면`}
               loading="lazy"
               decoding="async"
@@ -145,7 +160,7 @@ const appPosts = allPosts.filter((p) => p.data.category === 'apps');
             <div>
               <div class="flex items-center gap-3.5">
                 <img
-                  src={app.iconUrl}
+                  src={withBase(app.iconUrl)}
                   alt={`${app.name} 아이콘`}
                   width="56"
                   height="56"

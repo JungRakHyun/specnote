@@ -103,7 +103,7 @@ export function getCategoryMeta(slug: string): CategoryMeta {
       slug: 'apps',
       label: '추천 앱',
       shortLabel: '추천 앱',
-      description: '출퇴근길·휴식 시간에 가볍게 즐기는 무료 오프라인 · 힐링 퍼즐 앱',
+      description: '출퇴근길·휴식 시간에 가볍게 즐기는 무료 오프라인 디펜스 · 힐링 퍼즐 앱',
       accent: 'emerald',
     };
   }
