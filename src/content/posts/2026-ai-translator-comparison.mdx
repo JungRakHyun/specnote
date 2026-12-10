@@ -1,0 +1,176 @@
+---
+title: "2026 AI 번역기 비교: DeepL·파파고 플러스·ChatGPT·Gemini 요금제·문서·보안"
+description: "2026년 12월 기준 DeepL·파파고 플러스·ChatGPT Translate·Gemini 4의 최신 요금제, HWPX·PDF 문서 번역 한도, API 단가와 데이터 학습 제외 보안 설정을 비교했습니다."
+pubDate: 2026-12-10
+updatedDate: 2026-12-10
+category: "ai-tools"
+tags: ["AI번역기", "DeepL", "파파고플러스", "ChatGPTTranslate", "Gemini4", "문서번역"]
+cover: "/images/covers/2026-ai-translator-comparison.svg"
+coverAlt: "2026년 12월 DeepL, 파파고 플러스, ChatGPT Translate, Google Gemini 4 요금제·문서 한도·보안 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "2026년 12월 기준 AI 번역기 선택을 가르는 결정적 변수는 번역 품질보다 '원본 파일 포맷(.hwpx vs .docx)'과 '개인 계정 학습 제외 기본값 여부'입니다. DeepL은 Individual·Team·Business로 요금제를 개편하고 차세대 LLM을 한국어에 확대했지만 여전히 .hwp/.hwpx 파일을 지원하지 않아, 공공·국문 한글 문서 비중이 높다면 파파고 플러스(월 13,000원부터)가 사실상 유일한 서식 유지 대안입니다."
+  - "ChatGPT(Plus $20·Go $8)와 Google Gemini(Google AI Pro 월 29,000원·Plus 월 7,500원)는 최대 100만~200만 토큰 문맥으로 수백 페이지 논문·계약서의 맥락과 톤을 정밀 제어하지만, 원본 PDF/DOCX 레이아웃을 그대로 내보내지는 못합니다. 또한 두 서비스 모두 유료 개인 계정이라도 기본값이 모델 학습 허용 상태이므로 설정에서 직접 옵트아웃해야 합니다."
+  - "개발자 API 비용은 대량 텍스트 기준 Ncloud Papago Text API(100만 자당 20,000원)와 GPT-6.2 Sol·Gemini 4 Hydrogen이 DeepL API Growth(월 기본료 약 $27.50~$30 + 초과 100만 자당 $27.50)보다 훨씬 저렴합니다. 특히 DeepL 문서 번역 API는 짧은 파일도 건당 최소 50,000자로 과금하는 하한 규정이 있어 소량 파일 자동화 시 청구액이 급증합니다."
+faqs:
+  - question: "DeepL 유료 요금제(Individual·Team)를 결제하면 한글(.hwp/.hwpx) 파일을 그대로 올려 서식을 유지한 채 번역할 수 있나요?"
+    answer: "아니요, 불가능합니다. DeepL은 2026년 12월 기준 웹·데스크톱 앱과 API 모두에서 .hwp 및 .hwpx 포맷을 네이티브 지원하지 않으며, Word(.docx)·PowerPoint(.pptx)·PDF·Excel(.xlsx)·HTML 등 글로벌 표준 문서만 처리합니다. 한글 파일을 DeepL로 번역하려면 한컴오피스 등에서 .docx나 .pdf로 변환한 뒤 업로드하거나, .hwpx 네이티브 서식 유지를 지원하는 파파고 플러스를 사용해야 합니다."
+  - question: "ChatGPT Plus(월 $20)나 Google AI Pro(월 29,000원)를 유료로 구독하면 입력한 계약서나 사내 문서가 자동으로 AI 학습에서 제외되나요?"
+    answer: "아니요, 개인 계정 유료 구독만으로는 학습에서 자동 제외되지 않습니다. ChatGPT 개인 계정(Free·Go·Plus·Pro)은 설정의 '모두를 위한 모델 개선'을 직접 꺼야 하며, Gemini 역시 설정의 Gemini 기록 메뉴에서 기록은 유지한 채 '생성형 AI 모델 학습 지원' 체크를 해제해야 합니다. 기본값부터 비학습 보장을 받으려면 DeepL 유료 플랜, 파파고 플러스, 또는 ChatGPT Business·Google Workspace 기업 계정을 써야 합니다."
+  - question: "파파고 플러스 Basic(월 13,000원)과 Ncloud Papago API 중 어떤 쪽이 월간 소량 문서 번역에 더 저렴한가요?"
+    answer: "월 30건 이하의 문서(.hwpx·.pdf·.docx)를 웹에서 바로 번역·편집하는 용도라면 파파고 플러스 Basic(월 13,000원)이 더 경제적이고 수고가 적습니다. Ncloud Papago Doc Translation API는 100만 자당 30,000원(텍스트 API는 100만 자당 20,000원)으로 글자 수 비례 종량제라 API 연동 개발 비용이 추가로 들며, 사내 시스템 자동화나 일괄 파이프라인이 아닌 일반 실무자에게는 구독형 웹 툴이 유리합니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+“DeepL 유료 결제했는데 회사 공문서(.hwpx)가 아예 업로드되지 않네요”라거나 “유료 AI에 계약서를 통째로 넣었는데 학습 제외 옵션이 켜져 있었네요”라는 실수가 2026년 하반기 실무 현장에서 반복되고 있습니다. AI 번역 시장은 단순 문장 번역 성능을 넘어 **파일 포맷 호환성**, **요금제 리뉴얼 후 한도 함정**, 그리고 **기업 보안 옵트아웃 기준**에서 승패가 갈립니다.
+
+이 글에서는 **2026년 12월 10일 기준 DeepL, 네이버 파파고 플러스(Papago Plus), OpenAI ChatGPT(ChatGPT Translate · GPT-6.2), Google Gemini(Gemini 4 · Google AI 플랜)의 공식 가격표와 개인정보 처리 문서**를 바탕으로 4대 AI 번역 생태계의 동작 원리, 문서 번역 한도, API 단가, 그리고 월간 실비용과 보안 설정까지 검증했습니다.
+
+## 1. 원리부터 짚기: 번역 특화 LLM vs 범용 추론 모델 vs 서식 파서
+
+겉으로는 똑같이 외국어를 한국어로 바꿔 주지만, 네 가지 도구는 내부 엔진과 문서를 다루는 파이프라인 구조가 근본적으로 다릅니다.
+
+- **번역 특화 LLM 아키텍처 (DeepL · 파파고):** DeepL의 차세대 언어 모델(Next-gen LLM)과 네이버 파파고 엔진은 방대한 병렬 말뭉치와 언어 전문가 검증 데이터를 학습해 원문의 의미 손실과 환각(Hallucination)을 억제합니다. 사용자가 별도 프롬프트를 쓰지 않아도 일관된 어조와 용어집(Glossary) 치환을 우선하며, 특히 DeepL의 **Clarify** 기능은 다의어나 성별·고유명사처럼 모호한 표현을 먼저 되물어 오역을 줄입니다.
+- **범용 추론 LLM의 문맥 번역 (GPT-6.2 · Gemini 4):** ChatGPT와 Gemini는 번역 전용기가 아니라 100만~200만 토큰의 긴 문맥 창을 활용해 앞뒤 장(Chapter)의 복선, 독자 페르소나, 브랜드 톤앤매너까지 반영해 재작성(Transcreation)합니다. 다만 원문에 없는 해석을 덧붙이거나 표 행을 누락할 위험이 있어 검증 프롬프트 설계가 필수입니다.
+- **레이아웃 보존 문서 파서 vs 텍스트 추출:** DeepL과 파파고 플러스는 `.docx`, `.pptx`, `.pdf`(파파고는 `.hwpx` 포함) 내부 XML 트리를 해체한 뒤 텍스트 노드만 치환해 **원본 폰트·표·이미지 위치를 유지한 파일**로 돌려줍니다. 반면 ChatGPT와 Gemini는 파일에서 텍스트를 긁어 대화창에 출력하므로, 수십 장짜리 제안서 서식을 그대로 납품해야 하는 업무에는 맞지 않습니다.
+
+<Callout type="warning" title="2026년 12월 AI 번역 요금제·정책 3대 변동 사항">
+  <strong>1) DeepL 플랜명 및 API 전면 개편:</strong> 기존 Starter·Advanced·Ultimate 명칭이 <strong>Individual · Team · Business</strong>로 바뀌었고, API 역시 API Free/Pro에서 총 100만 자 일회성 체험 <strong>Developer</strong>와 월 기본료 기반 <strong>Growth</strong> 티어로 재편됐습니다.<br />
+  <strong>2) ChatGPT Translate 독립 웹 페이지 지원:</strong> OpenAI가 <code>chatgpt.com/translate</code> 경로에서 50여 개 언어를 지원하는 2분할 번역기 UI와 원클릭 톤 전환(격식·친근함 등)을 로그인 없이 쓸 수 있게 열었습니다.<br />
+  <strong>3) Google AI 요금제 및 분리된 학습 설정:</strong> 기존 Gemini Advanced가 <strong>Google AI Plus(월 7,500원) · Pro(월 29,000원) · Ultra(월 119,000원~)</strong>로 세분화됐으며, 대화 기록을 켜 둔 상태에서도 생성형 AI 모델 학습만 별도로 끌 수 있게 개인정보 메뉴가 분리됐습니다.
+</Callout>
+
+## 2. 2026년 12월 AI 번역기 4종 정밀 비교
+
+주요 4개 서비스의 2026년 12월 기준 주력 요금제, 문서 번역 한도, 지원 포맷, API 단가 및 데이터 학습 제외 기준을 5개 핵심 항목으로 압축했습니다. *(※ 2026년 12월 9일 매매기준율 1,320.00원/달러 기준)*
+
+| 서비스 (핵심 엔진) | 무료 플랜 한도 | 주력 유료 요금 (월간) | 문서 번역 · 용량 한도 | 보안(비학습) · API 단가 |
+| :--- | :--- | :--- | :--- | :--- |
+| **DeepL**<br />(Next-gen LLM · Clarify) | 월 50,000자<br />문서 1건 (5MB) | **Individual ~$8.74** (연)<br />**Team ~$28.74** · Business ~$57.49 | Individual: 월 **3건**(30MB)<br />Team: **20건** · **.hwp 미지원** | 유료 전체 기본 비학습<br />API Growth: 월 ~$27.50~(1M) |
+| **파파고 플러스**<br />(Papago NMT · LLM 요약) | 문서 월 20건<br />(20MB · 2만 자 이하) | **Basic 13,000원**<br />**Standard 40,000원** · Adv 75,000원 | Basic: 월 **30건**(50MB·30만자)<br />**HWPX·HWP·PDF** 서식 유지 | 유료 즉시 삭제·비학습<br />Ncloud API: **2만~3만 원/1M** |
+| **ChatGPT**<br />(GPT-6.2 Sol · Translate) | 파일 하루 3개<br />`chatgpt.com/translate` | **Go ₩13,000** ($8)<br />**Plus ₩29,000** ($20) · Pro $100+ | 유료 3시간당 80개(512MB)<br />**레이아웃 보존 내보내기 불가** | 개인 계정 기본 학습(옵트아웃)<br />GPT-6.2 Sol API: **$2 / $10 (1M)** |
+| **Google Gemini**<br />(Gemini 4 Neon · Carbon) | 32K 컨텍스트<br />구글 번역 웹 무제한 | **AI Plus ₩7,500** (400GB)<br />**AI Pro ₩29,000** (5TB·1M) | 프롬프트당 10개(100MB)<br />1M 토큰 통번역 · 서식 미유지 | 개인 계정 기본 학습(옵트아웃)<br />Hydrogen API: **$1.50 / $7.50 (1M)** |
+
+### 1. DeepL (Individual · Team · Business)
+
+유럽어와 영·한 비즈니스 문서 번역에서 가장 균질한 어휘 선택을 보여 주는 번역 전문 플랫폼으로, 2026년 기준 차세대 LLM과 모호한 문맥을 되묻는 Clarify 기능이 한국어를 포함한 100여 개 언어로 확장됐습니다.
+
+- **핵심 강점:** Word(`.docx`), PowerPoint(`.pptx`), PDF, Excel(`.xlsx`)의 표·글꼴 서식을 유지한 채 번역하고 유료 플랜에서는 결과 텍스트를 웹에서 직접 편집할 수 있습니다. Business(연간 월 €49.99 / 약 $57.49)에는 원문 문법·어조를 다듬는 **DeepL Write Pro**와 번역 메모리(Translation Memory)가 기본 포함됩니다.
+- **비용 감각:** 연간 결제 시 **Individual**이 월 €7.49(약 $8.74, 약 11,500원)로 월 30만 자와 파일 번역 3건을 제공하며, **Team**은 1인당 월 €24.99(약 $28.74, 약 38,000원)에 월 100만 자·파일 20건·공유 용어집 5개를 쓸 수 있습니다.
+- **주의할 제약:** 국내 공공기관·법무·학계에서 흔한 **`.hwp` 및 `.hwpx` 파일을 전혀 지원하지 않아** 한글 문서는 `.docx`나 `.pdf`로 먼저 변환해야 합니다. 또한 DeepL API Growth(월 기본료 약 €29.75 / $27.50~$30, 연 결제 시 약 €23.80 / $26)는 문서 번역 API 호출 시 파일 글자 수와 무관하게 **건당 최소 50,000자**를 차감하는 하한선이 있습니다.
+
+### 2. 네이버 파파고 · 파파고 플러스 (Papago Plus)
+
+일상 회화용 무료 파파고를 넘어 기업·전문직의 문서·이미지 번역 워크플로우를 겨냥해 분리된 한국형 B2B 구독 서비스입니다.
+
+- **핵심 강점:** **`.hwpx`와 `.hwp`를 포함해 PDF, DOCX, PPTX, XLSX, TXT**의 원본 레이아웃과 표를 유지한 채 번역하고 웹 에디터에서 즉시 수정할 수 있습니다. 이미지 번역도 PC 웹에서 한 번에 최대 100장까지 올리고 이미지 안의 텍스트·디자인을 직접 고칠 수 있습니다.
+- **비용 감각:** 웹 결제 기준 <strong>Basic(월 13,000원)</strong>은 텍스트 무제한·문서 월 30건(50MB, 30만 자 이하)·용어집 1개(5,000단어)를 제공해 개인 실무자 진입 장벽이 낮습니다. <strong>Standard(월 40,000원)</strong>부터는 문서 월 70건(100MB)·용어집 10개(각 1만 단어)와 최대 100명 팀원 공유가 열립니다.
+- **주의할 제약:** 무료 파파고는 문서 번역이 월 20건(20MB·2만 자 이하)으로 제한되고 결과물 편집이 불가능하며 입력 문장이 서비스 개선에 쓰일 수 있습니다. 또한 모바일 앱스토어 인앱 결제 시 웹 정가(13,000원)보다 수수료가 얹힐 수 있고, **Ncloud Papago Translation API**는 무료 티어 없이 텍스트 100만 자당 20,000원·서식 유지 문서 100만 자당 30,000원(VAT 별도)으로 별도 과금됩니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. OpenAI ChatGPT (ChatGPT Translate · GPT-6.2)
+
+단순 직역이 아니라 마케팅 카피, 영문 비즈니스 이메일, 기술 블로그처럼 독자와 목적에 맞춘 어조(Tone) 재작성이 필요할 때 가장 유연한 도구입니다.
+
+- **핵심 강점:** 별도 웹 도구인 **ChatGPT Translate**(`chatgpt.com/translate`)에서 50여 개 언어를 무료로 빠르게 번역하고 ‘더 격식 있게 / 더 간결하게’ 버튼으로 즉시 톤을 바꿀 수 있습니다. 메인 앱에서는 **GPT-6.2 Sol·Astra**를 호출해 사내 스타일 가이드와 용어집을 System 지침에 넣고 일관된 다국어 현지화를 진행할 수 있습니다.
+- **비용 감각:** 가성비 진입 구간인 <strong>Go($8, 앱스토어 ₩13,000)</strong>부터 무료 티어의 하루 파일 3개 제한에서 벗어나며, 주력인 <strong>Plus($20, 앱스토어 ₩29,000)</strong>는 3시간당 80개 파일(일반 문서 최대 512MB·200만 토큰)을 처리합니다. 대량 자동화가 목적이라면 `GPT-6.2 Sol` API(입력 $2.00·출력 $10.00/1M 토큰) 단가가 전용 번역 API보다 훨씬 낮습니다. 다른 AI 구독과의 전반적인 기능 비교는 [2026 AI 유료 구독 총정리](/posts/2026-ai-subscription-comparison/)를 참고하세요.
+- **주의할 제약:** PDF나 DOCX를 올려 번역을 시켜도 **원본 디자인·표 서식이 유지된 파일로 내보내 주지 않습니다**. 또한 개인 플랜(Free·Go·Plus·Pro)은 기본값이 학습 허용 상태이므로 기밀 문서 작업 전 반드시 옵트아웃 설정을 확인해야 합니다.
+
+### 4. Google Gemini (Gemini 4 · Google AI Plus / Pro / Ultra)
+
+구글 드라이브·문서(Docs)·Gmail과 묶여 방대한 원서, 영문 논문, 수백 페이지 기술 매뉴얼을 통째로 읽고 번역·요약하는 환경에서 강점을 발휘합니다.
+
+- **핵심 강점:** **Google AI Pro(월 29,000원)** 이상에서는 **100만 토큰(1M) 컨텍스트 창**과 **Gemini 4 Neon** 모델을 활용해 프롬프트당 최대 10개(파일당 100MB)의 대형 PDF를 한 세션에 올려 앞뒤 문맥이 끊기지 않는 번역과 용어집 추출을 동시에 끝냅니다. Google Workspace 유료 환경이라면 Docs와 Gmail 사이드 패널에서 클릭 한 번으로 문서를 번역할 수 있습니다.
+- **비용 감각:** 월 **7,500원 Google AI Plus**(400GB 클라우드 포함, 128K 컨텍스트)만 결제해도 가벼운 문서 번역과 저장공간을 함께 해결할 수 있습니다. 개발자 API로 넘어가면 **Gemini 4 Hydrogen**(입력 $1.50·출력 $7.50)이나 연말 특가 적용 중인 Gemini 3.8 Flash를 써서 대량 번역 원가를 낮출 수 있으며, 상세 단가는 [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)에서 확인할 수 있습니다.
+- **주의할 제약:** 무료 티어는 컨텍스트가 **32,000토큰**으로 제한돼 두꺼운 영문 보고서를 넣으면 중간 내용이 잘릴 수 있습니다. 개인 Google 계정에서는 유료 구독자라도 기본적으로 채팅·첨부파일이 모델 학습에 활용될 수 있으므로 개인정보 허브 설정 확인이 필수입니다.
+
+## 3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준
+
+번역 도구를 고를 때는 <strong>“원본 서식 유지가 필수인가, 어조·문맥 현지화가 우선인가, 기밀 문서가 포함되는가”</strong> 세 가지를 먼저 갈라야 중복 구독을 피할 수 있습니다.
+
+1. **공공기관 · 국내 기업 · 법무/총무팀 (HWPX · PDF 서식 유지 필수) → 파파고 플러스 Basic (월 13,000원) 또는 Standard (월 40,000원)**
+   `.hwpx`와 `.hwp` 원본 표·레이아웃을 깨뜨리지 않고 바로 번역·수정할 수 있는 유일한 주력 SaaS입니다. 입력 데이터 비학습 및 즉시 삭제 정책이 기본 적용되며, 3명 이상이 용어집을 공유해야 한다면 Standard로 묶는 편이 효율적입니다.
+2. **해외 본사·글로벌 클라이언트와 영문 Word·PPT를 자주 주고받는 직장인 → DeepL Individual (연간 월 ~$8.74) 또는 Team (월 ~$28.74)**
+   영어·유럽어·일본어 오피스 문서(`.docx`·`.pptx`·`.xlsx`)를 서식 손상 없이 깔끔한 비즈니스 어투로 변환합니다. 월 문서 건수가 3건 이내면 Individual로 충분하고, 4건 이상이거나 사내 용어집 공유가 필요하면 Team(월 20건)으로 올라가야 합니다.
+3. **해외 마케팅 카피 · 영문 이메일 · 기술 블로그 톤앤매너 현지화 → ChatGPT Plus ($20) 또는 ChatGPT Translate (무료)**
+   단순 직역보다 “B2B 의사결정자 대상의 간결한 영문 이메일”처럼 맥락과 뉘앙스를 설계해야 할 때 유리합니다. 가벼운 문장 다듬기는 무료 `chatgpt.com/translate`로 처리하고, 반복 프로젝트와 대용량 참고 자료 연동이 잦을 때 Plus를 구독하세요.
+4. **수백 페이지 영문 논문 · 해외 특허 · 개발 매뉴얼 통독 및 번역 → Google AI Pro (월 29,000원) + 5TB 클라우드**
+   1M 토큰 컨텍스트 덕분에 300페이지짜리 PDF를 여러 개 한 번에 올리고 “전체 문서에서 고유명사 용어집을 먼저 뽑은 뒤 3장만 한국어로 번역해 달라”는 식의 분석형 번역이 가능합니다.
+5. **대규모 웹 서비스 · 사내 앱 다국어 자동화 파이프라인 개발자 → Ncloud Papago API 또는 GPT-6.2 Sol · Gemini 4 Hydrogen API**
+   고정 구독형 웹 앱은 API 연동이 안 되므로 반드시 개발자 API로 분리해야 합니다. 한국어-영어-일본어 정형 텍스트·웹 번역은 Ncloud Papago API(100만 자당 20,000원)가 비용 예측이 쉽고, 문맥·JSON 구조 유지가 중요하면 `gpt-6.2-sol`이나 `gemini-4-hydrogen`을 프롬프트 캐싱과 조합하는 편이 저렴합니다.
+
+### 이럴 땐 유료 번역 구독을 결제하지 마세요
+
+- **월 1~2건 이하의 짧은 텍스트나 기사 읽기만 필요한 경우:** `chatgpt.com/translate`(무료), 무료 파파고(문서 월 20건·2만 자 이하), DeepL 무료(월 5만 자·문서 1건) 조합만으로도 일상 용도는 충분히 버팁니다.
+- **이미 ChatGPT Plus나 Google AI Pro를 구독 중인데 문장 번역만을 위해 DeepL을 추가 결제하려는 경우:** 서식 유지 파일(`.docx`·`.pptx`) 내보내기가 꼭 필요한 것이 아니라면, 기존 LLM 구독에 번역 전용 프롬프트와 용어집 지침만 고정해 두어도 DeepL Individual 비용(월 약 1.1~1.4만 원)을 그대로 아낄 수 있습니다.
+- **개인 무료/유료 계정의 학습 제외 설정 없이 사내 미공개 재무제표·개인정보 문서를 넣으려는 경우:** 무료 DeepL, 무료 파파고, 옵트아웃을 끈 적이 없는 ChatGPT·Gemini 개인 계정은 기밀 유출 리스크가 큽니다. 보안 심사 대상 문서는 반드시 기업용 계약(파파고 플러스·DeepL 유료·ChatGPT Business·Google Workspace)에서만 처리하세요.
+
+## 4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅
+
+### 월간 실무 번역 워크로드 (텍스트 50만 자 + 30페이지 문서 15건) 실비용 비교
+
+한 달에 이메일·메신저·보고서 텍스트 **50만 자**와 30페이지 분량(약 25,000자 내외)의 PDF·DOCX·HWPX 문서 <strong>15건(총 약 37.5만 자)</strong>을 번역한다고 가정한 월간 실비용입니다. *(※ 2026년 12월 9일 매매기준율 1,320원/달러 기준, VAT 및 앱스토어 인앱 수수료 별도)*
+
+| 선택 서비스 · 플랜 | 월 50만 자 + 문서 15건 수용 여부 | 월 예상 실비용 (원화 환산) | 비용 · 한도 핵심 포인트 |
+| :--- | :--- | :--- | :--- |
+| **파파고 플러스 Basic** | **수용 가능** (텍스트 무제한 · 문서 30건)<br />**HWPX·PDF 서식 유지** | **13,000원** | 국내 한글·PDF 문서 비중이 크면<br />가장 저렴한 원스톱 보안 플랜 |
+| **DeepL Individual** | **한도 초과** (텍스트 30만자 · 문서 3건)<br />초과분 때문에 Team 승급 필수 | Individual 11,500원 불가 →<br />**Team 연간 ~$28.74 (약 38,000원)** | 월 문서 4건만 넘어도 Individual 탈락<br />Team(월 100만자·20건)부터 수용 |
+| **ChatGPT Plus / Google AI Pro** | **수용 가능** (3시간 80건 / 1M 토큰)<br />단, **원본 서식 유지 내보내기 불가** | Plus **$20 (약 26,400원)**<br />AI Pro **29,000원** (웹) | 텍스트 추출·내용 이해 위주 업무 적합<br />보안 옵트아웃 수동 해제 필수 |
+| **Ncloud Papago Doc API**<br />(텍스트 50만 + 문서 37.5만 자) | **수용 가능** (종량제)<br />서식 유지 API 지원 | 텍스트 10,000원 + 문서 11,250원<br />= **약 21,250원** | 구독 낭비 없이 쓴 만큼만 과금<br />단, 자체 API 연동 코드 필요 |
+| **DeepL API Growth**<br />(연간 결제 기본료 기준) | **수용 가능** (기본 100만 자)<br />단, **문서 15건 최소 75만 자 차감** | 월 기본 **~$26~$27.50**<br />(**약 34,300 ~ 36,300원**) | 1건당 50,000자 하한 때문에<br />문서 15건만으로 기본 쿼터 75% 소진 |
+
+표에서 드러나듯 **문서 15건 구간**은 DeepL Individual(월 3건 제한)이 즉시 막히고 Team(약 38,000원)으로 뛰는 지점입니다. 반대로 서식 유지보다 논문·계약서의 내용 요약과 뉘앙스 번역이 목적이라면 ChatGPT Plus나 Google AI Pro 하나로 리서치와 번역을 겸하는 편이 총구독료를 줄입니다.
+
+### 오역과 서식 깨짐을 줄이는 프롬프트 · API 세팅 Before / After
+
+LLM(ChatGPT·Gemini)으로 기술 문서나 UI 문구를 번역할 때 가장 흔한 실패는 <strong>“동일한 개념을 문단마다 다르게 번역하거나 마크다운·코드 플레이스홀더(`{count}`, `<span>`)까지 번역해 버리는 오류”</strong>입니다. 아래처럼 용어집, 금지 규칙, 출력 형식을 JSON/시스템 지침으로 잠그면 후편집 시간을 절반 이하로 줄일 수 있습니다.
+
+```json
+// [Before — 말투와 고유명사가 매번 흔들리고 변수명까지 번역되는 요청]
+{
+  "model": "gpt-6.2-sol",
+  "messages": [
+    {
+      "role": "user",
+      "content": "다음 문장을 한국어로 자연스럽게 번역해줘: Click 'Deploy' to sync {workspace_name} with Prompt Caching."
+    }
+  ]
+}
+
+// [After — 용어집 고정 + 플레이스홀더 보존 + 어조 제약]
+{
+  "model": "gpt-6.2-sol",
+  "messages": [
+    {
+      "role": "system",
+      "content": "당신은 SaaS 기술 문서 전문 번역가입니다.\n[용어집]\n- Deploy: 배포(버튼명 'Deploy'는 원문 병기)\n- Prompt Caching: 프롬프트 캐싱\n[규칙]\n1. 중괄호 변수({workspace_name})와 HTML 태그는 절대 번역하거나 수정하지 마세요.\n2. 문체는 '하십시오체'로 통일하고 불필요한 의역을 금지합니다."
+    },
+    {
+      "role": "user",
+      "content": "Click 'Deploy' to sync {workspace_name} with Prompt Caching."
+    }
+  ]
+}
+```
+
+### 실무에서 가장 자주 막히는 트러블슈팅 3가지
+
+1. **스캔본 PDF를 올렸는데 DeepL·ChatGPT에서 글자가 깨지거나 빈 페이지로 나올 때:** 이미지로 스캔된 PDF는 텍스트 레이어가 없어 LLM 추출기에서 누락되거나 OCR 오류를 일으킵니다. **파파고 플러스**의 이미지/문서 OCR 엔진이나 Adobe Acrobat 등으로 텍스트 레이어를 먼저 입힌 뒤 번역기에 넣어야 표와 수치가 보존됩니다.
+2. **개인 유료 계정의 데이터 학습 제외 설정을 어디서 꺼야 할지 헷갈릴 때:** ChatGPT는 `설정 > 데이터 제어 > 모두를 위한 모델 개선` 스위치를 끄면 대화 기록을 유지한 채 이후 요청이 학습에서 제외됩니다. Gemini는 `gemini.google.com > 설정(또는 Gemini 기록) > 내 활동`에서 **기록(History) 스위치는 켜 둔 채 '생성형 AI 모델 학습 지원(텍스트 및 첨부파일 포함)' 체크만 해제**해야 이전 대화 보관과 보안 옵트아웃을 동시에 챙길 수 있습니다.
+3. **DeepL API 청구액이 실제 번역한 글자 수보다 훨씬 많이 찍혔을 때:** 3,000자짜리 짧은 `.docx` 파일을 DeepL 문서 번역 API(`/v2/document`)로 보내면 건당 최소 과금 단위인 **50,000자**가 청구됩니다. 5만 자 미만의 짧은 HTML·JSON·단문 파일은 문서 엔드포인트 대신 텍스트 번역 엔드포인트(`/v2/translate`)에 `tag_handling=html`이나 `xml` 옵션을 걸어 보내면 실제 visible 텍스트 글자 수만 과금됩니다.
+
+*(확인 기준 날짜: 2026년 12월 10일)*
+
+## 참고 출처
+
+- [DeepL 공식 요금제 · 문서 번역 한도 안내 (deepl.com/pro)](https://www.deepl.com/pro)
+- [DeepL API 공식 문서 · Developer/Growth 요금 및 문서 과금 기준 (developers.deepl.com)](https://developers.deepl.com/docs/getting-started/auth)
+- [네이버 파파고 플러스 공식 요금제 및 보안 안내 (papago-plus.com)](https://papago-plus.com)
+- [네이버 클라우드 플랫폼 Papago Translation 공식 요금 가이드 (ncloud.com)](https://www.ncloud.com/product/aiService/papagoTranslation)
+- [OpenAI 공식 고객지원 · ChatGPT 데이터 제어 및 학습 옵트아웃 (help.openai.com)](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance)
+- [Google Gemini 앱 개인정보 보호 허브 공식 문서 (support.google.com)](https://support.google.com/gemini/answer/13594961)
