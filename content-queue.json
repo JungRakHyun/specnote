@@ -205,5 +205,14 @@
     "affiliateType": "none",
     "monetization": "High Search Volume AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-knowledge-summary-tools-comparison",
+    "title": "2026 AI 문서·유튜브 요약 비교: Gemini Notebook·리드레이·노션 AI·옵시디언",
+    "category": "automation",
+    "tags": ["NotebookLM", "GeminiNotebook", "리드레이", "릴리스AI", "노션AI", "옵시디언"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
   }
 ]
