@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-excel-sheets-tools-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안 | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안 | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-excel-sheets-tools-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-excel-sheets-tools-comparison.svg"><meta property="article:published_time" content="2026-12-12T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-12T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안 | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-excel-sheets-tools-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안","description":"2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-excel-sheets-tools-comparison.svg"],"datePublished":"2026-12-12T00:00:00.000Z","dateModified":"2026-12-12T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-excel-sheets-tools-comparison/"},"keywords":"AI엑셀, Copilot엑셀, ClaudeForExcel, ChatGPTForExcel, Gemini시트, 업무자동화"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"업무 자동화","item":"https://jungrakhyun.github.io/specnote/category/automation/"},{"@type":"ListItem","position":3,"name":"2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-excel-sheets-tools-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Microsoft 365 Family(연 155,000원)를 6명 가족 공유 중인데, 공유받은 구성원 계정의 엑셀에서도 Copilot을 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, Family 요금제의 Copilot AI 기능과 월 60크레딧은 구독을 결제한 소유자 계정 1곳에만 제공되며 공유 구성원에게는 열리지 않습니다. 구성원도 엑셀 안에서 AI 기능을 쓰려면 각자 Personal(월 12,500원)을 구독하거나 무료·Go 티어에서 쓸 수 있는 ChatGPT for Excel 애드인을 별도로 연결해야 합니다."}},{"@type":"Question","name":"Google AI Plus(월 7,500원)를 구독하면 개인 구글 시트(Google Sheets) 우측 패널에서 Gemini를 바로 호출할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. Google AI Plus는 400GB 저장공간과 웹·앱 기본 기능 중심이라 Google Sheets·Docs 내장 사이드바가 열리지 않으며, 개인 계정은 Google AI Pro(월 29,000원) 이상부터 지원됩니다. 실무 협업과 데이터 비학습 보장이 목적이라면 월 $14(연간)인 Google Workspace Business Standard가 개인 Pro보다 오히려 저렴합니다."}},{"@type":"Question","name":"Claude for Excel이나 ChatGPT for Excel을 설치하면 기존 엑셀 파일의 VBA 매크로 코드도 AI가 직접 수정해 주나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 두 공식 사이드바 애드인 모두 보안 샌드박스 제약으로 통합 문서 내부의 VBA 매크로나 데이터 테이블을 직접 실행·수정하지 못합니다. 매크로 자동화가 필요하다면 ChatGPT·Claude 채팅 창에서 VBA 코드를 생성받아 개발 도구 편집기에 붙여 넣거나, Microsoft 365 Copilot 환경의 Python in Excel 및 Office Scripts로 전환해야 합니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/automation/" class="hover:text-blue-600 dark:hover:text-blue-400">업무 자동화</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/automation/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">업무 자동화</a><span class="text-slate-400">·</span><time datetime="2026-12-12T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 12일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 12일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 17분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-excel-sheets-tools-comparison.svg" alt="2026년 12월 Microsoft Copilot, Claude for Excel, ChatGPT for Excel, Gemini in Sheets 요금제·정확도·보안 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Microsoft 365 Personal(월 12,500원)은 월 60 AI 크레딧과 OneDrive 저장이 필수 조건이며, 무제한에 가까운 확장 사용량은 Premium(월 29,000원)부터 열립니다. 반면 Anthropic의 Claude for Excel(Pro 월 $20부터)은 다중 시트 재무 모델과 클릭 가능한 셀 인용에 강하지만 VBA·매크로 제어와 영구 라이선스(2016/2019)는 지원하지 않습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>OpenAI ChatGPT for Excel은 Free·Go($8)·Plus($20)부터 기업용 Business(연간 $20/인)까지 공식 애드인을 열었으며, 12월 11일 출시된 GPT-6.3 Astra를 포함해 작업당 평균 5~20크레딧 수준의 토큰 기반 요율을 적용합니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Google Gemini in Sheets는 개인용 Google AI Plus(월 7,500원)에서는 빠져 있고 Google AI Pro(월 29,000원)나 Workspace Business Standard(연간 월 $14/인)부터 쓸 수 있으며, 사내 재무제표 비학습 보장은 개인 Pro가 아닌 Workspace 기업 계정에서만 기본 적용됩니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-동작-원리부터-짚기-왜-채팅-복붙은-숫자가-틀리는가" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 동작 원리부터 짚기: 왜 채팅 복붙은 숫자가 틀리는가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-엑셀시트-4대-서비스-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 엑셀·시트 4대 서비스 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-microsoft-copilot-in-excel-agent-mode--python" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. Microsoft Copilot in Excel (Agent Mode · Python)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-claude-for-excel-anthropic-공식-애드인" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Claude for Excel (Anthropic 공식 애드인)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-chatgpt-for-excel-공식-애드인--data-analysis" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. ChatGPT for Excel (공식 애드인 · Data Analysis)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-google-gemini-in-google-sheets" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Google Gemini in Google Sheets</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-ai-엑셀시트-구독을-결제하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 AI 엑셀·시트 구독을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월간-실무-워크로드-10개-탭-재무시트-수정-40회--5만-행-csv-정제-20회-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월간 실무 워크로드 (10개 탭 재무시트 수정 40회 + 5만 행 CSV 정제 20회) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#수식-오류와-환각을-막는-엑셀-ai-지시-프롬프트-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">수식 오류와 환각을 막는 엑셀 AI 지시 프롬프트 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>“Google AI Plus(월 7,500원)를 결제했는데 구글 시트에 Gemini 버튼이 안 뜬다”거나 “재무제표를 개인 AI 계정에 올렸다가 학습 제외 옵션이 켜져 있지 않아 보안 경고를 받았다”는 사례가 2026년 하반기 오피스 실무에서 끊이지 않고 있습니다. 이제 4대 빅테크 모두가 스프레드시트 내부에서 직접 셀을 읽고 고치는 공식 애드인·에이전트를 내놓았지만, <strong>구독 티어별 함정과 숫자 연산 방식, 데이터 비학습 기본값</strong>은 완전히 다릅니다.</p>
+<p>이 글에서는 <strong>2026년 12월 12일 기준 Microsoft, Anthropic, OpenAI, Google 공식 문서와 최신 모델 요금표</strong>를 바탕으로 Microsoft Copilot in Excel, Claude for Excel, ChatGPT for Excel, Gemini in Google Sheets의 동작 원리, 최신 모델(GPT-6.3 Astra·Claude 5.5 포함) 성능, 월간 실비용과 보안 설정까지 검증했습니다.</p>
+<h2 id="1-동작-원리부터-짚기-왜-채팅-복붙은-숫자가-틀리는가">1. 동작 원리부터 짚기: 왜 채팅 복붙은 숫자가 틀리는가</h2>
+<p>일반 웹 챗봇 창에 엑셀 표를 복사해 붙여 넣으면 토큰 예측 모델이 암산으로 합계나 성장률을 추측하기 때문에 만 단위가 넘는 집계에서 오차가 발생합니다. 2026년 현재 스프레드시트 AI 도구는 이 한계를 세 가지 서로 다른 아키텍처로 해결합니다.</p>
+<ul>
+<li><strong>네이티브 수식 · 에이전트 직접 쓰기 (Copilot · Claude · ChatGPT 애드인):</strong> 엑셀 우측 사이드바 애드인이 통합 문서의 XML 구조, 탭 이름, 셀 좌표, 중첩 수식을 직접 읽고 <code>=XLOOKUP</code>이나 동적 배열 수식을 셀에 꽂아 넣습니다. 계산 자체는 엑셀 엔진이 수행하므로 산수 오차가 없고, 특히 Claude for Excel은 답변 근거가 된 셀로 바로 점프하는 인용 링크를 붙입니다.</li>
+<li><strong>내장 Python 샌드박스 실행 (Python in Excel · ChatGPT Data Analysis):</strong> 10만 행 CSV 정제, 회귀분석, 이상치 탐지처럼 수식으로 짜기 무거운 작업은 클라우드 격리 컨테이너에서 Python(<code>pandas</code>, <code>scipy</code>) 코드를 실행해 결과표와 차트만 돌려줍니다. 단, Copilot의 Python in Excel은 월 프리미엄 연산 할당량을 넘기면 표준 속도로 감속되거나 <code>#TIMEOUT!</code>이 뜰 수 있습니다.</li>
+<li><strong>워크스페이스 문맥 RAG 연동 (Gemini in Sheets · Copilot Graph):</strong> 시트 한 장만 보는 것이 아니라 같은 Google Drive나 OneDrive, Gmail, Outlook에 흩어진 견적서와 메일 표를 끌어와 스프레드시트 표 초안을 채웁니다. 반대로 로컬 PC에만 저장된 <code>.xlsx</code> 파일을 오프라인으로 열면 클라우드 연동 기능이 차단되는 제약이 뒤따릅니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 스프레드시트 AI 3대 변동 사항</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) OpenAI GPT-6.3 Astra 출시 (12월 11일):</strong> 직전 GPT-6.2 Astra 대비 에이전트 추론 속도를 높이고 Plus·Pro·Business 사용량 한도를 3배로 늘린 최신 플래그십이 ChatGPT Work 및 에이전트 생태계에 반영됐습니다.<br/>
+<strong>2) Copilot Pro 단종 및 Microsoft 365 Premium 통합:</strong> 기존 별도 애드온 대신 Personal(월 12,500원·월 60 AI 크레딧)과 <strong>Microsoft 365 Premium(월 29,000원·확장 사용량)</strong> 구조로 재편됐습니다.<br/>
+<strong>3) ChatGPT for Excel 프리뷰 종료:</strong> Business·Enterprise 대상 무료 프리뷰가 2026년 6월 2일 종료되면서, 현재는 워크스페이스 공용 크레딧 풀과 토큰 요율(표준 작업당 평균 5~20크레딧)로 과금됩니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-엑셀시트-4대-서비스-정밀-비교">2. 2026년 12월 AI 엑셀·시트 4대 서비스 정밀 비교</h2>
+<p>주요 4개 플랫폼의 2026년 12월 기준 진입 요금제, 지원 모델·작동 환경, 핵심 한도와 데이터 학습 제외 기준을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 11일 마감 매매기준율 1,327.70원/달러 기준)</em></p>
+<table><thead><tr><th style="text-align:left">서비스 (설치 방식)</th><th style="text-align:left">주력 요금제 (월간 기준)</th><th style="text-align:left">핵심 엔진 · 지원 모델</th><th style="text-align:left">주요 기능 · 기술 한도</th><th style="text-align:left">보안 (비학습 기본값)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Microsoft Copilot</strong><br/>(Excel 기본 내장)</td><td style="text-align:left"><strong>Personal 12,500원</strong><br/><strong>Premium 29,000원</strong><br/>Business $21 (연간)</td><td style="text-align:left">OpenAI · Claude 전환<br/>Python in Excel 내장</td><td style="text-align:left">Personal <strong>월 60크레딧</strong><br/>OneDrive/SharePoint 필수<br/>가정용 Family는 소유자만</td><td style="text-align:left"><strong>전 요금제 기본 비학습</strong><br/>(Personal~Enterprise<br/>프롬프트·파일 보호)</td></tr><tr><td style="text-align:left"><strong>Claude for Excel</strong><br/>(Microsoft AppSource)</td><td style="text-align:left">무료 미지원<br/><strong>Pro $20</strong> (연 $17)<br/>Max $100 · Ultra $200</td><td style="text-align:left">Claude Sonnet 5.5/5.6<br/>Opus 5.5 · Haiku 5.5<br/>(Fable 5.2 별도 크레딧)</td><td style="text-align:left"><strong>셀 단위 클릭 인용</strong><br/>다중 시트 What-if·오류 추적<br/>VBA·구형 Excel 미지원</td><td style="text-align:left">개인(Pro~Ultra) 옵트아웃<br/><strong>Team ($20~$25~) · Ent</strong><br/><strong>기본 비학습 보장</strong></td></tr><tr><td style="text-align:left"><strong>ChatGPT for Excel</strong><br/>(AppSource · 웹 업로드)</td><td style="text-align:left">Free · Go $8 (1.3만)<br/><strong>Plus $20</strong> (2.9만)<br/>Business $20(연)/$25</td><td style="text-align:left"><strong>GPT-6.3 Astra</strong> (12/11)<br/>GPT-6 Astra · GPT-5.6<br/>Python 샌드박스(50MB)</td><td style="text-align:left">작업당 <strong>5~20크레딧</strong> 소모<br/>Codex·Work와 한도 공유<br/>VBA 직접 제어 미지원</td><td style="text-align:left">개인(Free~Pro) 옵트아웃<br/><strong>Business · Enterprise</strong><br/><strong>기본 비학습 보장</strong></td></tr><tr><td style="text-align:left"><strong>Gemini in Sheets</strong><br/>(Google Sheets 사이드바)</td><td style="text-align:left">무료 · AI Plus(7,500) 불가<br/><strong>AI Pro 29,000원</strong><br/>Workspace Std <strong>$14</strong>(연)</td><td style="text-align:left">Gemini 4 Neon/Hydrogen<br/>Workspace 통합 엔진<br/>Smart Fill 패턴 자동화</td><td style="text-align:left">시트·표 생성 및 Drive 연동<br/><strong>로컬 .xlsx 직접 편집 불가</strong><br/>실시간 웹 공동편집 특화</td><td style="text-align:left">개인 AI Pro 기본 학습<br/><strong>Workspace Business</strong><br/><strong>기본 비학습 · 검수 제외</strong></td></tr></tbody></table>
+<h3 id="1-microsoft-copilot-in-excel-agent-mode--python">1. Microsoft Copilot in Excel (Agent Mode · Python)</h3>
+<p>별도 마켓플레이스 설치 없이 Microsoft 365 구독만으로 데스크톱·웹 엑셀에 바로 열리며, OneDrive에 저장된 기업 문서를 <code>@skill-builder</code>와 연결해 반복 보고서를 자동화하는 데 유리합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Edit/Agent 모드가 활성화되면 채팅 답변에 그치지 않고 셀 범위 서식, 피벗 테이블, 조건부 서식을 직접 편집하며, 고급 통계나 시각화는 <strong>Python in Excel</strong>로 넘겨 처리합니다. 개인용부터 기업용까지 프롬프트와 파일이 기초 LLM 학습에 쓰이지 않습니다.</li>
+<li><strong>비용 감각:</strong> 개인은 <strong>Personal(월 12,500원, 연 125,000원)</strong>에 월 60 AI 크레딧이 포함되고, 크레딧 압박 없이 쓰려면 <strong>Premium(월 29,000원, 연 290,000원)</strong>으로 올려야 합니다. 직장 계정은 Copilot Business(연간 $21/인/월)나 Enterprise 애드온($30/인/월)이 별도 책정됩니다.</li>
+<li><strong>주의할 제약:</strong> 로컬 C드라이브에만 있는 파일은 인식하지 못해 <strong>OneDrive 또는 SharePoint 업로드가 필수</strong>입니다. 또한 Family(월 15,500원)를 6명과 공유해도 Copilot 권한은 결제한 계정 소유자 1명에게만 주어집니다.</li>
+</ul>
+<h3 id="2-claude-for-excel-anthropic-공식-애드인">2. Claude for Excel (Anthropic 공식 애드인)</h3>
+<p>복잡하게 얽힌 다중 탭 재무 모델(손익·재무상태·현금흐름표)의 수식 의존성을 해부하고, 계산 오류(<code>#REF!</code>, <code>#DIV/0!</code>)의 뿌리를 역추적하는 실무 정확도에서 가장 높은 평가를 받습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 답변마다 참고한 셀 좌표를 클릭 가능한 인용 링크로 표시해 숫자를 즉시 교차 검증할 수 있으며, 할인율이나 단가 가정을 바꿀 때도 기존 수식 체인을 깨뜨리지 않고 연동 셀만 재계산합니다. <strong>Claude Sonnet 5.5</strong>와 <strong>Opus 5.5</strong> 기반의 금융 스킬 및 S&amp;P Global·LSEG 데이터 커넥터도 지원합니다.</li>
+<li><strong>비용 감각:</strong> 무료 플랜에서는 열리지 않으며 <strong>Claude Pro($20/월, 연간 $200)</strong>부터 AppSource에서 무료로 애드인을 설치해 로그인할 수 있습니다. 대용량 모델링이 잦다면 Pro 대비 5배 한도인 <strong>Max($100/월)</strong>나 10배 주간 한도인 <strong>Ultra($200/월)</strong>가 필요합니다. 전반적인 AI 구독 체급 비교는 <a href="/specnote/posts/2026-ai-subscription-comparison/">2026 AI 구독 심층 비교</a>를 참고하세요.</li>
+<li><strong>주의할 제약:</strong> 웹 채팅·Claude Code와 <strong>5시간 롤링 및 주간 사용량 풀을 공유</strong>하므로 20개 이상 탭이 들어간 대형 파일을 붙들고 대화하면 한도가 빠르게 바닥납니다. 또한 Excel 2016/2019 영구 라이선스, iPad/Android, 그리고 파일 내부 <strong>VBA 매크로 및 데이터 테이블 제어</strong>는 지원하지 않습니다.</li>
+</ul>
+
+<h3 id="3-chatgpt-for-excel-공식-애드인--data-analysis">3. ChatGPT for Excel (공식 애드인 · Data Analysis)</h3>
+<p>엑셀 시트를 직접 고치는 공식 사이드바 애드인과, 정제되지 않은 거대한 CSV 파일을 Python으로 쪼개 분석하는 웹 Data Analysis 두 경로를 한 계정에서 오갈 수 있는 유연한 생태계입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Free·Go·Plus·Pro·Business 전 구간에 공식 애드인이 열려 있어 진입 장벽이 낮고, 2026년 12월 11일 공개된 <strong>GPT-6.3 Astra</strong>를 비롯해 GPT-6 Astra·GPT-5.6 Sol/Luna 등 작업 난이도에 맞는 모델 계층이 촘촘합니다. 병합 셀이 뒤섞인 50MB 이하 파일도 웹 업로드 Python 샌드박스로 깔끔히 재구조화합니다.</li>
+<li><strong>비용 감각:</strong> 가볍게 테스트하려면 Free나 <strong>Go($8/월, 앱스토어 약 13,000원)</strong>로 시작할 수 있고, <strong>Plus($20/월, 약 29,000원)</strong>에서 GPT-6.3 Astra 3배 한도와 Codex·ChatGPT Work 공용 풀을 누립니다. 초과 사용이나 Business($20~$25/인/월) 워크스페이스는 모델 요율에 따라 <strong>표준 작업당 약 5~20크레딧</strong>이 차감됩니다.</li>
+<li><strong>주의할 제약:</strong> 웹 채팅에 파일을 올리는 Data Analysis 방식은 격리 사본을 만들어 분석하므로 <strong>내 PC의 원본 <code>.xlsx</code> 파일을 실시간으로 수정하지 못합니다</strong>. 반대로 사이드바 애드인은 GPT-6 Astra급 고성능 모델을 큰 시트에 반복 호출하면 크레딧 소모가 가파르게 뜁니다.</li>
+</ul>
+<h3 id="4-google-gemini-in-google-sheets">4. Google Gemini in Google Sheets</h3>
+<p>구글 드라이브와 Gmail을 중심으로 움직이는 스타트업·마케팅 팀이 별도 오피스 라이선스 없이 브라우저 시트에서 표를 짜고 텍스트 데이터를 일괄 정리할 때 가장 매끄럽게 작동합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Google Sheets 우측 <strong>Gemini에게 물어보기</strong> 패널에서 표 생성, 수식 추천, 차트 추출뿐 아니라 연결된 Gmail 견적서나 Drive 문서를 끌어와 시트 행을 채웁니다. 패턴을 학습해 열 전체를 채우는 향상된 <strong>Smart Fill</strong>도 대량 분류 작업 시간을 크게 줄입니다.</li>
+<li><strong>비용 감각:</strong> 개인은 <strong>Google AI Pro(월 29,000원 / $19.99)</strong>부터 지원되며 5TB 드라이브 용량까지 묶어 씁니다. 1인 사업자나 팀이라면 커스텀 도메인 이메일과 2TB 풀링 용량, Sheets 내장 Gemini가 모두 포함된 <strong>Google Workspace Business Standard(연간 월 $14/인, 약 18,600원)</strong>가 오히려 개인 Pro보다 경제적입니다.</li>
+<li><strong>주의할 제약:</strong> 개인용 <strong>Google AI Plus(월 7,500원)</strong>와 무료 계정은 Google Sheets 사이드바를 쓸 수 없습니다. 또한 개인 AI Pro는 기본 설정상 프롬프트와 시트 내용이 품질 개선·학습에 활용될 수 있고, 이를 끄기 위해 Gemini 앱 활동을 비활성화하면 Drive·Gmail 확장 연동까지 제한됩니다.</li>
+</ul>
+<h2 id="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</h2>
+<p>도구를 고를 때는 <strong>“작업 파일이 로컬 Excel(<code>.xlsx</code>)인가 Google Sheets인가, 그리고 재무·고객 데이터의 비학습 계약이 필수인가”</strong>를 먼저 갈라야 중복 결제를 막을 수 있습니다.</p>
+<ol>
+<li><strong>재무모델링 · M&amp;A · 회계감사 · 다중 탭 수식 검증 실무자 → Claude Pro ($20/월) 또는 Team ($20~$25/인/월) + Claude for Excel</strong>
+클릭 가능한 셀 인용과 가정 변경 시 수식 체인 보존 능력이 가장 정교합니다. 대외비 기업 재무제표를 다룬다면 개인 Pro가 아니라 기본 비학습이 계약상 보장되는 Team 플랜을 선택하세요.</li>
+<li><strong>이미 Microsoft 365를 쓰고 있고 OneDrive 중심 보고서·통계를 돌리는 직장인 → Microsoft 365 Personal (월 12,500원) 또는 Premium (월 29,000원)</strong>
+추가 SaaS 구독 없이 오피스 정품 앱과 기본 비학습 보안, Python in Excel을 한 번에 챙깁니다. 주 3회 이상 에이전트 편집을 돌린다면 60크레딧 상한이 금방 차므로 Premium이나 회사 계정의 Copilot Business($21)로 올리세요.</li>
+<li><strong>병합 셀이 뒤섞인 대용량 CSV·로그를 빠르게 정제·시각화하는 마케터·기획자 → ChatGPT Plus ($20/월) + Data Analysis · Excel 애드인</strong>
+웹 업로드 Python 샌드박스로 지저분한 원본을 먼저 정제한 뒤, 라이브 시트 마감만 ChatGPT for Excel 애드인으로 처리하는 2단 조합이 효율적입니다.</li>
+<li><strong>Google Workspace 기반 실시간 협업이 일상인 3~30인 스타트업·운영팀 → Google Workspace Business Standard (연간 1인 월 $14)</strong>
+별도 AI 애드온 추가 비용 없이 Sheets·Docs·Gmail·Meet 전체에 비학습 보장이 적용된 Gemini가 열립니다. 시트 데이터를 외부 API나 슬랙과 자동으로 주고받아야 한다면 <a href="/specnote/posts/2026-ai-workflow-automation-tools-comparison/">2026 AI 자동화 툴 비교</a>의 n8n·Make 연동을 함께 붙이세요.</li>
+<li><strong>가끔 수식 하나 물어보거나 10분짜리 표 정리만 필요한 비정기 사용자 → ChatGPT Free / Go ($8/월)</strong>
+Microsoft 365 개인 구독이나 Claude Pro를 새로 결제하기 전에 무료 티어나 월 13,000원대 ChatGPT Go로 애드인을 먼저 써 보고, 월 50건 이상 무거운 작업을 넘길 때만 상위 요금제로 이동하세요.</li>
+</ol>
+<h3 id="이럴-땐-유료-ai-엑셀시트-구독을-결제하지-마세요">이럴 땐 유료 AI 엑셀·시트 구독을 결제하지 마세요</h3>
+<ul>
+<li><strong>이미 ChatGPT Plus($20)나 Claude Pro($20)를 구독 중인데 수식 도움 때문에 Microsoft 365 Premium(월 29,000원)을 추가하려는 경우:</strong> 기존 Microsoft 365 Personal(월 12,500원)이나 기본 엑셀 위에 Claude for Excel 또는 ChatGPT for Excel 무료 공식 애드인만 로그인해 얹으면 중복 지출 월 16,500원 이상을 아낄 수 있습니다.</li>
+<li><strong>개인용 Google AI Pro(월 29,000원)로 회사 매출·급여 구글 시트를 분석하려는 경우:</strong> 개인 계정은 기업용 Workspace와 달리 인력 검수 및 모델 학습 대상이 될 수 있습니다. 1인 기업이라도 커스텀 도메인을 연결한 Workspace Business Standard($14/월)가 비용도 더 싸고 보안 정책도 안전합니다.</li>
+<li><strong>사내 20년 차 VBA 매크로(<code>.xlsm</code>)를 AI에게 통째로 리팩토링·자동 실행시키려는 경우:</strong> Claude·ChatGPT 공식 엑셀 애드인은 보안상 VBA를 직접 제어하지 못합니다. 에이전트 사이드바 유료 결제보다 웹 채팅에서 코드를 추출해 단계별로 검증하는 방식이 빠릅니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</h2>
+<h3 id="월간-실무-워크로드-10개-탭-재무시트-수정-40회--5만-행-csv-정제-20회-실비용-비교">월간 실무 워크로드 (10개 탭 재무시트 수정 40회 + 5만 행 CSV 정제 20회) 실비용 비교</h3>
+<p>1인 실무자 또는 5인 재무·운영팀이 한 달 동안 <strong>10개 탭 재무 시트 분석·수정 40회</strong>와 <strong>5만 행 매출 CSV 정제·시각화 20회</strong>를 처리하면서 <strong>기업 보안(비학습)</strong>을 충족해야 할 때의 월 실비용입니다. <em>(※ 2026년 12월 11일 마감 매매기준율 1,327.70원/달러 기준, VAT 및 해외결제 수수료 별도)</em></p>
+<table><thead><tr><th style="text-align:left">선택 조합</th><th style="text-align:left">워크로드 수용 · 보안 충족 여부</th><th style="text-align:left">1인 월 예상 실비용</th><th style="text-align:left">5인 팀 월 예상 실비용</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Microsoft 365 Premium / Copilot Business</strong></td><td style="text-align:left">Excel·Python in Excel <strong>수용 가능</strong><br/><strong>전 구간 기본 비학습</strong> · OneDrive 필수</td><td style="text-align:left">Premium <strong>29,000원</strong><br/>(Personal 12,500원은 60크레딧 빠듯)</td><td style="text-align:left">Copilot Business(연간)<br/>5인 $105 (<strong>약 139,400원</strong>)</td></tr><tr><td style="text-align:left"><strong>Claude for Excel</strong><br/>(Pro / Team Standard)</td><td style="text-align:left">다중 탭 추론·셀 인용 <strong>최적</strong><br/>단, <strong>Team부터 기본 비학습 보장</strong></td><td style="text-align:left">Pro $20 (<strong>약 26,600원</strong>)<br/>(옵트아웃 수동 해제 필요)</td><td style="text-align:left">Team Standard (연간 $20~25)<br/>5인 $100~125 (<strong>약 13.3~16.6만 원</strong>)</td></tr><tr><td style="text-align:left"><strong>ChatGPT for Excel</strong><br/>(Plus / Business)</td><td style="text-align:left">애드인 + 웹 50MB Python <strong>수용 가능</strong><br/>단, <strong>Business부터 기본 비학습</strong></td><td style="text-align:left">Plus $20 (<strong>약 26,600원</strong>)<br/>(초과 시 크레딧 추가)</td><td style="text-align:left">Business (연간 $20/인)<br/>5인 $100 (<strong>약 132,800원</strong> + 크레딧)</td></tr><tr><td style="text-align:left"><strong>Google Workspace Business Standard</strong></td><td style="text-align:left">Google Sheets 내장 <strong>수용 가능</strong><br/><strong>기본 비학습</strong> · 로컬 <code>.xlsx</code> 변환 필요</td><td style="text-align:left">1인 $14 (<strong>약 18,600원</strong>)<br/>(연간 약정 기준 최저가)</td><td style="text-align:left">Business Standard (연간 $14)<br/>5인 $70 (<strong>약 92,900원</strong>)</td></tr></tbody></table>
+<p>표에서 확인되듯 <strong>5인 팀 단위 비학습 보안</strong>을 챙기면서 비용을 가장 낮추는 선택지는 Google Workspace Business Standard(5인 약 92,900원)이며, 로컬 Excel 통합 문서를 유지해야 하는 팀은 ChatGPT Business(약 132,800원) 또는 Claude Team(약 133,000~166,000원) 구간에 모입니다.</p>
+<h3 id="수식-오류와-환각을-막는-엑셀-ai-지시-프롬프트-before--after">수식 오류와 환각을 막는 엑셀 AI 지시 프롬프트 Before / After</h3>
+<p>사이드바 애드인에 “이번 달 매출 분석해 줘”라고만 치면 AI가 병합된 합계 행까지 매출로 이중 집계하거나 값만 덮어써 기존 수식을 지워 버립니다. 아래처럼 <strong>범위·제외 조건·수식 보존·셀 인용</strong> 4가지를 고정하면 검수 시간을 절반 이하로 줄일 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="text"><code><span class="line"><span>[Before — 합계 행 중복 집계 + 기존 수식이 하드코딩 숫자로 덮어써지는 요청]</span></span>
+<span class="line"><span>&quot;Sales_2026 시트 보고 4분기 카테고리별 성장률 계산해서 요약 표 만들어 줘.&quot;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>[After — 범위 명시 + 수식 강제 + 셀 인용 검증]</span></span>
+<span class="line"><span>&quot;1) 데이터 범위는 &#39;Sales_2026&#39;!A2:G1450이며, &#39;합계&#39; 또는 &#39;소계&#39;가 들어간 행은 집계에서 제외해.</span></span>
+<span class="line"><span> 2) 요약 시트 &#39;Summary_Q4&#39;의 D5:D12에는 숫자 값 대신 반드시 =SUMIFS 및 전분기 대비 성장률 수식을 입력해.</span></span>
+<span class="line"><span> 3) 기존 &#39;Summary_Q4&#39;!B1:C4 가정값 셀은 수정하지 마.</span></span>
+<span class="line"><span> 4) 계산에 사용한 원본 시트 셀 범위와 예외 행 번호를 답변 마지막에 인용 목록으로 표시해.&quot;</span></span></code></pre>
+<h3 id="실무에서-가장-자주-막히는-트러블슈팅-3가지">실무에서 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Microsoft 365를 결제했는데 엑셀 리본 메뉴에서 Copilot 아이콘이 비활성화(회색)일 때:</strong> 파일이 내 PC 바탕화면이나 다운로드 폴더에 로컬 저장된 경우입니다. 엑셀 상단에서 파일을 <strong>OneDrive 또는 SharePoint</strong>로 업로드해 <code>.xlsx</code>(구형 <code>.xls</code> 불가) 형식으로 다시 열면 즉시 활성화됩니다.</li>
+<li><strong>Claude for Excel 또는 ChatGPT for Excel에서 대용량 시트를 열자마자 한도가 소진되거나 응답이 느릴 때:</strong> 사이드바 애드인은 질문할 때마다 활성 통합 문서의 탭·수식 컨텍스트를 함께 읽습니다. 수십만 행짜리 raw 로그 시트는 별도 파일로 분리하거나 Power Query로 먼저 요약한 뒤 가벼운 모델링 파일(2만 행 이하)에서만 애드인을 실행하세요.</li>
+<li><strong>AI가 만든 수식을 적용했는데 <code>#TIMEOUT!</code>이나 <code>#NAME?</code> 오류가 뜰 때:</strong> <code>#TIMEOUT!</code>은 Copilot의 Python in Excel 월 프리미엄 연산 할당량이 소진됐거나 복잡한 배열 루프가 60초를 넘긴 신호이며, <code>#NAME?</code>은 구버전 엑셀(2016/2019)이 <code>=XLOOKUP</code>·<code>=GROUPBY</code> 같은 최신 동적 배열 함수를 인식하지 못할 때 발생합니다. 구버전 배포용 파일이라면 프롬프트에 <code>Excel 2019 호환 INDEX/MATCH 문법만 사용</code> 조건을 명시하세요.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 12일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://support.microsoft.com/ko-kr/office/excel%EC%97%90%EC%84%9C-copilot-%EC%8B%9C%EC%9E%91-fa88812c-da6e-4ea7-90d9-e90fa2ef72f1" target="_blank" rel="noopener noreferrer">Microsoft Support · Excel에서 Copilot 시작 및 데이터 보호 공식 안내 (support.microsoft.com)</a></li>
+<li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude 공식 요금제 및 엔터프라이즈 안내 (claude.com/pricing)</a></li>
+<li><a href="https://help.openai.com/en/articles/chatgpt-for-excel-and-google-sheets" target="_blank" rel="noopener noreferrer">OpenAI Help Center · ChatGPT for Excel and Google Sheets 공식 가이드 (help.openai.com)</a></li>
+<li><a href="https://openai.com/chatgpt/pricing" target="_blank" rel="noopener noreferrer">OpenAI 공식 요금제 및 구독 플랜 안내 (openai.com/chatgpt/pricing)</a></li>
+<li><a href="https://workspace.google.com/pricing" target="_blank" rel="noopener noreferrer">Google Workspace 공식 요금제 및 Gemini 포함 플랜 안내 (workspace.google.com/pricing)</a></li>
+<li><a href="https://support.google.com/docs/answer/13843588" target="_blank" rel="noopener noreferrer">Google Docs 편집기 고객센터 · Google Sheets에서 Gemini 사용 안내 (support.google.com)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Microsoft 365 Family(연 155,000원)를 6명 가족 공유 중인데, 공유받은 구성원 계정의 엑셀에서도 Copilot을 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, Family 요금제의 Copilot AI 기능과 월 60크레딧은 구독을 결제한 소유자 계정 1곳에만 제공되며 공유 구성원에게는 열리지 않습니다. 구성원도 엑셀 안에서 AI 기능을 쓰려면 각자 Personal(월 12,500원)을 구독하거나 무료·Go 티어에서 쓸 수 있는 ChatGPT for Excel 애드인을 별도로 연결해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Google AI Plus(월 7,500원)를 구독하면 개인 구글 시트(Google Sheets) 우측 패널에서 Gemini를 바로 호출할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. Google AI Plus는 400GB 저장공간과 웹·앱 기본 기능 중심이라 Google Sheets·Docs 내장 사이드바가 열리지 않으며, 개인 계정은 Google AI Pro(월 29,000원) 이상부터 지원됩니다. 실무 협업과 데이터 비학습 보장이 목적이라면 월 $14(연간)인 Google Workspace Business Standard가 개인 Pro보다 오히려 저렴합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Claude for Excel이나 ChatGPT for Excel을 설치하면 기존 엑셀 파일의 VBA 매크로 코드도 AI가 직접 수정해 주나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 두 공식 사이드바 애드인 모두 보안 샌드박스 제약으로 통합 문서 내부의 VBA 매크로나 데이터 테이블을 직접 실행·수정하지 못합니다. 매크로 자동화가 필요하다면 ChatGPT·Claude 채팅 창에서 VBA 코드를 생성받아 개발 도구 편집기에 붙여 넣거나, Microsoft 365 Copilot 환경의 Python in Excel 및 Office Scripts로 전환해야 합니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%97%91%EC%85%80/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI엑셀</a><a href="/specnote/tags/Copilot%EC%97%91%EC%85%80/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Copilot엑셀</a><a href="/specnote/tags/ClaudeForExcel/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ClaudeForExcel</a><a href="/specnote/tags/ChatGPTForExcel/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ChatGPTForExcel</a><a href="/specnote/tags/Gemini%EC%8B%9C%ED%8A%B8/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Gemini시트</a><a href="/specnote/tags/%EC%97%85%EB%AC%B4%EC%9E%90%EB%8F%99%ED%99%94/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#업무자동화</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-동작-원리부터-짚기-왜-채팅-복붙은-숫자가-틀리는가" data-toc-link="1-동작-원리부터-짚기-왜-채팅-복붙은-숫자가-틀리는가" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 동작 원리부터 짚기: 왜 채팅 복붙은 숫자가 틀리는가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-엑셀시트-4대-서비스-정밀-비교" data-toc-link="2-2026년-12월-ai-엑셀시트-4대-서비스-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 엑셀·시트 4대 서비스 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-microsoft-copilot-in-excel-agent-mode--python" data-toc-link="1-microsoft-copilot-in-excel-agent-mode--python" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. Microsoft Copilot in Excel (Agent Mode · Python)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-claude-for-excel-anthropic-공식-애드인" data-toc-link="2-claude-for-excel-anthropic-공식-애드인" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Claude for Excel (Anthropic 공식 애드인)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-chatgpt-for-excel-공식-애드인--data-analysis" data-toc-link="3-chatgpt-for-excel-공식-애드인--data-analysis" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. ChatGPT for Excel (공식 애드인 · Data Analysis)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-google-gemini-in-google-sheets" data-toc-link="4-google-gemini-in-google-sheets" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Google Gemini in Google Sheets</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-link="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-ai-엑셀시트-구독을-결제하지-마세요" data-toc-link="이럴-땐-유료-ai-엑셀시트-구독을-결제하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 AI 엑셀·시트 구독을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-link="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월간-실무-워크로드-10개-탭-재무시트-수정-40회--5만-행-csv-정제-20회-실비용-비교" data-toc-link="월간-실무-워크로드-10개-탭-재무시트-수정-40회--5만-행-csv-정제-20회-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월간 실무 워크로드 (10개 탭 재무시트 수정 40회 + 5만 행 CSV 정제 20회) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#수식-오류와-환각을-막는-엑셀-ai-지시-프롬프트-before--after" data-toc-link="수식-오류와-환각을-막는-엑셀-ai-지시-프롬프트-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">수식 오류와 환각을 막는 엑셀 AI 지시 프롬프트 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-mcp-server-beginner-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-mcp-server-beginner-guide.svg" alt="2026년 11월 MCP 아키텍처와 구글 드라이브·노션·슬랙 공식 연결 가이드 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">15분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-mcp-server-beginner-guide/">MCP(Model Context Protocol)란? AI 에이전트에 구글 드라이브·노션·슬랙 연결하는 법</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 11월 기준 MCP 2026-07-28 사양과 구글 드라이브(drivemcp)·노션(mcp.notion.com)·슬랙(mcp.slack.com) 공식 연결법, 요금·한도·보안 주의점을 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-29T00:00:00.000Z">2026년 11월 29일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#MCP</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI에이전트</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-meeting-note-apps-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-meeting-note-apps-comparison.svg" alt="클로바노트·다글로·노션 AI·티로의 음성 인식 아키텍처와 요금·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">12분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-meeting-note-apps-comparison/">2026 AI 회의록 앱 심층 비교: 클로바노트·다글로·노션 AI·티로 정확도·가격·한도</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">배치 STT와 실시간 시스템 오디오 캡처의 아키텍처 차이부터 클로바노트(무료 300~600분)·다글로·노션 AI(Business $20)·티로(Lite $7~Max $29)의 한국어 화자분리·가격·제약을 검증했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-26T00:00:00.000Z">2026년 11월 26일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI회의록</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#클로바노트</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-knowledge-summary-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-knowledge-summary-tools-comparison.svg" alt="2026년 12월 Gemini Notebook, 리드레이, 노션 AI, 옵시디언 요금제·크레딧·보안 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-knowledge-summary-tools-comparison/">2026 AI 문서·유튜브 요약 비교: Gemini Notebook·리드레이·노션 AI·옵시디언</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Gemini Notebook(구 NotebookLM)·리드레이(구 릴리스 AI)·노션 AI·옵시디언의 최신 요금제, 크레딧 차감 구조, MCP 연동과 보안 정책을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-11T00:00:00.000Z">2026년 12월 11일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#NotebookLM</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#GeminiNotebook</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

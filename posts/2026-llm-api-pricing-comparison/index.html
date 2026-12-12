@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-llm-api-pricing-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱 | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱 | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-llm-api-pricing-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-api-pricing-comparison.svg"><meta property="article:published_time" content="2026-12-06T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-06T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱 | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-api-pricing-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱","description":"2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-llm-api-pricing-comparison.svg"],"datePublished":"2026-12-06T00:00:00.000Z","dateModified":"2026-12-06T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-llm-api-pricing-comparison/"},"keywords":"LLMAPI, GPT62, Claude55, Gemini4, DeepSeekV4, 프롬프트캐싱"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱","item":"https://jungrakhyun.github.io/specnote/posts/2026-llm-api-pricing-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude 5.5 API에서 프롬프트 캐싱(Prompt Caching)과 배치 API(50% 할인)를 동시에 중복 적용할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, Anthropic 공식 요금 정책상 Message Batches API의 50% 할인은 프롬프트 캐싱 할인과 직접 중복(Stack) 적용됩니다. 대용량 시스템 프롬프트나 코드베이스를 캐싱한 상태로 24시간 비동기 배치 요청을 보내면 캐시 읽기 단가($0.10/MTok)에 배치 할인이 얹혀 대량 문서 분류·평가 비용을 극단적으로 낮출 수 있습니다."}},{"@type":"Question","name":"Gemini 4 Carbon과 Argon API를 Google AI Studio 무료 티어로 프로덕션 테스트에 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, Gemini 4 Carbon과 Argon은 무료 티어 제공 대상에서 제외되어 유료 결제(Paid Tier) 계정에서만 호출할 수 있으며 사고(Thinking) 토큰까지 출력 단가($20.00/1M)에 합산 청구됩니다. 무료 티어로 개발·프로토타입을 테스트하려면 Gemini 4 Hydrogen이나 하위 Flash 라인업을 사용하되, 무료 티어 전송 데이터는 구글 모델 개선에 활용될 수 있음을 유의해야 합니다."}},{"@type":"Question","name":"커뮤니티에 도는 Claude Opus 5.6, GPT-6.5, DeepSeek V5를 지금 공식 API 엔드포인트로 호출할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. 2026년 12월 6일 기준 세 모델 모두 공식 API ID나 가격표가 공개되지 않은 미출시 루머·테스트 단계이며, 현재 프로덕션에서 호출할 수 있는 공식 최신 모델은 Claude Opus 5.5, GPT-6.2 Astra·Sol, DeepSeek-V4-Pro 및 V4.1-Flash입니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-06T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 6일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 6일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 17분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-llm-api-pricing-comparison.svg" alt="2026년 12월 GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4 API 요금·프롬프트 캐싱·배치 할인 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>2026년 12월 기준 주요 LLM API의 실제 청구서를 가르는 변수는 기본 입력 단가가 아니라 &#39;출력 배수(4~5배)·프롬프트 캐싱(최대 95~98% 할인)·장문 임계치 할증&#39;입니다. GPT-6.2 Sol과 Claude Sonnet 5.5는 100만 토큰당 입력 $2.00·출력 $10.00·캐시 읽기 $0.10으로 정가가 같지만, Haiku 5.5는 10만 토큰 초과 시 5배, GPT-6.2는 27.2만 토큰 초과 시 입력 2배 할증이 붙습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>구글 Gemini 4 Carbon·Argon은 2026년 12월 1일 부로 초기 할인이 종료되어 입력 $4.00·출력 $20.00(사고 토큰 포함)으로 인상됐습니다. Gemini 3.8 Flash는 12월 31일까지만 입력 $0.75·출력 $3.75 특가가 유지되고 2027년 1월 1일부터 $1.50/$7.50으로 두 배 오릅니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>DeepSeek-V4-Pro는 비피크 시간대 입력 $0.66·출력 $1.98로 가장 저렴하지만, 피크 시간(UTC 01~04·06~10시)이 한국 평일 업무시간(10~13시·15~19시 KST)과 겹쳐 낮 시간 호출 시 2배 단가($1.32/$3.96)가 청구됩니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-llm-api-청구서가-뛰는-4가지-구조적-이유" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: LLM API 청구서가 뛰는 4가지 구조적 이유</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-주요-llm-api-4사-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 주요 LLM API 4사 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-openai-gpt-62-astra--gpt-62-sol--gpt-6-luna" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. OpenAI (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6 Luna)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-anthropic-claude-opus-55--sonnet-55--haiku-55" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Anthropic (Claude Opus 5.5 · Sonnet 5.5 · Haiku 5.5)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-google-gemini-gemini-4-carbonargonneonhydrogen--38-flash" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Google Gemini (Gemini 4 Carbon·Argon·Neon·Hydrogen · 3.8 Flash)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-deepseek-deepseek-v4-pro--deepseek-v41-flash" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. DeepSeek (DeepSeek-V4-Pro · DeepSeek-V4.1-Flash)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-해당-api를-선택하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 해당 API를 선택하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-캐싱-최적화-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 캐싱 최적화 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월간-중형-saas-워크로드-입력-5000만-토큰--캐시-히트-80--출력-1000만-토큰-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월간 중형 SaaS 워크로드 (입력 5,000만 토큰 · 캐시 히트 80% · 출력 1,000만 토큰) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#캐시-적중률-0--90로-바꾸는-프롬프트-순서-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">캐시 적중률 0% → 90%로 바꾸는 프롬프트 순서 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#api-실무-도입-시-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">API 실무 도입 시 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>“입력 100만 토큰당 2달러”라는 표만 보고 모델을 골랐다가, 첫 달 API 청구서에서 예상 예산의 3~4배가 찍히는 사례가 2026년 하반기 들어 부쩍 늘었습니다. 추론(Reasoning) 모델이 답변 전에 생성하는 사고 토큰이 <strong>5배 비싼 출력 단가</strong>로 청구되고, 입력 길이가 특정 임계치를 넘으면 전체 요청에 할증이 붙기 때문입니다.</p>
+<p>이 글에서는 <strong>2026년 12월 6일 기준 OpenAI, Anthropic, Google, DeepSeek 공식 가격표와 개발자 문서</strong>를 토대로 <strong>GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4</strong>의 정밀 단가, 캐싱·배치 할인 구조, 시간대·장문 함정, 월간 SaaS 실비용과 캐시 적중률 최적화 세팅까지 검증했습니다.</p>
+<h2 id="1-원리부터-짚기-llm-api-청구서가-뛰는-4가지-구조적-이유">1. 원리부터 짚기: LLM API 청구서가 뛰는 4가지 구조적 이유</h2>
+<p>LLM API는 웹 채팅 구독(월 $20~$30 정액)과 달리 <strong>토큰 단가 × 구조적 배율</strong>로 과금됩니다. 같은 1,000만 토큰을 처리해도 호출 방식에 따라 비용이 10배 이상 벌어지는 원인은 네 가지입니다.</p>
+<ul>
+<li><strong>입력 대비 4~5배 높은 출력(Output) 배수:</strong> 입력 토큰은 병렬 처리(Prefill)가 가능해 저렴하지만, 출력 토큰은 직렬 생성(Decode)이라 GPU 메모리 대역폭을 점유합니다. GPT-6.2 Astra($8/$40), Claude Opus 5.5($4/$20), Gemini 4 Carbon($4/$20) 모두 출력이 입력의 <strong>5배</strong>입니다.</li>
+<li><strong>사고(Thinking) 토큰의 출력 단가 합산:</strong> Gemini 4나 Claude 5.5의 적응형 추론(Adaptive Thinking)이 내부적으로 4,000토큰을 고민하고 화면에 500토큰만 출력해도, 과금은 <strong>4,500토큰 전체 출력 단가</strong>로 매겨집니다.</li>
+<li><strong>프롬프트 캐싱(KV Cache) 재사용 구조:</strong> 매 요청마다 반복되는 시스템 프롬프트·문서·도구 정의를 서버 KV 메모리에 올려두고 <strong>읽기(Cache Hit) 단가를 5~10% 수준</strong>으로 낮추는 기술입니다. 단, Anthropic과 OpenAI는 쓰기 할증·최소 토큰(1,024~2,048토큰) 조건이 다르고, Google 명시적 캐싱은 시간당 보관료가 붙습니다.</li>
+<li><strong>장문 임계치(Long-Context Cliff) 일괄 할증:</strong> 요청 길이가 기준선을 넘으면 초과분만 비싸지는 것이 아니라 <strong>해당 요청 전체 토큰</strong>에 배율이 적용됩니다. Haiku 5.5는 10만 토큰 초과 시 5배, GPT-6.2는 27.2만 토큰 초과 시 입력·캐시 2배 및 출력 1.5배로 뜁니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 API 요금 3대 변동과 미출시 루머 구분</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) Gemini 4 정가 전환 (12월 1일 시행):</strong> 11월 말까지 적용되던 Gemini 4 Carbon·Argon의 초기 할인가($2/$10)가 종료되어 입력 $4.00 · 출력 $20.00 · 캐시 $0.20으로 두 배 인상됐습니다.<br/>
+<strong>2) Gemini 3.8 Flash 연말 특가 종료 임박:</strong> 현재 입력 $0.75 · 출력 $3.75 프로모션은 <strong>2026년 12월 31일</strong>에 끝나며, 2027년 1월 1일부터 $1.50/$7.50으로 정상화됩니다.<br/>
+<strong>3) 미출시 루머 주의 (Opus 5.6 · GPT-6.5 · DeepSeek V5):</strong> 커뮤니티에서 언급되는 <strong>Claude Opus 5.6</strong>(일부 카나리 라우팅 추정), <strong>GPT-6.5</strong>, <strong>DeepSeek V5</strong>(화웨이 Ascend 950DT 학습 루머)는 모두 공식 API ID와 요금표가 없는 미출시 모델입니다.</p></div></div>
+<h2 id="2-2026년-12월-주요-llm-api-4사-정밀-비교">2. 2026년 12월 주요 LLM API 4사 정밀 비교</h2>
+<p>OpenAI, Anthropic, Google, DeepSeek의 공식 API 정가를 <strong>100만 토큰(1M Tokens)당 USD 기준</strong>으로 정리했습니다. <em>(※ 2026년 12월 초 원/달러 매매기준율 약 1,320~1,325원 기준, $1.00 = 약 1,322원)</em></p>
+<table><thead><tr><th style="text-align:left">공급사 · 공식 모델명</th><th style="text-align:left">컨텍스트 (최대 출력)</th><th style="text-align:left">일반 입력 / 출력</th><th style="text-align:left">캐시 읽기 (할인율)</th><th style="text-align:left">배치 · 특수 조건</th></tr></thead><tbody><tr><td style="text-align:left"><strong>OpenAI</strong><br/>GPT-6.2 Astra (<code>gpt-6.2-astra</code>)</td><td style="text-align:left">1.05M<br/>(128K 출력)</td><td style="text-align:left"><strong>$8.00 / $40.00</strong></td><td style="text-align:left"><strong>$0.40</strong> (95% 할인)<br/>30분 쓰기 $10.00</td><td style="text-align:left">Batch 50% · Background 최대 40%<br/>272K 초과 시 입력 2배·출력 1.5배</td></tr><tr><td style="text-align:left"><strong>OpenAI</strong><br/>GPT-6.2 Sol · GPT-6 Luna</td><td style="text-align:left">1.05M<br/>(128K 출력)</td><td style="text-align:left">Sol: <strong>$2.00 / $10.00</strong><br/>Luna: <strong>$0.10 / $0.50</strong></td><td style="text-align:left">Sol: <strong>$0.10</strong> (95% 할인)<br/>Luna: <strong>$0.01</strong> (90% 할인)</td><td style="text-align:left">Fast 모드 2배 · Ultrafast 3배<br/>지역 데이터 레지던시 +10%</td></tr><tr><td style="text-align:left"><strong>Anthropic</strong><br/>Claude Opus 5.5</td><td style="text-align:left">1.00M<br/>(128K 출력)</td><td style="text-align:left"><strong>$4.00 / $20.00</strong></td><td style="text-align:left"><strong>$0.20</strong> (95% 할인)<br/>5분 $5.00 · 1시간 $8.00</td><td style="text-align:left">Batch 50% (캐싱과 중복 가능)<br/>Fast 모드 $8.00 / $40.00</td></tr><tr><td style="text-align:left"><strong>Anthropic</strong><br/>Claude Sonnet 5.5 · Haiku 5.5</td><td style="text-align:left">Sonnet 1M<br/>(128K 출력)</td><td style="text-align:left">Sonnet: <strong>$2.00 / $10.00</strong><br/>Haiku: <strong>$0.10 / $0.50</strong></td><td style="text-align:left">Sonnet: <strong>$0.10</strong> (95%)<br/>Haiku: <strong>$0.01</strong> (90%)</td><td style="text-align:left">Haiku 100K 초과 시 <strong>$0.50/$2.50</strong><br/>미국 전용 <code>inference_geo</code> 1.1배</td></tr><tr><td style="text-align:left"><strong>Google Gemini</strong><br/>Gemini 4 Carbon · Argon · Neon</td><td style="text-align:left">1.048M<br/>(64K+ 비동기)</td><td style="text-align:left">Carbon·Argon: <strong>$4 / $20</strong><br/>Neon: <strong>$3.00 / $15.00</strong></td><td style="text-align:left">Carbon·Argon: <strong>$0.20</strong><br/>Neon: <strong>$0.15</strong></td><td style="text-align:left">Batch 50% 할인 · 무료 티어 불가<br/>사고 토큰이 출력 단가에 포함</td></tr><tr><td style="text-align:left"><strong>Google Gemini</strong><br/>Gemini 4 Hydrogen · 3.8 Flash</td><td style="text-align:left">1.048M<br/>(통합 컨텍스트)</td><td style="text-align:left">Hydrogen: <strong>$1.50 / $7.50</strong><br/>3.8 Flash: <strong>$0.75 / $3.75</strong></td><td style="text-align:left">Hydrogen: <strong>$0.075</strong><br/>3.8 Flash: <strong>$0.075</strong></td><td style="text-align:left">3.8 Flash는 12월 31일까지 특가<br/>(2027년 1월 1일 $1.50/$7.50)</td></tr><tr><td style="text-align:left"><strong>DeepSeek</strong><br/>DeepSeek-V4-Pro · V4.1-Flash</td><td style="text-align:left">1.00M<br/>(384K 출력)</td><td style="text-align:left">Pro: <strong>$0.66 / $1.98</strong> (비피크)<br/>Flash: <strong>$0.15 / $0.60</strong> (비피크)</td><td style="text-align:left">Pro: <strong>$0.022</strong> (비피크)<br/>Flash: <strong>$0.003</strong> (비피크)</td><td style="text-align:left"><strong>평일 피크 시간대 2배 과금</strong><br/>(한국 10~13시 · 15~19시 해당)</td></tr></tbody></table>
+<h3 id="1-openai-gpt-62-astra--gpt-62-sol--gpt-6-luna">1. OpenAI (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6 Luna)</h3>
+<p>2026년 11월 17일 출시된 <strong>GPT-6.2 Astra</strong>와 <strong>GPT-6.2 Sol</strong>은 기존 GPT-6 Astra($10/$50) 대비 플래그십 단가를 20% 낮추면서 105만 토큰(입력 최대 92.2만·출력 12.8만) 컨텍스트를 제공합니다. 경량 모델인 GPT-6 Luna(2026년 9월 공개)는 입력 $0.10·출력 $0.50으로 고빈도 라우팅에 적합합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 프롬프트 캐싱 시 별도 JSON 태그 없이 1,024토큰 이상 고정 접두사를 자동 인식해 <strong>캐시 읽기 95% 할인</strong>(Astra $0.40, Sol $0.10)이 적용됩니다. Responses API의 Background 모드는 2시간 윈도우 30%, 8시간 윈도우 40% 할인을 제공합니다.</li>
+<li><strong>비용 감각:</strong> 일반적인 272K 이하 요청에서는 <code>gpt-6.2-sol</code>($2/$10)이 Claude Sonnet 5.5와 완전히 같은 단가이며, 24시간 Batch API를 쓰면 절반($1/$5)으로 내려갑니다.</li>
+<li><strong>주의할 제약:</strong> 입력이 <strong>272,000토큰을 1토큰이라도 초과</strong>하면 해당 요청의 입력·캐시 단가가 2배, 출력 단가가 1.5배로 일괄 상승합니다. 또한 30분 캐시 쓰기($2.50/$10.00)와 12시간 캐시 쓰기($5.00/$20.00)는 일반 입력보다 각각 1.25배, 2.5배 비싸므로 재사용률이 낮으면 오히려 손해입니다.</li>
+</ul>
+<h3 id="2-anthropic-claude-opus-55--sonnet-55--haiku-55">2. Anthropic (Claude Opus 5.5 · Sonnet 5.5 · Haiku 5.5)</h3>
+<p>2026년 9~10월 연이어 공개된 Claude 5.5 세대는 전 라인업(Opus·Sonnet·Haiku)이 100만 토큰 컨텍스트와 12.8만 토큰 최대 출력을 지원합니다. 특히 <strong>Claude Sonnet 5.5</strong>는 Terminal-Bench 4.0에서 70.6%를 기록(이전 세대 10.3%)해 에이전트·코딩 자동화 효율이 크게 뛰었습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Opus 5.5($4/$20)와 Sonnet 5.5($2/$10) 모두 캐시 읽기가 기본 입력의 <strong>5%(0.05배)</strong>에 불과해 반복 문맥이 많은 코딩 에이전트에 유리합니다. 여기에 <strong>Message Batches API 50% 할인이 프롬프트 캐싱과 중복 적용</strong>됩니다.</li>
+<li><strong>비용 감각:</strong> Claude Opus 5.5의 정가($4/$20)가 OpenAI GPT-6.2 Astra($8/$40)의 절반 수준이라, 고난도 리팩토링·컴퓨터 제어 작업에서 플래그십 비용 부담이 적습니다. AI 코딩 에이전트 실사용 비교는 <a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 완전 비교</a>를 함께 참고하세요.</li>
+<li><strong>주의할 제약:</strong> OpenAI와 달리 <code>cache_control</code> 블록을 명시적으로 지정해야 안정적으로 캐시가 잡히며, 5분 캐시는 쓰기 1.25배·1시간 캐시는 쓰기 2배가 과금됩니다. <strong>Claude Haiku 5.5(경량 모델)</strong>는 10만 토큰을 넘기는 순간 단가가 $0.10/$0.50에서 <strong>$0.50/$2.50으로 5배 급등</strong>합니다.</li>
+</ul>
+
+<h3 id="3-google-gemini-gemini-4-carbonargonneonhydrogen--38-flash">3. Google Gemini (Gemini 4 Carbon·Argon·Neon·Hydrogen · 3.8 Flash)</h3>
+<p>구글은 2026년 10~11월 원소 코드명의 <strong>Gemini 4</strong> 라인업을 순차 출시해 모든 모델에 <strong>1,048,576토큰 통합 컨텍스트</strong>를 얹었습니다. 최상위 Carbon(초고난도 추론·보안)과 Argon(장기 아키텍처 추론) 아래로 균형형 Neon($3/$15)과 고속·저비용 Hydrogen($1.50/$7.50)이 배치되어 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 1M 토큰 전체에서 장문 구간 할증 절벽 없이 일관된 롱 컨텍스트 처리가 가능하며, Batch API로 50% 할인을 받을 수 있습니다. <strong>Gemini 4 Hydrogen</strong>은 <code>low</code>/<code>medium</code>/<code>high</code>/<code>xhigh</code> 4단계 사고 강도 조절이 가능해 불필요한 사고 토큰 낭비를 막을 수 있습니다.</li>
+<li><strong>비용 감각:</strong> 12월 1일 인상 후 Carbon과 Argon($4/$20)은 Claude Opus 5.5와 정가가 같아졌습니다. 반면 <strong>Gemini 3.8 Flash</strong>는 2026년 12월 31일까지 입력 $0.75·출력 $3.75 특가가 적용되어 대량 요약·파싱 가성비가 뛰어납니다.</li>
+<li><strong>주의할 제약:</strong> Carbon과 Argon은 무료 티어에서 호출할 수 없으며, 명시적 컨텍스트 캐싱 사용 시 토큰 읽기와 별개로 <strong>시간당 캐시 보관료</strong>가 청구될 수 있습니다. 또한 2027년 1월 1일부터 Gemini 3.8 Flash 단가가 두 배($1.50/$7.50)로 오르므로 연초 예산을 미리 재계산해야 합니다.</li>
+</ul>
+<h3 id="4-deepseek-deepseek-v4-pro--deepseek-v41-flash">4. DeepSeek (DeepSeek-V4-Pro · DeepSeek-V4.1-Flash)</h3>
+<p>DeepSeek API(<code>api-docs.deepseek.com</code>)는 <code>deepseek-v4-pro</code>(모델 ID <code>DeepSeek-V4-Pro-0813</code>)와 <code>deepseek-flash</code>(<code>DeepSeek-V4.1-Flash-1017</code>로 자동 라우팅) 두 축으로 1M 컨텍스트(최대 출력 384K)를 제공합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 비피크 시간대 기준 DeepSeek-V4-Pro가 입력 $0.66·출력 $1.98·캐시 히트 <strong>$0.022</strong>, DeepSeek-V4.1-Flash가 입력 $0.15·출력 $0.60·캐시 히트 <strong>$0.003</strong>으로 4사 중 단가 장벽이 가장 낮습니다. 자동 캐시 히트 할인율이 96~98%에 달합니다.</li>
+<li><strong>비용 감각:</strong> 프롬프트 캐싱 적중률이 높고 야간·주말 배치 처리 비중이 크다면 미국계 플래그십 대비 <strong>1/8~1/10 비용</strong>으로 동급 추론 파이프라인을 돌릴 수 있습니다.</li>
+<li><strong>주의할 제약:</strong> 피크 시간대(월~금 UTC 01:00~04:00 및 06:00~10:00, 중국 공휴일 제외)에는 요금이 정확히 <strong>2배</strong>가 됩니다. 한국 시간(KST)으로 환산하면 <strong>평일 오전 10시~오후 1시, 오후 3시~오후 7시</strong>이므로 국내 B2B 업무 시간 트래픽을 모두 피크 단가로 계산해야 합니다. 또한 중국 서버 데이터 거버넌스 규정상 국내 기업·금융 민감 데이터 전송에는 부적합합니다.</li>
+</ul>
+<h2 id="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</h2>
+<p>단일 모델로 모든 요청을 처리하면 비용과 지연 시간이 동시에 무너집니다. 워크플로우 자동화 툴 연동은 <a href="/specnote/posts/2026-ai-workflow-automation-tools-comparison/">2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify</a>에서도 다뤘듯, 작업 난이도별로 API를 쪼개는 라우팅이 핵심입니다.</p>
+<ol>
+<li><strong>사내 코딩 에이전트 · 멀티파일 리팩토링 팀 → Claude Opus 5.5 또는 Sonnet 5.5 + 1시간 캐싱</strong>
+Terminal-Bench와 에이전트 도구 호출 안정성이 높고, GPT-6.2 Astra($8/$40) 대비 절반 가격($4/$20)에 캐시 읽기 95% 할인을 받을 수 있습니다. 20~30만 토큰짜리 저장소 문맥을 반복 참조할 때도 272K 할증 절벽이 없어 비용 예측이 쉽습니다.</li>
+<li><strong>B2B SaaS 주력 챗봇 · 한국어 고객지원 · 범용 서비스 → GPT-6.2 Sol (<code>gpt-6.2-sol</code>)</strong>
+입력 $2.00·출력 $10.00에 별도 캐시 태그 작업 없이 자동 프리픽스 캐싱(95% 할인)이 돌아갑니다. 지연 시간이 중요한 실시간 서비스는 272K 미만으로 RAG 청크를 유지하고, 단순 분류 요청만 GPT-6 Luna($0.10/$0.50)로 내리면 됩니다.</li>
+<li><strong>100만 토큰 통문서·영상·오디오 멀티모달 분석 → Gemini 4 Hydrogen 또는 Neon</strong>
+코드·PDF·긴 로그를 자르지 않고 통째로 넣어야 한다면 1M 통합 컨텍스트가 유리합니다. 추론 난이도가 중간 이하라면 Carbon($4/$20) 대신 <strong>Gemini 4 Hydrogen</strong>($1.50/$7.50)에서 사고 레벨(<code>thinking</code>)을 <code>low</code>~<code>medium</code>으로 제한해 출력 비용을 1/3로 줄이세요.</li>
+<li><strong>대량 데이터 라벨링 · LLM 평가(Eval) · 야간 배치 파이프라인 → Anthropic Batch + 캐싱 또는 DeepSeek-V4-Pro 비피크</strong>
+24시간 비동기 처리가 허용된다면 Claude Sonnet 5.5 배치(50% 할인 + 캐시 중복)로 100만 출력 토큰당 $5.00까지 내릴 수 있습니다. 보안·규제 제약이 없는 공개 데이터 크롤링·요약 배치라면 한국 시간 밤 7시 이후 DeepSeek-V4-Pro 비피크($0.66/$1.98)가 최저가입니다.</li>
+<li><strong>초저지연 분류·라우팅·번역 마이크로서비스 → Claude Haiku 5.5 또는 GPT-6 Luna</strong>
+두 모델 모두 100K 이하에서 입력 $0.10·출력 $0.50으로 동일합니다. 프롬프트가 10만 토큰을 넘길 일이 없다면 Haiku 5.5와 GPT-6 Luna 중 기존 SDK와 호환되는 쪽을 고르는 편이 개발 유지비를 아낍니다.</li>
+</ol>
+<h3 id="이럴-땐-해당-api를-선택하지-마세요">이럴 땐 해당 API를 선택하지 마세요</h3>
+<ul>
+<li><strong>국내 기업·의료·금융 고객 데이터를 DeepSeek 공식 API로 보내려는 경우:</strong> 비피크 단가가 $0.66/$1.98로 매력적이더라도, 국내 보안 컴플라이언스 및 개인정보 국외 이전 심사에서 걸립니다. 오픈 가중치 모델이 꼭 필요하다면 국내 클라우드나 자체 GPU 서버 호스팅을 써야 합니다.</li>
+<li><strong>실시간 챗봇에 Gemini 4 Carbon을 기본 모델로 묶어두려는 경우:</strong> 12월 1일부터 출력 단가가 $20.00로 올랐고 내부 사고 토큰까지 출력으로 과금됩니다. 단순 질의응답에 Carbon을 쓰면 응답 속도와 비용이 모두 악화되므로 질문 난이도에 따라 Gemini 3.8 Flash나 Hydrogen으로 분기하세요.</li>
+<li><strong>20만 토큰짜리 RAG 컨텍스트를 매번 Claude Haiku 5.5에 밀어 넣는 경우:</strong> 10만 토큰 초과 시 단가가 5배($0.50/$2.50)로 뛰면서 3.8 Flash($0.75/$3.75)나 Hydrogen과의 가격 우위가 거의 사라집니다. Haiku 5.5는 반드시 100K 이하 짧은 요청에만 쓰세요.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-캐싱-최적화-세팅">4. 월간 실비용 시뮬레이션과 캐싱 최적화 세팅</h2>
+<h3 id="월간-중형-saas-워크로드-입력-5000만-토큰--캐시-히트-80--출력-1000만-토큰-실비용-비교">월간 중형 SaaS 워크로드 (입력 5,000만 토큰 · 캐시 히트 80% · 출력 1,000만 토큰) 실비용 비교</h3>
+<p>실제 운영 중인 AI 어시스턴트 서비스가 한 달에 입력 5,000만 토큰(신규 입력 1,000만 + 캐시 적중 4,000만, 요청당 20K 미만 단문 기준)과 출력 1,000만 토큰을 처리한다고 가정한 월간 API 청구액입니다. <em>(※ 2026년 12월 초 매매기준율 약 1,322원/달러 기준 환산, 캐시 쓰기 할증 미포함 순수 읽기 기준)</em></p>
+<table><thead><tr><th style="text-align:left">모델 (실행 조건)</th><th style="text-align:left">신규 입력 + 캐시 읽기</th><th style="text-align:left">출력 비용 (10M)</th><th style="text-align:left">월 예상 청구액 (USD / 원화)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>GPT-6.2 Sol</strong> (캐시 미적용 비교)</td><td style="text-align:left">$100.00 + $0</td><td style="text-align:left">$100.00</td><td style="text-align:left"><strong>$200.00</strong> (약 26.4만 원)</td></tr><tr><td style="text-align:left"><strong>GPT-6.2 Sol</strong> / <strong>Claude Sonnet 5.5</strong></td><td style="text-align:left">$20.00 + $4.00</td><td style="text-align:left">$100.00</td><td style="text-align:left"><strong>$124.00</strong> (약 16.4만 원)</td></tr><tr><td style="text-align:left"><strong>Claude Sonnet 5.5</strong> (Batch 50% 적용)</td><td style="text-align:left">$10.00 + $2.00</td><td style="text-align:left">$50.00</td><td style="text-align:left"><strong>$62.00</strong> (약 8.2만 원)</td></tr><tr><td style="text-align:left"><strong>Gemini 4 Carbon</strong> (12월 정상가)</td><td style="text-align:left">$40.00 + $8.00</td><td style="text-align:left">$200.00</td><td style="text-align:left"><strong>$248.00</strong> (약 32.8만 원)</td></tr><tr><td style="text-align:left"><strong>Gemini 4 Hydrogen</strong></td><td style="text-align:left">$15.00 + $3.00</td><td style="text-align:left">$75.00</td><td style="text-align:left"><strong>$93.00</strong> (약 12.3만 원)</td></tr><tr><td style="text-align:left"><strong>Gemini 3.8 Flash</strong> (12월 연말 특가)</td><td style="text-align:left">$7.50 + $3.00</td><td style="text-align:left">$37.50</td><td style="text-align:left"><strong>$48.00</strong> (약 6.3만 원)</td></tr><tr><td style="text-align:left"><strong>DeepSeek-V4-Pro</strong> (한국 낮 피크 vs 비피크)</td><td style="text-align:left">피크 $14.96 / 비피크 $7.48</td><td style="text-align:left">피크 $39.60 / 비피크 $19.80</td><td style="text-align:left"><strong>피크 $54.56</strong> (7.2만) / <strong>비피크 $27.28</strong> (3.6만)</td></tr><tr><td style="text-align:left"><strong>GPT-6 Luna</strong> / <strong>Claude Haiku 5.5</strong> (≤100K)</td><td style="text-align:left">$1.00 + $0.40</td><td style="text-align:left">$5.00</td><td style="text-align:left"><strong>$6.40</strong> (약 8,500원)</td></tr></tbody></table>
+<p>표에서 확인되듯 GPT-6.2 Sol에서 **캐시 히트율 80%**만 확보해도 월 비용이 $200에서 $124로 <strong>38% 절감</strong>됩니다. 반대로 같은 캐싱을 적용해도 플래그십인 Gemini 4 Carbon($248)과 경량형 GPT-6 Luna($6.40) 사이에는 <strong>38.7배</strong>의 비용 차이가 발생합니다.</p>
+<h3 id="캐시-적중률-0--90로-바꾸는-프롬프트-순서-before--after">캐시 적중률 0% → 90%로 바꾸는 프롬프트 순서 Before / After</h3>
+<p>프롬프트 캐싱이 실무에서 전혀 작동하지 않는 가장 흔한 원인은 <strong>시스템 프롬프트 맨 앞에 <code>현재 시각</code>, <code>사용자 ID</code>, <code>세션 UUID</code></strong>를 넣어 매 요청마다 접두사(Prefix) 해시가 깨지기 때문입니다. 정적 지침과 도구 정의를 최상단에 고정하고, 가변 데이터는 맨 마지막 메시지 블록으로 내려야 합니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="json"><code><span class="line"><span style="color:#8B949E">// [Before — 매 요청마다 현재 시각이 달라져 캐시가 100% 깨지는 구조]</span></span>
+<span class="line"><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#7EE787">  &quot;model&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;claude-sonnet-5-5&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#7EE787">  &quot;system&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;현재 시각: 2026-12-06T09:15:22Z. 사용자: user_9812.</span><span style="color:#FF7B72">\n</span><span style="color:#A5D6FF">당신은 사내 정책 Q&amp;A 봇입니다.</span><span style="color:#FF7B72">\n</span><span style="color:#A5D6FF">[5,000토큰 분량의 사내 규정 문서...]&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E">// [After — 정적 시스템 문서에 cache_control을 걸고 가변 값을 user 메시지로 분리]</span></span>
+<span class="line"><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#7EE787">  &quot;model&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;claude-sonnet-5-5&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#7EE787">  &quot;system&quot;</span><span style="color:#E6EDF3">: [</span></span>
+<span class="line"><span style="color:#E6EDF3">    {</span></span>
+<span class="line"><span style="color:#7EE787">      &quot;type&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;text&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#7EE787">      &quot;text&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;당신은 사내 정책 Q&amp;A 봇입니다.</span><span style="color:#FF7B72">\n</span><span style="color:#A5D6FF">[5,000토큰 분량의 사내 규정 문서...]&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#7EE787">      &quot;cache_control&quot;</span><span style="color:#E6EDF3">: { </span><span style="color:#7EE787">&quot;type&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;ephemeral&quot;</span><span style="color:#E6EDF3"> }</span></span>
+<span class="line"><span style="color:#E6EDF3">    }</span></span>
+<span class="line"><span style="color:#E6EDF3">  ],</span></span>
+<span class="line"><span style="color:#7EE787">  &quot;messages&quot;</span><span style="color:#E6EDF3">: [</span></span>
+<span class="line"><span style="color:#E6EDF3">    {</span></span>
+<span class="line"><span style="color:#7EE787">      &quot;role&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;user&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#7EE787">      &quot;content&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;요청 시각: 2026-12-06T09:15:22Z | 사용자: user_9812</span><span style="color:#FF7B72">\n</span><span style="color:#A5D6FF">질문: 연차 이월 규정을 요약해 주세요.&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    }</span></span>
+<span class="line"><span style="color:#E6EDF3">  ]</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span></code></pre>
+<h3 id="api-실무-도입-시-가장-자주-막히는-트러블슈팅-3가지">API 실무 도입 시 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>1,024토큰 미만 프롬프트에서 캐싱 할인이 전혀 잡히지 않을 때:</strong> OpenAI 자동 캐싱과 Anthropic 프롬프트 캐싱은 모두 최소 접두사 길이(기본 1,024토큰, 일부 모델 2,048토큰)를 넘겨야 동작합니다. 시스템 프롬프트가 600토큰 수준으로 짧다면 Few-shot 예시나 JSON 출력 스키마 명세를 상단 시스템 블록에 합쳐 1,200토큰 이상으로 맞추세요.</li>
+<li><strong>DeepSeek API 청구액이 문서의 2배로 나올 때:</strong> 한국 평일 근무 시간(오전 10시~오후 1시, 오후 3시~7시 KST)은 DeepSeek의 피크 시간(UTC 01~04, 06~10시)과 정확히 겹칩니다. 사내 야간 리포트 생성이나 대량 번역 크론잡은 <strong>오후 7시 이후 또는 오후 1~3시(점심 비피크 구간)</strong>로 스케줄링하면 즉시 50% 단가가 적용됩니다.</li>
+<li><strong>Gemini 4 Carbon/Argon 도입 후 출력 토큰이 예상보다 3배 넘게 찍힐 때:</strong> 추론(Thinking) 과정에 쓰인 내부 토큰이 출력 단가($20.00/1M)에 그대로 합산되기 때문입니다. <code>max_output_tokens</code>나 사고 예산(<code>thinking</code> 수준)을 제한하지 않고 일반 요약·JSON 추출까지 플래그십으로 보내면 비용이 급증하므로, 라우터 계층에서 단순 작업은 Gemini 3.8 Flash 또는 Hydrogen으로 분리해야 합니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 6일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://openai.com/api/pricing" target="_blank" rel="noopener noreferrer">OpenAI 공식 API 가격표 및 프롬프트 캐싱·배치 안내 (openai.com/api/pricing)</a></li>
+<li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude 공식 API 가격표 · Prompt Caching · Message Batches 문서 (claude.com/pricing)</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini Developer API 공식 요금표 (ai.google.dev/gemini-api/docs/pricing)</a></li>
+<li><a href="https://api-docs.deepseek.com/quick_start/pricing/" target="_blank" rel="noopener noreferrer">DeepSeek 공식 API 가격 및 피크·비피크 시간표 문서 (api-docs.deepseek.com)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Claude 5.5 API에서 프롬프트 캐싱(Prompt Caching)과 배치 API(50% 할인)를 동시에 중복 적용할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">네, Anthropic 공식 요금 정책상 Message Batches API의 50% 할인은 프롬프트 캐싱 할인과 직접 중복(Stack) 적용됩니다. 대용량 시스템 프롬프트나 코드베이스를 캐싱한 상태로 24시간 비동기 배치 요청을 보내면 캐시 읽기 단가($0.10/MTok)에 배치 할인이 얹혀 대량 문서 분류·평가 비용을 극단적으로 낮출 수 있습니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Gemini 4 Carbon과 Argon API를 Google AI Studio 무료 티어로 프로덕션 테스트에 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, Gemini 4 Carbon과 Argon은 무료 티어 제공 대상에서 제외되어 유료 결제(Paid Tier) 계정에서만 호출할 수 있으며 사고(Thinking) 토큰까지 출력 단가($20.00/1M)에 합산 청구됩니다. 무료 티어로 개발·프로토타입을 테스트하려면 Gemini 4 Hydrogen이나 하위 Flash 라인업을 사용하되, 무료 티어 전송 데이터는 구글 모델 개선에 활용될 수 있음을 유의해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. 커뮤니티에 도는 Claude Opus 5.6, GPT-6.5, DeepSeek V5를 지금 공식 API 엔드포인트로 호출할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. 2026년 12월 6일 기준 세 모델 모두 공식 API ID나 가격표가 공개되지 않은 미출시 루머·테스트 단계이며, 현재 프로덕션에서 호출할 수 있는 공식 최신 모델은 Claude Opus 5.5, GPT-6.2 Astra·Sol, DeepSeek-V4-Pro 및 V4.1-Flash입니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/LLMAPI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LLMAPI</a><a href="/specnote/tags/GPT62/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#GPT62</a><a href="/specnote/tags/Claude55/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Claude55</a><a href="/specnote/tags/Gemini4/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Gemini4</a><a href="/specnote/tags/DeepSeekV4/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#DeepSeekV4</a><a href="/specnote/tags/%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%BA%90%EC%8B%B1/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#프롬프트캐싱</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-llm-api-청구서가-뛰는-4가지-구조적-이유" data-toc-link="1-원리부터-짚기-llm-api-청구서가-뛰는-4가지-구조적-이유" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: LLM API 청구서가 뛰는 4가지 구조적 이유</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-주요-llm-api-4사-정밀-비교" data-toc-link="2-2026년-12월-주요-llm-api-4사-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 주요 LLM API 4사 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-openai-gpt-62-astra--gpt-62-sol--gpt-6-luna" data-toc-link="1-openai-gpt-62-astra--gpt-62-sol--gpt-6-luna" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. OpenAI (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6 Luna)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-anthropic-claude-opus-55--sonnet-55--haiku-55" data-toc-link="2-anthropic-claude-opus-55--sonnet-55--haiku-55" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Anthropic (Claude Opus 5.5 · Sonnet 5.5 · Haiku 5.5)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-google-gemini-gemini-4-carbonargonneonhydrogen--38-flash" data-toc-link="3-google-gemini-gemini-4-carbonargonneonhydrogen--38-flash" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Google Gemini (Gemini 4 Carbon·Argon·Neon·Hydrogen · 3.8 Flash)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-deepseek-deepseek-v4-pro--deepseek-v41-flash" data-toc-link="4-deepseek-deepseek-v4-pro--deepseek-v41-flash" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. DeepSeek (DeepSeek-V4-Pro · DeepSeek-V4.1-Flash)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-link="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-해당-api를-선택하지-마세요" data-toc-link="이럴-땐-해당-api를-선택하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 해당 API를 선택하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-캐싱-최적화-세팅" data-toc-link="4-월간-실비용-시뮬레이션과-캐싱-최적화-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 캐싱 최적화 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월간-중형-saas-워크로드-입력-5000만-토큰--캐시-히트-80--출력-1000만-토큰-실비용-비교" data-toc-link="월간-중형-saas-워크로드-입력-5000만-토큰--캐시-히트-80--출력-1000만-토큰-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월간 중형 SaaS 워크로드 (입력 5,000만 토큰 · 캐시 히트 80% · 출력 1,000만 토큰) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#캐시-적중률-0--90로-바꾸는-프롬프트-순서-before--after" data-toc-link="캐시-적중률-0--90로-바꾸는-프롬프트-순서-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">캐시 적중률 0% → 90%로 바꾸는 프롬프트 순서 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#api-실무-도입-시-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="api-실무-도입-시-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">API 실무 도입 시 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-app-builders-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-app-builders-comparison.svg" alt="2026년 12월 Lovable, Bolt.new, Vercel v0, Replit Agent 요금제·과금·런타임 한계 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">15분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-app-builders-comparison/">2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-05T00:00:00.000Z">2026년 12월 5일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI앱빌더</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#바이브코딩</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-local-llm-ollama-setup-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-local-llm-ollama-setup-guide.svg" alt="로컬 LLM 동작 원리와 맥북 vs NVIDIA 메모리 구조 및 오픈모델 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">11분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-local-llm-ollama-setup-guide/">2026 로컬 LLM 완벽 가이드: 개념·양자화 원리·맥북을 추천하는 이유·5대 오픈모델 비교</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">로컬 LLM이 무엇인지(클라우드 AI와의 차이, 4비트 양자화 원리)부터 왜 맥북 통합 메모리를 추천하는지(NVIDIA VRAM 비교), Qwen3·EXAONE 3.5·DeepSeek-R1·Gemma 3·Llama 3.3 성능 비교와 Ollama 트러블슈팅까지 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-25T00:00:00.000Z">2026년 11월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#로컬LLM</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Ollama</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vibe-coding-beginner-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vibe-coding-beginner-guide.svg" alt="바이브 코딩과 노코드 차이 및 5단계 무료 배포 로드맵 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">6분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vibe-coding-beginner-guide/">바이브 코딩(Vibe Coding) 심층 로드맵: 노코드와의 차이·툴 선택·무료 배포와 보안 한계</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">바이브 코딩이 기존 노코드(버블·아임웹)와 어떻게 다른지, 브라우저형(Lovable·Bolt·v0)에서 Cursor·Claude Code로 넘어가는 타이밍, 복사해 쓰는 1페이지 PRD와 무료 호스팅 한도까지 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-25T00:00:00.000Z">2026년 11월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#바이브코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코딩</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-app-builders-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계 | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계 | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-app-builders-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-app-builders-comparison.svg"><meta property="article:published_time" content="2026-12-05T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-05T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계 | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-app-builders-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계","description":"2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-app-builders-comparison.svg"],"datePublished":"2026-12-05T00:00:00.000Z","dateModified":"2026-12-05T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-app-builders-comparison/"},"keywords":"AI앱빌더, 바이브코딩, Lovable, Bolt, v0, ReplitAgent"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-app-builders-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Lovable이나 Bolt.new 무료 크레딧을 다 쓰면 그동안 만든 웹앱 소스코드도 사라지나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, GitHub 양방향 동기화나 코드 다운로드를 미리 켜두면 소스코드는 사라지지 않고 본인 GitHub 저장소에 그대로 남습니다. 특히 Lovable은 무료 플랜부터 GitHub Sync를 지원하므로, 첫 화면 프로토타입이 뜨자마자 저장소를 연결해 두면 크레딧이 바닥나도 Cursor나 VS Code에서 이어서 개발할 수 있습니다."}},{"@type":"Question","name":"Vercel v0 Plus(월 $30)를 구독하면 만든 Next.js 웹앱의 상업적 호스팅과 트래픽 비용까지 해결되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, v0 구독 크레딧은 AI 코드 생성과 샌드박스 추론에만 쓰이며 프로덕션 호스팅 트래픽은 별도 Vercel 플랜 규정을 따릅니다. 수익화 서비스를 정식 운영하려면 Vercel Pro 호스팅 요금이나 Cloudflare Pages 같은 별도 배포 환경의 상업적 이용 조건을 반드시 분리해 확인해야 합니다."}},{"@type":"Question","name":"Replit Agent는 에러가 나도 브라우저까지 열어 직접 고쳐주는데, 월 $20 Core만으로 끝까지 운영할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"목적에 따라 다릅니다. 간단한 사내 툴이나 소규모 MVP 제작까지는 Core 플랜에 포함된 월 $20 사용 크레딧으로 버틸 수 있지만, 복잡한 디버깅 루프나 상시 배포(Autoscale·DB 스토리지)가 겹치면 초과분부터 종량제(Pay-as-you-go)가 즉시 청구되므로 사용량 상한 알림을 꼭 걸어둬야 합니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-05T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 5일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 5일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 15분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 앱 빌더 비교: Lovable·Bolt·v0·Replit 요금제·과금·한계</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 Lovable·Bolt.new·Vercel v0·Replit Agent의 공식 요금제, 크레딧·토큰·노력도 과금 원리, DB·런타임 한계와 MVP 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-app-builders-comparison.svg" alt="2026년 12월 Lovable, Bolt.new, Vercel v0, Replit Agent 요금제·과금·런타임 한계 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>2026년 12월 기준 AI 앱 빌더 4종은 월 $20~$30의 첫인상과 달리 과금 단위가 완전히 다릅니다. Lovable Pro(월 $25)는 복잡도 가중 크레딧 100개(팀원 무료 공유), Bolt.new Pro(월 $25)는 월 1,000만 토큰, Vercel v0 Plus(월 $30)는 모델별 토큰 차감($20 구형 Premium 신규 종료), Replit Core(월 $20)는 작업 난이도별 노력도(Effort) 크레딧을 씁니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>런타임 구조가 프로덕션 한계를 결정합니다. Bolt.new는 브라우저 내 WebContainer(힙 메모리 1~2GB 상한)라 대용량 파일이나 네이티브 바이너리를 못 돌리고, Supabase 무료 연동 시 7일 비활성 자동 중단에 걸릴 수 있습니다. 반면 Replit Agent는 클라우드 리눅스 VM과 내장 PostgreSQL 위에서 최대 200분 자율 브라우저 테스트까지 수행합니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>실제 MVP를 만들고 기능 수정을 40회 이상 반복하면 코드량이 커진 후반부에서 비용 격차가 벌어집니다. GitHub 양방향 동기화를 켜고 사소한 UI 수정을 로컬 에디터(Cursor·Claude Code)로 빼내면 브라우저 빌더 월 구독료를 $20~$25 선에서 방어할 수 있습니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-실행-환경과-과금-단위가-왜-중요한가" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 실행 환경과 과금 단위가 왜 중요한가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-앱-빌더-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 앱 빌더 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-lovable" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. Lovable</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-boltnew-v2" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Bolt.new (v2)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-vercel-v0" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Vercel v0</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-replit-agent-agent-3" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Replit Agent (Agent 3)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-구독을-결제하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 구독을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-크레딧-절약-실전-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 크레딧 절약 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#중급-saas-mvp-1건-구축-초기-뼈대--기능-수정-40회--db-연동-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">중급 SaaS MVP 1건 구축 (초기 뼈대 + 기능 수정 40회 + DB 연동) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#크레딧과-토큰을-70-아끼는-프롬프트-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">크레딧과 토큰을 70% 아끼는 프롬프트 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>“월 $25면 풀스택 웹앱을 끝까지 만들겠지”라고 생각하고 결제했다가, 파일이 20개쯤 늘어난 후반부에서 버튼 위치 하나 고치려다 하루 할당량을 통째로 태우는 경우가 흔합니다. AI 앱 빌더는 코드가 커질수록 매 요청마다 읽어야 할 문맥이 눈덩이처럼 불어나기 때문입니다.</p>
+<p>이 글에서는 <strong>2026년 12월 5일 기준 공식 요금표와 기술 문서</strong>를 바탕으로 <strong>Lovable, Bolt.new, Vercel v0, Replit Agent</strong> 4종의 실행 아키텍처, 과금 단위 함정, DB·배포 제약, MVP 제작 실비용과 크레딧 절약 세팅까지 비교했습니다.</p>
+<h2 id="1-원리부터-짚기-실행-환경과-과금-단위가-왜-중요한가">1. 원리부터 짚기: 실행 환경과 과금 단위가 왜 중요한가</h2>
+<p>브라우저에서 자연어로 앱을 만들어주는 4개 도구는 겉보기에 비슷해 보여도, 코드를 실행하는 엔진과 돈을 계산하는 방식이 전혀 다릅니다. 이 두 축을 모르고 시작하면 프로토타입 이후 단계에서 반드시 비용이나 기능의 벽에 부딪힙니다.</p>
+<ul>
+<li><strong>실행 아키텍처의 차이:</strong> <strong>Bolt.new</strong>는 내 PC 브라우저 탭 안에서 WebAssembly로 Node.js를 돌리는 <strong>WebContainer</strong> 구조라 반응이 즉각적이지만 브라우저 메모리(보통 1~2GB 힙 상한)와 시스템 바이너리 제약을 받습니다. <strong>Lovable</strong>과 <strong>v0</strong>는 클라우드 샌드박스에서 React·Next.js 빌드를 돌리며 GitHub PR·브랜치 동기화에 초점을 맞췄고, <strong>Replit Agent</strong>는 실제 클라우드 리눅스 VM과 관리형 PostgreSQL을 통째로 띄워 백엔드·스크래핑·백그라운드 작업까지 처리합니다.</li>
+<li><strong>과금 단위 3갈래 (크레딧 vs 토큰 vs 노력도):</strong> <strong>Bolt.new</strong>와 <strong>v0</strong>는 입력·출력 토큰량에 비례해 비용이 빠지므로 채팅 기록이 길어지거나 파일이 많아지면 같은 수정 지시도 비싸집니다. <strong>Lovable</strong>은 Plan 모드(회당 1크레딧)와 작업 복잡도에 따라 0.5크레딧 미만부터 수 크레딧까지 가변 차감하는 방식을 쓰며, <strong>Replit Agent</strong>는 Free 모드로 가벼운 수정은 무료 처리하되 복잡한 다중 파일 작업은 완료 체크포인트 단위로 노력도(Effort-based) 금액을 매깁니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 핵심 변동: v0 $20 플랜 종료 · Bolt WebContainer 메모리 · Replit 노력도 과금</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) Vercel v0 $20 Premium 신규 가입 종료:</strong> 기존 월 $20 플랜은 단종(Sunset)되었으며, 현재 신규 개인·팀 유료 진입선은 월 $30 Plus 플랜(월 $30 크레딧 + 일 $2 로그인 크레딧)입니다.<br/>
+<strong>2) Bolt.new + Supabase 무료 티어 7일 멈춤 주의:</strong> Bolt Cloud 기본 DB 대신 외부 Supabase 무료 플랜으로 이전(Claim)하면 1주일간 활동이 없을 때 DB가 자동 Pause되어 라이브 서비스가 끊길 수 있습니다.<br/>
+<strong>3) Replit Agent 자율 브라우저 루프 양날의 검:</strong> 최대 200분간 스스로 프리뷰 브라우저를 클릭해 버그를 고치는 대신, 한 번의 대형 체크포인트에 수 달러가 한꺼번에 빠질 수 있어 지출 상한(Spending Cap) 설정이 필수입니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-앱-빌더-4종-정밀-비교">2. 2026년 12월 AI 앱 빌더 4종 정밀 비교</h2>
+<p>네 서비스의 최신 공식 요금제, 무료 플랜 제한, 과금 방식, 내장 DB·런타임, 크레딧 이월 규정을 5개 핵심 항목으로 비교했습니다. 브라우저 빌더와 PC 설치형 에디터의 전환 타이밍이 궁금하다면 <a href="/specnote/posts/2026-vibe-coding-beginner-guide/">바이브 코딩 심층 로드맵</a>을 함께 참고하세요.</p>
+<table><thead><tr><th style="text-align:left">서비스 (대표 엔진)</th><th style="text-align:left">무료 플랜 한도</th><th style="text-align:left">주력 유료 요금 (월/연)</th><th style="text-align:left">과금 기준 · 이월 규정</th><th style="text-align:left">백엔드 DB · 배포 특성</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Lovable</strong><br/>(Lovable Cloud · Visual Edits)</td><td style="text-align:left">일 5크레딧 (월 30 상한)<br/>공개 배포 · 이월 불가</td><td style="text-align:left"><strong>Pro $25</strong> (연 $21)<br/><strong>Business $50</strong> (연 $42)</td><td style="text-align:left">100크레딧~ (복잡도 가중)<br/><strong>2개월 이월 · 좌석 추가 $0</strong></td><td style="text-align:left">Supabase 기반 내장 Cloud<br/>전 플랜 양방향 GitHub Sync</td></tr><tr><td style="text-align:left"><strong>Bolt.new</strong><br/>(v2 · StackBlitz WebContainer)</td><td style="text-align:left">월 100만 토큰 (일 30만)<br/><code>bolt.host</code> 배지 노출</td><td style="text-align:left"><strong>Pro $25</strong> (1,000만 토큰)<br/><strong>Teams $30/인</strong></td><td style="text-align:left">코드 문맥 포함 토큰 차감<br/><strong>Pro 1개월 이월</strong> (인당 과금)</td><td style="text-align:left">Bolt Database · Supabase<br/>브라우저 1~2GB 메모리 제한</td></tr><tr><td style="text-align:left"><strong>Vercel v0</strong><br/>(Mini · Pro · Max · Max Fast)</td><td style="text-align:left">일회성 $5 크레딧<br/><strong>일 7메시지 상한</strong></td><td style="text-align:left"><strong>Plus $30/인</strong> (구 $20 종료)<br/><strong>Business $100/인</strong></td><td style="text-align:left">모델별 1M 토큰 단가 차감<br/><strong>65일 이월</strong> (+일 $2 로그인)</td><td style="text-align:left">Next.js · shadcn/ui 최적화<br/>Vercel PR 배포 (호스팅 별도)</td></tr><tr><td style="text-align:left"><strong>Replit Agent</strong><br/>(Agent 3 · 자율 브라우저 테스트)</td><td style="text-align:left">일일 제한 Agent 크레딧<br/>앱 1개 (배지 노출)</td><td style="text-align:left"><strong>Core $20</strong> (연 $18)<br/><strong>Pro $100</strong> (연 $90)</td><td style="text-align:left">Free 모드 + 노력도 체크포인트<br/><strong>Pro 최대 2개월 이월</strong></td><td style="text-align:left">클라우드 리눅스 VM · 내장 PG<br/>Autoscale · Reserved VM</td></tr></tbody></table>
+<p><em>(※ 환율 참고: 2026년 12월 초 매매기준율 약 1,320~1,328원/달러 기준 월 $20은 약 2.65만 원, $25는 약 3.31만 원, $30은 약 3.97만 원 수준이며 해외결제 수수료에 따라 체감액이 달라집니다.)</em></p>
+<h3 id="1-lovable">1. Lovable</h3>
+<p>비개발자와 기획자가 깔끔한 React 웹앱과 로그인·결제 골격을 가장 짧은 시간 안에 띄우는 데 강점이 있습니다. 내부적으로 오픈소스 Supabase 스택 위에 올린 <strong>Lovable Cloud</strong>를 제공해, 별도 DB 계정을 파지 않아도 회원 인증·Postgres 테이블·파일 스토리지·Edge Function까지 한 번에 엮어 줍니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 요금제가 사용자 수(Seat)가 아니라 <strong>워크스페이스 크레딧 풀 기준</strong>이라 팀원을 초대해도 추가 비용이 붙지 않으며, 유료 Pro(월 $25) 이상부터 미사용 일반 크레딧이 최대 2개월간 이월됩니다.</li>
+<li><strong>비용 감각:</strong> Plan 모드는 메시지당 1크레딧, 단순 텍스트·스타일 수정은 0.5크레딧 안팎으로 빠집니다. 인증된 학생·교사는 무료 플랜 상태에서 학술 이메일 인증 시 <strong>Pro 100크레딧 플랜을 12개월간 50% 할인</strong>받을 수 있습니다.</li>
+<li><strong>주의할 제약:</strong> Lovable Cloud를 쓰면 앱 런타임과 AI 기능 호출 비용까지 하나의 크레딧 풀에서 빠져나갑니다. 잔액이 0이 되면 새 기능 수정뿐 아니라 배포된 앱의 내부 Cloud 기능도 일시 중단될 수 있으므로, 트래픽이 붙는 서비스는 외부 Supabase 프로젝트로 분리하는 편이 안전합니다.</li>
+</ul>
+<h3 id="2-boltnew-v2">2. Bolt.new (v2)</h3>
+<p>StackBlitz의 브라우저 실행 기술인 <strong>WebContainer</strong>를 탑재해, 별도 서버 프로비저닝 대기 없이 프롬프트 직후 브라우저 안에서 Vite·React·Node.js 코드를 실행하고 파일을 직접 수정할 수 있습니다. 2026년 기준 자체 <strong>Bolt Database</strong>와 보안 감사(Security Audit) 탭을 기본 제공해 초기 프로토타입 속도가 빠릅니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 브라우저 탭에서 파일 트리와 터미널을 바로 만질 수 있어, 코드 구조를 보며 직접 고치고 싶은 사용자에게 진입 장벽이 낮습니다. Pro($25)부터 일일 30만 토큰 상한이 풀리고 월 1,000만 토큰(최대 1개월 이월)이 주어집니다.</li>
+<li><strong>비용 감각:</strong> 100만 토큰(Free)은 작은 랜딩페이지 1~2개를 만지기엔 충분하지만, 파일이 30개를 넘어가는 풀스택 앱에서 디버깅 루프를 돌리면 며칠 만에 소진됩니다. 팀 플랜은 좌석당 $30(인당 1,000만 토큰)으로 계산됩니다.</li>
+<li><strong>주의할 제약:</strong> WebContainer는 브라우저 메모리 상한(1~2GB) 안에서 WebAssembly로 돌아가므로 대용량 미디어·무거운 npm 패키지·C/C++ 네이티브 바이너리가 얽히면 브라우저가 멈춥니다. 또한 Next.js 서버 사이드 복합 구성이나 Supabase 무료 플랜 자동 Pause 이슈도 자주 겪는 함정입니다.</li>
+</ul>
+
+<h3 id="3-vercel-v0">3. Vercel v0</h3>
+<p>Next.js와 Tailwind CSS, shadcn/ui를 만든 Vercel이 직접 운영하는 만큼, 프론트엔드 컴포넌트의 디자인 완성도와 반응형 레이아웃 품질이 가장 균일합니다. 2026년 들어 작업을 난이도에 따라 4개 모델(v0 Mini·v0 Pro·v0 Max·v0 Max Fast)로 라우팅해 단가를 세분화했습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <strong>Design Mode</strong>에서 여백·색상·타이포를 클릭으로 미세 조정할 수 있고, GitHub 브랜치에 바로 Pull Request를 올려주며 Vercel 프리뷰 URL을 즉시 생성합니다. 캐시 히트 시 입력 토큰 단가가 v0 Mini $0.01/1M, v0 Pro $0.10/1M 수준으로 95%까지 내려갑니다.</li>
+<li><strong>비용 감각:</strong> 기존 $20 Premium 플랜이 단종되면서 <strong>Plus(월 $30)</strong>가 주력이 되었습니다. Plus와 Business($100) 모두 월 $30 크레딧(65일 이월)에 더해 매일 로그인 시 <strong>$2 무료 일일 크레딧</strong>(당일 소멸)을 얹어 주므로, 매일 조금씩 작업하면 체감 사용량이 큽니다.</li>
+<li><strong>주의할 제약:</strong> 기본 모델이 고비용인 v0 Max(입력 $4·출력 $20/1M)나 v0 Max Fast(입력 $8·출력 $40/1M)로 잡힌 상태에서 긴 채팅 스레드를 유지하면 월 $30 크레딧이 금세 녹습니다. 또한 v0 구독은 코드 생성 비용일 뿐이며, 배포 호스팅은 별도 Vercel 요금 정책을 따릅니다.</li>
+</ul>
+<h3 id="4-replit-agent-agent-3">4. Replit Agent (Agent 3)</h3>
+<p>앞선 세 도구가 프론트엔드 웹앱·React 생태계에 집중한다면, Replit Agent는 브라우저 안에 <strong>풀스펙 리눅스 클라우드 IDE와 PostgreSQL 데이터베이스</strong>를 통째로 얹고 Python·FastAPI·Node.js·크론잡까지 자율적으로 구축합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <strong>자율 브라우저 셀프 테스팅 루프</strong>가 핵심입니다. 코드를 짠 뒤 스스로 프리뷰 브라우저를 열어 버튼을 클릭하고 폼을 채워 넣으며 콘솔 에러가 없어질 때까지 최대 200분까지 연속 디버깅을 돌립니다.</li>
+<li><strong>비용 감각:</strong> <strong>Core(월 $20, 연 $18)</strong>에는 월 $20 상당의 사용 크레딧이 포함되며, 단순 작업은 할당량을 쓰지 않는 Free 모드로 처리할 수 있습니다. 병렬 에이전트와 2배 빠른 <strong>Turbo Mode</strong>, 28일 DB 복구가 필요하면 <strong>Pro(월 $100)</strong>로 올라갑니다.</li>
+<li><strong>주의할 제약:</strong> Power나 Max 모드에서 복잡한 백엔드 수정과 브라우저 자가 테스트가 여러 번 돌면 단일 체크포인트에서 수 달러가 한 번에 차감됩니다. 월 크레딧 소진 후에는 종량제로 넘어가므로 예상치 못한 과금을 막기 위해 결제 한도를 미리 잠가둬야 합니다.</li>
+</ul>
+<h2 id="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</h2>
+<p>네 가지 툴 중 하나를 고를 때는 화려한 데모 영상보다 <strong>“백엔드 로직 복잡도, 로컬 에디터(Cursor) 병행 여부, 팀 협업 과금 방식”</strong>을 먼저 따져야 합니다. 코드 에디터 단계로의 전환이나 Cursor·Claude Code 비교는 <a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 심층 비교</a>에서 이어서 확인할 수 있습니다.</p>
+<ol>
+<li><strong>비개발자 · 1인 창업가 · 고객 검증용 SaaS MVP 제작 → Lovable Pro (월 $25)</strong>
+Supabase 기반 인증·결제·DB 스키마 연결이 가장 매끄럽고, 팀원이나 디자이너를 초대해도 좌석 추가 비용이 들지 않습니다. 1차 MVP를 띄운 뒤 GitHub Sync로 코드를 꺼내두기에도 가장 깔끔합니다.</li>
+<li><strong>UI 디자이너 · 프론트엔드 개발자 · Next.js 대시보드 구축 → Vercel v0 Plus (월 $30)</strong>
+shadcn/ui와 Tailwind 기반 화면 밀도가 가장 높고 Design Mode로 픽셀 단위 수정이 편합니다. 매일 접속해 받는 $2 일일 크레딧을 쪼개 쓰면서 간단한 UI 변형은 v0 Mini로 돌리면 비용 효율이 올라갑니다.</li>
+<li><strong>자체 Python 백엔드 · 크롤링 · 텔레그램 봇 · 상시 서버 필요 → Replit Core (월 $20) 또는 Pro ($100)</strong>
+프론트엔드만으로는 불가능한 백그라운드 워커, 스케줄러, PostgreSQL 데이터 파이프라인까지 한 환경에서 끝내야 할 때 대안이 없습니다.</li>
+<li><strong>기획자·개발자 혼합 · 브라우저에서 코드 직접 보며 빠른 웹앱 프로토타입 → Bolt.new Pro (월 $25)</strong>
+설치 없이 Node.js 런타임 콘솔을 열어가며 Vite 기반 웹앱을 10분 만에 조립해 테스트하는 용도에 맞습니다. 단, 코드가 커지면 GitHub로 내려받아 로컬 IDE로 옮기는 타이밍을 빠르게 잡아야 합니다.</li>
+<li><strong>대학생·입문자 · 월 0원으로 포트폴리오 정적 웹앱만 제작 → Lovable Free + GitHub Sync + Cursor</strong>
+무료 일일 크레딧(일 5개·월 30개)으로 첫 화면 뼈대만 세우고, 즉시 GitHub 저장소에 연결해 무료 호스팅(Cloudflare Pages)과 로컬 무료·저가 코딩 툴로 넘어가면 구독료를 아낄 수 있습니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-구독을-결제하지-마세요">이럴 땐 유료 구독을 결제하지 마세요</h3>
+<ul>
+<li><strong>예약·결제·배송·재고 관리까지 오늘 당장 운영할 쇼핑몰이 필요한 경우:</strong> AI 앱 빌더로 결제 모듈과 관리자 페이지를 직접 짜면 보안(RLS 누락·API 키 노출)과 정산 유지보수 부담이 큽니다. 아임웹·카페24 같은 검증된 국내 SaaS가 훨씬 안전합니다.</li>
+<li><strong>이미 Cursor·Claude Code를 능숙하게 쓰고 있는데 단순 코드 생성용으로 Bolt/v0를 추가 결제하려는 경우:</strong> 로컬 IDE가 이미 있다면 브라우저 빌더는 초기 UI 시안 1~2개 뽑는 무료 티어로만 쓰고, 본 개발은 로컬 에디터에서 진행하는 편이 컨텍스트 비용이 훨씬 저렴합니다.</li>
+<li><strong>대용량 영상·이미지 처리나 파이썬 데이터 분석 앱을 Bolt.new Pro로 돌리려는 경우:</strong> 브라우저 WebContainer의 1~2GB 메모리 상한과 네이티브 바이너리 제약 때문에 런타임 에러에 막힙니다. 이런 작업은 처음부터 클라우드 리눅스 VM 기반인 Replit으로 가야 합니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-크레딧-절약-실전-세팅">4. 월간 실비용 시뮬레이션과 크레딧 절약 실전 세팅</h2>
+<h3 id="중급-saas-mvp-1건-구축-초기-뼈대--기능-수정-40회--db-연동-실비용-비교">중급 SaaS MVP 1건 구축 (초기 뼈대 + 기능 수정 40회 + DB 연동) 실비용 비교</h3>
+<p>회원가입·대시보드·DB CRUD가 포함된 중간 규모(파일 25~35개) 웹앱 1건을 한 달 동안 만들고 40회 수정·디버깅한다고 가정한 체감 비용입니다. <em>(※ 2026년 12월 초 매매기준율 약 1,320원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">선택지</th><th style="text-align:left">예상 소모량 · 병목 구간</th><th style="text-align:left">예상 월 실결제 (달러 / 원화)</th><th style="text-align:left">비용 방어 핵심 팁</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Lovable Pro</strong><br/>(100크레딧 풀)</td><td style="text-align:left">초기 설계 ~20크레딧<br/>수정 40회 × 평균 1.2~1.8 = ~60크레딧</td><td style="text-align:left"><strong>$25.00</strong> (연 결제 $21)<br/>(약 <strong>33,000원</strong>)</td><td style="text-align:left">100크레딧 안에서 소화 가능<br/>잔여분 2개월 이월</td></tr><tr><td style="text-align:left"><strong>Bolt.new Pro</strong><br/>(1,000만 토큰)</td><td style="text-align:left">파일 30개 도달 후 턴당 15~25만 토큰<br/>40회 수정 + 디버깅 시 ~800~1,200만</td><td style="text-align:left"><strong>$25.00 ~ $50.00</strong><br/>(약 <strong>33,000 ~ 66,000원</strong>)</td><td style="text-align:left">디버깅 3회 연속 실패 시<br/>대화 스레드 새로 열어 토큰 절감</td></tr><tr><td style="text-align:left"><strong>Vercel v0 Plus</strong><br/>($30 + 일 $2 로그인)</td><td style="text-align:left">v0 Pro·Max 혼용 시 40회 약 $25~$40<br/>일 $2 크레딧 15일 활용 시 $30 절감</td><td style="text-align:left"><strong>$30.00</strong><br/>(약 <strong>39,600원</strong>)</td><td style="text-align:left">단순 문구·색상 수정은<br/><strong>Design Mode</strong> + v0 Mini 고정</td></tr><tr><td style="text-align:left"><strong>Replit Core → 초과</strong><br/>($20 크레딧 + 종량제)</td><td style="text-align:left">초기 구축 + 자율 브라우저 테스트 10회<br/>+ 상시 배포 시 $25~$45 소모 가능</td><td style="text-align:left"><strong>$20.00 + 초과분 $10~25</strong><br/>(약 <strong>40,000 ~ 60,000원</strong>)</td><td style="text-align:left">사소한 수정은 <strong>Free 모드</strong> 활용<br/>월 지출 상한(Spending Cap) 설정</td></tr></tbody></table>
+<h3 id="크레딧과-토큰을-70-아끼는-프롬프트-before--after">크레딧과 토큰을 70% 아끼는 프롬프트 Before / After</h3>
+<p>AI 앱 빌더에서 비용이 터지는 가장 흔한 원인은 <strong>“기능 5개를 한 문장에 섞어 넣고 에러가 나면 ‘안 돼, 고쳐줘’만 반복하는 패턴”</strong>입니다. 수정 범위를 파일 1~2개로 묶어 지시하면 토큰과 체크포인트 소모가 절반 이하로 줄어듭니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="text"><code><span class="line"><span>[Before — 전체 코드베이스를 다시 읽고 엉뚱한 파일까지 건드리는 지시]</span></span>
+<span class="line"><span>대시보드 페이지가 좀 안 예쁜 것 같아. 카드 디자인도 바꾸고, 로그인 안 했을 때</span></span>
+<span class="line"><span>막는 것도 넣고, 다크모드 토글도 추가해서 에러 없이 한 번에 고쳐줘.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>[After — 스코프·대상 파일·검증 조건을 고정해 1회 수정 크레딧을 최소화하는 지시]</span></span>
+<span class="line"><span>작업 범위: src/components/DashboardStats.tsx 파일만 수정하세요. (라우팅·Auth 파일 수정 금지)</span></span>
+<span class="line"><span>변경 내용:</span></span>
+<span class="line"><span>1) 상단 요약 카드 3개의 모바일 그리드를 grid-cols-1 sm:grid-cols-3으로 변경</span></span>
+<span class="line"><span>2) 숫자 폰트는 tabular-nums 클래스를 적용해 자릿수 정렬 고정</span></span>
+<span class="line"><span>주의: 기존 Supabase 쿼리 훅과 Props 인터페이스는 변경하지 마세요.</span></span></code></pre>
+<p>실제 프로젝트가 어느 정도 모양을 갖추면 아래 <strong>GitHub 2단계 우회 루틴</strong>을 쓰는 것이 가장 경제적입니다.</p>
+<ol>
+<li>Lovable이나 v0에서 UI와 라우팅 골격만 띄운 뒤 <strong>GitHub 저장소 동기화(Sync)</strong>를 켭니다.</li>
+<li>버튼 문구 수정, CSS 여백, 오타 교정, 환경변수 연결처럼 단순한 작업은 로컬 PC에 저장소를 <code>git clone</code> 받아 VS Code·Cursor에서 직접 고친 뒤 <code>git push</code> 합니다.</li>
+<li>Lovable과 v0는 GitHub에 올라온 커밋을 자동으로 감지해 프리뷰를 다시 빌드하며, 이때는 <strong>AI 빌더 크레딧을 1도 소모하지 않습니다</strong>.</li>
+</ol>
+<h3 id="실무에서-가장-자주-막히는-트러블슈팅-3가지">실무에서 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Bolt.new에서 “Out of Memory”나 브라우저 탭 멈춤이 반복될 때:</strong> WebContainer 힙 메모리(1~2GB)가 이미지·샘플 데이터나 무거운 패키지로 꽉 찬 상태입니다. 프로젝트 폴더 안에 수십 MB짜리 미디어 파일이나 CSV를 넣지 말고 Supabase Storage·외부 CDN URL로 분리한 뒤, 채팅 창도 새 세션을 열어 이전 대화 이력을 비우세요.</li>
+<li><strong>배포 며칠 뒤 DB 조회가 갑자기 타임아웃 날 때:</strong> Bolt.new나 Lovable에서 무료 Supabase 프로젝트에 직접 연결해 둔 경우, Supabase 무료 티어 정책상 7일간 API 요청이 뜸하면 데이터베이스가 자동 일시정지(Pause)됩니다. 실사용 서비스라면 Supabase Pro로 올리거나, 간단한 크론 핑(Healthcheck)보다 공식 유료 DB 인스턴스로 전환하는 편이 안전합니다.</li>
+<li><strong>Replit Agent가 에러 한 줄을 고치려다 혼자 30분씩 돌며 크레딧을 다 썼을 때:</strong> 자율 브라우저 테스트 루프는 편리하지만 무한 루프에 빠지면 노력도 과금이 커집니다. 작업 전 <strong>Plan 모드</strong>로 수정 계획을 먼저 검토해 범위를 쪼개고, Replit 계정 Billing 설정에서 <strong>Usage Alert 및 Spending Limit</strong>을 반드시 월 예산(예: $30)에 맞춰 고정해 두세요.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 5일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://lovable.dev/pricing" target="_blank" rel="noopener noreferrer">Lovable 공식 요금제 및 크레딧 이월 규정 안내 (lovable.dev/pricing)</a></li>
+<li><a href="https://docs.lovable.dev" target="_blank" rel="noopener noreferrer">Lovable 공식 기술 문서: Plans, Credits &amp; Lovable Cloud (docs.lovable.dev)</a></li>
+<li><a href="https://bolt.new/pricing" target="_blank" rel="noopener noreferrer">Bolt.new 공식 요금제 및 토큰 구조 안내 (bolt.new/pricing)</a></li>
+<li><a href="https://support.bolt.new" target="_blank" rel="noopener noreferrer">Bolt.new 공식 지원 문서: Bolt Database 및 Supabase 연동 (support.bolt.new)</a></li>
+<li><a href="https://v0.app/pricing" target="_blank" rel="noopener noreferrer">Vercel v0 공식 요금제 및 모델별 토큰 단가표 (v0.app/pricing)</a></li>
+<li><a href="https://replit.com/pricing" target="_blank" rel="noopener noreferrer">Replit 공식 요금제 및 노력도 기반 과금 문서 (replit.com/pricing · docs.replit.com)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Lovable이나 Bolt.new 무료 크레딧을 다 쓰면 그동안 만든 웹앱 소스코드도 사라지나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, GitHub 양방향 동기화나 코드 다운로드를 미리 켜두면 소스코드는 사라지지 않고 본인 GitHub 저장소에 그대로 남습니다. 특히 Lovable은 무료 플랜부터 GitHub Sync를 지원하므로, 첫 화면 프로토타입이 뜨자마자 저장소를 연결해 두면 크레딧이 바닥나도 Cursor나 VS Code에서 이어서 개발할 수 있습니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Vercel v0 Plus(월 $30)를 구독하면 만든 Next.js 웹앱의 상업적 호스팅과 트래픽 비용까지 해결되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, v0 구독 크레딧은 AI 코드 생성과 샌드박스 추론에만 쓰이며 프로덕션 호스팅 트래픽은 별도 Vercel 플랜 규정을 따릅니다. 수익화 서비스를 정식 운영하려면 Vercel Pro 호스팅 요금이나 Cloudflare Pages 같은 별도 배포 환경의 상업적 이용 조건을 반드시 분리해 확인해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Replit Agent는 에러가 나도 브라우저까지 열어 직접 고쳐주는데, 월 $20 Core만으로 끝까지 운영할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">목적에 따라 다릅니다. 간단한 사내 툴이나 소규모 MVP 제작까지는 Core 플랜에 포함된 월 $20 사용 크레딧으로 버틸 수 있지만, 복잡한 디버깅 루프나 상시 배포(Autoscale·DB 스토리지)가 겹치면 초과분부터 종량제(Pay-as-you-go)가 즉시 청구되므로 사용량 상한 알림을 꼭 걸어둬야 합니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%95%B1%EB%B9%8C%EB%8D%94/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI앱빌더</a><a href="/specnote/tags/%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#바이브코딩</a><a href="/specnote/tags/Lovable/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Lovable</a><a href="/specnote/tags/Bolt/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Bolt</a><a href="/specnote/tags/v0/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#v0</a><a href="/specnote/tags/ReplitAgent/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ReplitAgent</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-실행-환경과-과금-단위가-왜-중요한가" data-toc-link="1-원리부터-짚기-실행-환경과-과금-단위가-왜-중요한가" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 실행 환경과 과금 단위가 왜 중요한가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-앱-빌더-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-앱-빌더-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 앱 빌더 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-lovable" data-toc-link="1-lovable" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. Lovable</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-boltnew-v2" data-toc-link="2-boltnew-v2" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Bolt.new (v2)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-vercel-v0" data-toc-link="3-vercel-v0" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Vercel v0</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-replit-agent-agent-3" data-toc-link="4-replit-agent-agent-3" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Replit Agent (Agent 3)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-link="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-구독을-결제하지-마세요" data-toc-link="이럴-땐-유료-구독을-결제하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 구독을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-크레딧-절약-실전-세팅" data-toc-link="4-월간-실비용-시뮬레이션과-크레딧-절약-실전-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 크레딧 절약 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#중급-saas-mvp-1건-구축-초기-뼈대--기능-수정-40회--db-연동-실비용-비교" data-toc-link="중급-saas-mvp-1건-구축-초기-뼈대--기능-수정-40회--db-연동-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">중급 SaaS MVP 1건 구축 (초기 뼈대 + 기능 수정 40회 + DB 연동) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#크레딧과-토큰을-70-아끼는-프롬프트-before--after" data-toc-link="크레딧과-토큰을-70-아끼는-프롬프트-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">크레딧과 토큰을 70% 아끼는 프롬프트 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vibe-coding-beginner-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vibe-coding-beginner-guide.svg" alt="바이브 코딩과 노코드 차이 및 5단계 무료 배포 로드맵 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">6분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vibe-coding-beginner-guide/">바이브 코딩(Vibe Coding) 심층 로드맵: 노코드와의 차이·툴 선택·무료 배포와 보안 한계</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">바이브 코딩이 기존 노코드(버블·아임웹)와 어떻게 다른지, 브라우저형(Lovable·Bolt·v0)에서 Cursor·Claude Code로 넘어가는 타이밍, 복사해 쓰는 1페이지 PRD와 무료 호스팅 한도까지 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-25T00:00:00.000Z">2026년 11월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#바이브코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코딩</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vibe-coding-pitfalls-and-prompts/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vibe-coding-pitfalls-and-prompts.svg" alt="AI 바이브 코딩 컨텍스트 오염 원리와 실전 디버깅 프롬프트 7종 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">6분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vibe-coding-pitfalls-and-prompts/">AI 바이브 코딩 에러 무한 루프 탈출법: 컨텍스트 오염 원리·Git 복구·실전 프롬프트 7종</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">바이브 코딩 중반부에 AI가 갑자기 코드를 망가뜨리는 이유(컨텍스트 오염·어텐션 분산 원리)부터 나쁜 vs 좋은 지시 비교, Git 10초 복구 명령, 배포 전 보안 점검 프롬프트 7종까지 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-25T00:00:00.000Z">2026년 11월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#바이브코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI프롬프트</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-llm-api-pricing-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-llm-api-pricing-comparison.svg" alt="2026년 12월 GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4 API 요금·프롬프트 캐싱·배치 할인 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-llm-api-pricing-comparison/">2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 요금·캐싱</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4 API의 100만 토큰 단가, 프롬프트 캐싱, 배치 할인, 장문 배율과 SaaS 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-06T00:00:00.000Z">2026년 12월 6일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#LLMAPI</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#GPT62</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

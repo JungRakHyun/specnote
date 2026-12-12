@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-workflow-automation-tools-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용 | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 n8n 2.x·3.0(베타), Make, Zapier, Dify v1.20의 공식 요금제와 과금 단위(실행·크레딧·태스크), 셀프호스팅 조건, 월 1만 건 실비용 계산을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용 | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 n8n 2.x·3.0(베타), Make, Zapier, Dify v1.20의 공식 요금제와 과금 단위(실행·크레딧·태스크), 셀프호스팅 조건, 월 1만 건 실비용 계산을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-workflow-automation-tools-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-workflow-automation-tools-comparison.svg"><meta property="article:published_time" content="2026-12-02T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-02T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용 | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 n8n 2.x·3.0(베타), Make, Zapier, Dify v1.20의 공식 요금제와 과금 단위(실행·크레딧·태스크), 셀프호스팅 조건, 월 1만 건 실비용 계산을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-workflow-automation-tools-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용","description":"2026년 12월 기준 n8n 2.x·3.0(베타), Make, Zapier, Dify v1.20의 공식 요금제와 과금 단위(실행·크레딧·태스크), 셀프호스팅 조건, 월 1만 건 실비용 계산을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-workflow-automation-tools-comparison.svg"],"datePublished":"2026-12-02T00:00:00.000Z","dateModified":"2026-12-02T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-workflow-automation-tools-comparison/"},"keywords":"AI업무자동화, n8n, Make, Zapier, Dify, 워크플로우자동화"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"업무 자동화","item":"https://jungrakhyun.github.io/specnote/category/automation/"},{"@type":"ListItem","position":3,"name":"2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-workflow-automation-tools-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"n8n이나 Dify 커뮤니티 에디션을 셀프 호스팅하면 회사 내부 업무나 외주 제작에 무료로 써도 괜찮나요?","acceptedAnswer":{"@type":"Answer","text":"목적에 따라 허용 범위가 다릅니다. 사내 업무 자동화나 내부 AI 챗봇 구축을 위해 자체 서버에 무료로 설치해 운영하는 것은 두 플랫폼 모두 허용됩니다. 다만 n8n은 Sustainable Use License(SUL)에 따라 고객사 전용 인스턴스를 대신 구축해 유지보수하는 것은 가능하지만 호스팅 자체를 SaaS처럼 재판매할 수 없고, Dify도 수정된 Apache 2.0 라이선스상 다중 고객 대상 유료 관리형 서비스를 제공하려면 별도 상용 계약이 필요합니다."}},{"@type":"Question","name":"Make에서 오퍼레이션이 크레딧으로 바뀐 뒤 요금이 더 비싸졌나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 일반 앱 모듈 1회 실행당 1단위가 차감되는 기본 계산 비율은 기존 오퍼레이션과 동일합니다. 다만 2026년 12월 현재 미국 공식 요금표 기준 10,000크레딧 시작 플랜(Core) 정가가 연간 결제 월 $12(월 결제 $16)로 과거 프로모션 구간($9~$10.59)보다 올라갔고, Make AI Agents나 Make Code 같은 특수 모듈은 처리 시간·토큰에 따라 추가 크레딧을 소모하므로 분기와 루프 설계가 중요합니다."}},{"@type":"Question","name":"Zapier MCP 서버나 n8n MCP 노드를 연결하면 챗GPT·클로드 구독 외에 자동화 툴 요금이 또 차감되나요?","acceptedAnswer":{"@type":"Answer","text":"네, AI 챗봇 유료 구독(ChatGPT Plus·Claude Pro 등)과 자동화 툴의 월간 실행 할당량은 완전히 별개로 차감됩니다. 예를 들어 Zapier MCP는 무료 플랜에서도 쓸 수 있지만 AI가 도구를 1번 호출할 때마다 2태스크가 소모되어 무료 100태스크 기준 월 50회 호출이 한계입니다. 반면 n8n 셀프 호스팅에서 MCP Server Trigger를 띄우면 별도 태스크 과금 없이 서버 자원과 모델 API 비용만으로 호출할 수 있습니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/automation/" class="hover:text-blue-600 dark:hover:text-blue-400">업무 자동화</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/automation/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">업무 자동화</a><span class="text-slate-400">·</span><time datetime="2026-12-02T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 2일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 2일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 14분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 자동화 툴 비교: n8n·Make·Zapier·Dify 요금제·과금·실비용</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 n8n 2.x·3.0(베타), Make, Zapier, Dify v1.20의 공식 요금제와 과금 단위(실행·크레딧·태스크), 셀프호스팅 조건, 월 1만 건 실비용 계산을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-workflow-automation-tools-comparison.svg" alt="2026년 12월 n8n, Make, Zapier, Dify 요금제·과금 구조·실비용 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>2026년 12월 기준 AI 자동화 툴은 워크플로우 1회 완주당 과금하는 n8n(Cloud Starter 월 €20~24 / 2,500회), 모듈당 차감하는 Make(Core 월 $12~16 / 10,000크레딧), 액션당 차감하는 Zapier(Pro 월 $19.99~29.99 / 750태스크), LLM 앱·RAG 특화 Dify(Cloud Pro 월 $59 / 5,000메시지)로 비용 곡선이 완전히 갈립니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>6단계 AI 요약 자동화를 월 1만 건 돌리면 Zapier는 5만 태스크, Make는 6만 크레딧으로 상위 플랜 업그레이드가 불가피하지만, n8n은 실행 수 1만 건으로 계산돼 Cloud Pro(월 €50~60) 또는 Docker 셀프 호스팅 VPS(월 1만 원대)로 비용을 통제할 수 있습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>n8n Community Edition(SUL)과 Dify Community Edition은 사내 업무 무료 구축이 가능하지만 유료 멀티테넌트 SaaS 재판매는 제한되며, 특히 n8n 3.0(10월 말 베타·12월 초 정식 예정)부터는 npm 설치가 폐기되고 Docker 배포가 필수로 바뀝니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-실행크레딧태스크메시지-과금-구조" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 실행·크레딧·태스크·메시지 과금 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-자동화-툴-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 자동화 툴 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-n8n-v2x-안정판--v30-베타" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. n8n (v2.x 안정판 · v3.0 베타)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-make-구-integromat" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Make (구 Integromat)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-zapier" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Zapier</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-dify-v1200" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Dify (v1.20.0)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-추천-및-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 사용자 유형 5가지별 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-자동화-툴을-결제하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 자동화 툴을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-1만-건-실비용-계산과-실전-세팅트러블슈팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월 1만 건 실비용 계산과 실전 세팅·트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#같은-시나리오-월-10000건-실비용-시뮬레이션" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">같은 시나리오 월 10,000건 실비용 시뮬레이션</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#바로-적용하는-docker-세팅--비용-50-절감-패턴" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">바로 적용하는 Docker 세팅 &amp; 비용 50% 절감 패턴</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>자동화 툴 월 구독료 $15~$30만 보고 시작했다가, 반복문(Loop) 한 번 잘못 걸어 하루 만에 한도가 바닥나고 수십만 원대 추가 과금 알림을 받는 경우가 적지 않습니다. 2026년 12월 현재 AI 업무 자동화의 4대 축인 <strong>n8n, Make, Zapier, Dify</strong>는 연동 앱 개수보다 <strong>“무엇을 1회 과금 단위로 삼는가”</strong>에서 실비용이 5~10배까지 벌어집니다.</p>
+<p>이 글에서는 <strong>2026년 12월 2일 공식 요금표와 최신 릴리스 노트</strong>를 기준으로 4종 툴의 과금 원리, 최신 기능(n8n 3.0 베타·Make AI Agents·Zapier MCP·Dify v1.20), 사용자 유형별 추천, 월 1만 건 실비용 계산과 Docker·비용 방어 세팅까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-실행크레딧태스크메시지-과금-구조">1. 원리부터 짚기: 실행·크레딧·태스크·메시지 과금 구조</h2>
+<p>같은 6단계 자동화(웹훅 수신 → 중복 확인 → AI 요약 → DB 저장 → 슬랙 알림 → 메일 발송)를 만들어도 4개 플랫폼이 청구서를 매기는 계산 방식은 전혀 다릅니다.</p>
+<ul>
+<li><strong>실행 단위 과금 (n8n — Execution):</strong> 워크플로우 안에 노드가 3개 있든 30개 있든 처음부터 끝까지 <strong>1번 완주하면 1 Execution</strong>만 차감됩니다. 실패한 실행은 횟수에 포함되지 않으며, 분기·루프가 복잡할수록 유리합니다.</li>
+<li><strong>모듈 단위 과금 (Make — Credit):</strong> 과거 오퍼레이션(Operation)에서 명칭이 바뀐 단위로, 시나리오 내 앱 <strong>모듈이 1번 움직일 때마다 1 Credit</strong>을 씁니다. 라우터(Router)와 필터(Filter)는 무료지만, 배열을 쪼개는 Iterator 뒤에서 100건을 반복하면 순식간에 100크레딧 이상이 빠집니다.</li>
+<li><strong>액션 단위 과금 (Zapier — Task):</strong> 트리거·필터·포매터는 무료이고, <strong>성공한 액션 스텝 1개마다 1 Task</strong>가 차감됩니다. 특히 AI 모델 호출이나 Zapier MCP 호출(1회당 2태스크)은 기본 액션보다 차감 속도가 빠릅니다.</li>
+<li><strong>이중 과금 구조 (Dify — Message Credit + 외부 LLM API):</strong> Dify는 범용 SaaS 연동기보다 <strong>LLM 워크플로·RAG(검색 증강 생성) 앱 빌더</strong>에 가깝습니다. 클라우드 내장 모델 크레딧 외에 실제 상용 운영에서는 OpenAI·Anthropic·Google Gemini API 키를 직접 꽂아 토큰 비용을 모델사에 별도로 냅니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 버전 · 라이선스 핵심 체크 (n8n 3.0 베타 &amp; Dify v1.20)</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>n8n 3.0</strong>은 2026년 10월 27일 얼리 액세스 베타가 열렸고 12월 초 정식 릴리스가 예정되어 있습니다. 3.0부터는 <code>npm</code>/<code>npx</code> 직접 설치가 종료되어 <strong>Docker 배포가 필수</strong>가 되며, Code 노드 기본 타임아웃이 5분에서 1분으로 줄고 구형 Function·Cron·AI Agent v1 노드가 제거됩니다. <strong>Dify</strong>는 2026년 11월 공개된 <strong>v1.20.0</strong>이 최신이며 OpenTelemetry 트레이싱과 지식 베이스 악성코드 스캔, 인간 승인(HITL) 메시징 통합을 추가했습니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-자동화-툴-4종-정밀-비교">2. 2026년 12월 AI 자동화 툴 4종 정밀 비교</h2>
+<p>네 플랫폼의 공식 지원 범위, 무료·셀프호스팅 조건, 2026년 12월 기준 시작 요금제, AI 에이전트 및 MCP 지원 수준을 5개 핵심 항목으로 정리했습니다. 초보 단계의 0원 루틴부터 먼저 시험해 보려면 <a href="/specnote/posts/2026-free-ai-workflow-automation/">무료 AI 업무 자동화 5가지 실전 아키텍처</a>를 함께 참고하세요.</p>
+<table><thead><tr><th style="text-align:left">플랫폼 (최신 버전)</th><th style="text-align:left">연동 · 핵심 역할</th><th style="text-align:left">무료 / 셀프호스팅</th><th style="text-align:left">유료 시작가 (월/연)</th><th style="text-align:left">AI 에이전트 · MCP</th></tr></thead><tbody><tr><td style="text-align:left"><strong>n8n</strong><br/>(v2.x 안정 · v3.0 베타)</td><td style="text-align:left">400~500+ 기본 노드<br/>1,000+ 커뮤니티 · HTTP</td><td style="text-align:left"><strong>Community 무료</strong><br/>(Docker · 무제한 실행)</td><td style="text-align:left">Starter <strong>€20</strong>/월 (연)<br/>월간 <strong>€24</strong> (2,500회)</td><td style="text-align:left"><strong>네이티브 AI Agent</strong><br/>MCP Client · Server</td></tr><tr><td style="text-align:left"><strong>Make</strong><br/>(Credit 체계)</td><td style="text-align:left"><strong>3,000~3,500+ 앱</strong><br/>시각적 분기 · Data Store</td><td style="text-align:left"><strong>Free 1,000 크레딧</strong><br/>(활성 시나리오 2개)</td><td style="text-align:left">Core <strong>$12</strong>/월 (연)<br/>월간 <strong>$16</strong> (10,000크레딧)</td><td style="text-align:left"><strong>Make AI Agents</strong><br/>Make Grid 관제</td></tr><tr><td style="text-align:left"><strong>Zapier</strong><br/>(Zapier Agents)</td><td style="text-align:left"><strong>8,000~9,000+ 앱</strong><br/>비개발자 최다 SaaS 연동</td><td style="text-align:left"><strong>Free 100 태스크</strong><br/>(2단계 Zap 전용)</td><td style="text-align:left">Pro <strong>$19.99</strong>/월 (연)<br/>월간 <strong>$29.99</strong> (750태스크)</td><td style="text-align:left"><strong>Zapier MCP (2태스크)</strong><br/>AI 스텝 티어 배수</td></tr><tr><td style="text-align:left"><strong>Dify</strong><br/>(v1.20.0 · 2026.11)</td><td style="text-align:left">100+ LLM · Plugin<br/><strong>RAG 지식 파이프라인</strong></td><td style="text-align:left"><strong>Community 무료</strong><br/>Sandbox 200메시지</td><td style="text-align:left">Pro <strong>$59</strong>/월 ($590/년)<br/>(5,000메시지 · 3인)</td><td style="text-align:left"><strong>Linux 샌드박스 에이전트</strong><br/>웹앱 · MCP 도구 발행</td></tr></tbody></table>
+<p><em>(※ 환율 참고: 2026년 12월 초 매매기준율 기준 1달러 ≈ 약 1,328원, 1유로 ≈ 약 1,443원 수준이며 카드 해외결제 수수료에 따라 실청구액은 달라집니다. Make는 지역·프로모션 페이지에 따라 Core 월 $9~$10.59 구형/할인 표기가 일부 병존합니다.)</em></p>
+<h3 id="1-n8n-v2x-안정판--v30-베타">1. n8n (v2.x 안정판 · v3.0 베타)</h3>
+<p>개발자와 1인 빌더가 비용 대비 가장 복잡한 백엔드·AI 파이프라인을 구축할 때 표준처럼 선택하는 툴입니다. 노드 수가 아무리 늘어나도 1회 완주 기준 1실행만 잡히고, 내장 <strong>Data Tables</strong> 기능으로 Airtable·PostgreSQL 없이도 중복 실행 방지와 중간 상태 저장을 처리할 수 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 네이티브 AI Agent 노드에서 OpenAI·Claude·Gemini·로컬 Ollama를 자유롭게 엮고, 실행 도중 사람 승인을 기다리는 Human-in-the-Loop과 <strong>MCP Client · MCP Server Trigger</strong>를 모두 기본 지원합니다.</li>
+<li><strong>비용 감각:</strong> 클라우드는 Starter(€20/월, 2,500회)와 Pro(€50/월, 10,000회 · 동시 실행 20~50개)로 나뉘며, 자체 서버 Docker 구축 시 소프트웨어 비용은 0원입니다.</li>
+<li><strong>주의할 제약:</strong> Community Edition은 <strong>Sustainable Use License(SUL)</strong>를 따르므로 사내 이용·고객사 구축 대행은 가능하지만 다중 고객 대상 SaaS 재판매는 금지됩니다. 또한 3.0 업그레이드 전 <code>Settings &gt; Migration Report</code> 점검과 백업이 필수입니다.</li>
+</ul>
+<h3 id="2-make-구-integromat">2. Make (구 Integromat)</h3>
+<p>비개발자도 데이터 흐름을 한눈에 보면서 3,000개 이상의 SaaS와 세밀한 JSON 가공을 처리하기 좋은 시각화 툴입니다. 2026년 들어 다수 시나리오 간의 의존성과 오류 병목을 실시간 지도로 그려주는 <strong>Make Grid</strong>와 자율 도구 선택형 <strong>Make AI Agents</strong>가 정식 워크플로에 자리 잡았습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Core 플랜(10,000크레딧)부터 무제한 시나리오와 최소 1분 간격 스케줄링을 열 수 있고, 라우터·필터가 크레딧을 먹지 않아 조건 분기 설계가 깔끔합니다.</li>
+<li><strong>비용 감각:</strong> 월 10,000크레딧 기준 Core(연 결제 월 $12), 우선 실행·로그 전문 검색·연간 크레딧 풀링이 붙는 Pro(연 결제 월 $21)까지 진입 장벽이 낮습니다.</li>
+<li><strong>주의할 제약:</strong> 크레딧은 모듈 실행마다 빠지므로 시나리오 안에 10개 모듈이 있고 매일 100건씩 돌면 월 30,000크레딧이 필요합니다. 대량 반복문(Iterator)을 쓸 때는 필터를 최대한 앞단에 배치해야 요금 폭탄을 피합니다.</li>
+</ul>
+
+<h3 id="3-zapier">3. Zapier</h3>
+<p>전 세계에서 가장 많은 8,000~9,000개 이상의 앱 커넥터를 보유해, 마이너한 한국·글로벌 SaaS까지 API 문서 없이 몇 번의 클릭으로 이어 붙이는 데 최적화되어 있습니다. 최근에는 챗GPT·클로드에서 Zapier의 4만여 개 액션을 바로 호출하는 <strong>Zapier MCP</strong>가 비개발자 사이에서 널리 쓰입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> OAuth 로그인만으로 복잡한 웹훅·인증 토큰 갱신을 알아서 처리해 주며, 초기 설정 학습 곡선이 4종 가운데 가장 낮습니다.</li>
+<li><strong>비용 감각:</strong> 무료 플랜은 월 100태스크(2단계 제한)만 제공하며, 다단계 Zap·웹훅·조건부 Paths가 열리는 Professional은 연 결제 월 $19.99(월 결제 $29.99)에 <strong>750태스크</strong>부터 시작합니다.</li>
+<li><strong>주의할 제약:</strong> 팀 공유와 1분 폴링이 필요한 Team 플랜은 월 $69(연간 기준, 2,000태스크)로 단가가 급격히 뛰고, 스텝 수가 늘거나 Zapier MCP(1호출 2태스크)를 자주 쓰면 상위 태스크 구간 비용이 빠르게 불어납니다.</li>
+</ul>
+<h3 id="4-dify-v1200">4. Dify (v1.20.0)</h3>
+<p>n8n·Make·Zapier가 “A 앱에서 B 앱으로 데이터를 옮기는 배관”이라면, Dify는 <strong>“문서(RAG)를 파싱해 AI 챗봇·에이전트 웹앱과 API를 만드는 전용 플랫폼”</strong>입니다. Knowledge Pipeline에 PDF·노션·웹 문서를 올리면 청킹·임베딩·하이브리드 검색까지 UI에서 바로 조립할 수 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 100개 이상의 모델과 툴을 분리 관리하는 <strong>Plugin Marketplace</strong>, Linux 샌드박스 기반 에이전트, 완성한 워크플로를 즉시 웹앱·API·MCP 도구로 배포하는 기능이 돋보입니다.</li>
+<li><strong>비용 감각:</strong> Dify Cloud Professional은 월 $59($590/년)에 팀원 3명, 5,000메시지 크레딧, 50개 앱, 5GB 지식 저장소, 월 20,000건 트리거 이벤트를 제공합니다.</li>
+<li><strong>주의할 제약:</strong> 클라우드 내장 크레딧(5,000건)을 넘기거나 실서비스 트래픽을 붙일 때는 OpenAI·Anthropic 등 외부 API 키를 연결해 토큰 요금을 별도 부담해야 하며, 오픈소스 무료 버전도 상용 멀티테넌트 SaaS 재판매에는 서면 승인이 필요합니다.</li>
+</ul>
+<h2 id="3-사용자-유형-5가지별-추천-및-비추천-기준">3. 사용자 유형 5가지별 추천 및 비추천 기준</h2>
+<p>어떤 툴이 무조건 1등인 시장은 아닙니다. 내 업무에서 <strong>연동 앱의 희소성, 루프·분기 복잡도, 사내 문서 RAG 비중, 서버 관리 역량</strong> 중 무엇이 핵심인지 먼저 갈라야 합니다. 각 AI 모델의 월 구독료·API 토큰 단가는 <a href="/specnote/posts/2026-ai-subscription-comparison/">2026 AI 유료 구독 총정리</a>를 참고하세요.</p>
+<ol>
+<li><strong>비개발자 · 마케팅/영업팀 (슬랙·구글시트·CRM 3~5단계 연동) → Make Core 또는 Pro</strong>
+월 $12~$21 예산으로 10,000크레딧을 확보해 두면 웬만한 사내 알림, 리드 수집, 주간 리포트 자동화를 시각적으로 관리할 수 있습니다.</li>
+<li><strong>특수 SaaS 1~2개 연동이 최우선인 1인 사업자 → Zapier Professional</strong>
+Make나 n8n에 기본 커넥터가 없는 틈새 툴을 당장 연결해야 한다면 개발 외주비 대신 월 $19.99(연간)로 시간을 사는 편이 훨씬 남습니다.</li>
+<li><strong>개발자 · 대량 AI 파이프라인 · 데이터 가공 자동화 → n8n Docker 셀프 호스팅</strong>
+실행 횟수와 노드 수 제한 없이 하루 수천 건의 웹훅·스크래핑·AI 분류를 돌려도 서버비 월 1만~1.6만 원 선에서 고정비를 묶을 수 있습니다.</li>
+<li><strong>사내 규정집·매뉴얼 기반 AI 챗봇 · 내부 에이전트 앱 제작 → Dify Community 또는 Cloud Pro</strong>
+PDF 청킹·임베딩과 프롬프트 버전 관리, 채팅 UI 배포를 한 번에 해결하려면 범용 자동화 툴보다 Dify가 개발 기간을 몇 주 단축합니다.</li>
+<li><strong>보안 규정 엄격한 기업 · 사내망 로컬 AI 구축 → n8n + Dify + Ollama 온프레미스 조합</strong>
+외부 클라우드로 고객 DB나 문서를 보낼 수 없다면, <a href="/specnote/posts/2026-local-llm-ollama-setup-guide/">2026 로컬 LLM 구성 완벽 가이드</a> 환경 위에 n8n(배관·트리거)과 Dify(RAG·챗봇 UI)를 Docker로 함께 띄우는 조합이 가장 탄탄합니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-자동화-툴을-결제하지-마세요">이럴 땐 유료 자동화 툴을 결제하지 마세요</h3>
+<ul>
+<li><strong>구글 시트·폼 100건 미만 단순 분류만 하는 경우:</strong> 월 2만~4만 원 구독료를 내기 전에 구글 시트 기본 내장 확장인 <strong>Apps Script + 무료 Gemini API</strong>만 붙여도 비용 0원으로 동일하게 돌아갑니다.</li>
+<li><strong>클로드·챗GPT 안에서 가끔 노션·드라이브만 조회하려는 경우:</strong> 자동화 배관 툴을 따로 결제하기보다 서비스 공식 커넥터를 붙이는 편이 훨씬 저렴합니다. 연결 절차는 <a href="/specnote/posts/2026-mcp-server-beginner-guide/">MCP(Model Context Protocol) 공식 연결 가이드</a>에 정리되어 있습니다.</li>
+<li><strong>Community 무료 버전으로 고객 대상 월정액 SaaS를 열려는 경우:</strong> n8n(SUL)과 Dify(오픈소스 라이선스) 모두 ‘남에게 계정을 파는 다중 테넌트 호스팅 서비스’는 무료 범위 밖이므로 사업 모델에 맞춘 엔터프라이즈·상용 라이선스 협의가 선행되어야 합니다.</li>
+</ul>
+<h2 id="4-월-1만-건-실비용-계산과-실전-세팅트러블슈팅">4. 월 1만 건 실비용 계산과 실전 세팅·트러블슈팅</h2>
+<h3 id="같은-시나리오-월-10000건-실비용-시뮬레이션">같은 시나리오 월 10,000건 실비용 시뮬레이션</h3>
+<p>실무에서 가장 흔한 <strong>“고객 문의 1건당 6단계 처리(웹훅 수신 → 중복 조회 → AI 요약·분류 → DB 기록 → 슬랙 알림 → 답장 초안 생성)”</strong>를 월 10,000건(총 60,000 스텝) 돌릴 때의 <strong>플랫폼 구독·인프라 비용</strong> 비교입니다. <em>(※ 외부 LLM API 토큰 비용은 사용하는 모델 단가에 따라 별도 합산됩니다.)</em></p>
+<table><thead><tr><th style="text-align:left">선택지</th><th style="text-align:left">과금 환산 (월 10,000건 기준)</th><th style="text-align:left">예상 플랫폼 월 비용</th><th style="text-align:left">핵심 비용 변수</th></tr></thead><tbody><tr><td style="text-align:left"><strong>n8n 셀프 호스팅</strong><br/>(Docker · VPS 4GB)</td><td style="text-align:left">무제한 실행<br/>(노드 수 무관)</td><td style="text-align:left"><strong>약 $6 ~ $12</strong><br/>(약 8천 ~ 1.6만 원)</td><td style="text-align:left">서버 관리 필요<br/>LLM API 비용 별도</td></tr><tr><td style="text-align:left"><strong>n8n Cloud Pro</strong><br/>(공식 호스팅)</td><td style="text-align:left">10,000 executions<br/>(완주 1회 = 1실행)</td><td style="text-align:left"><strong>€50 ~ €60</strong><br/>(약 7.2만 ~ 8.7만 원)</td><td style="text-align:left">50 동시 실행 포함<br/>초과 시 실행 정지</td></tr><tr><td style="text-align:left"><strong>Make</strong><br/>(크레딧 구간 상향)</td><td style="text-align:left">건당 6크레딧<br/>= <strong>월 60,000 크레딧</strong></td><td style="text-align:left"><strong>약 $50 ~ $80+</strong><br/>(상위 크레딧 슬라이더)</td><td style="text-align:left">필터 앞단 배치 필수<br/>AI 모듈 추가 소모</td></tr><tr><td style="text-align:left"><strong>Zapier</strong><br/>(Professional 상위 티어)</td><td style="text-align:left">트리거 0 + 액션 5<br/>= <strong>월 50,000 태스크</strong></td><td style="text-align:left"><strong>수백 달러대 급등</strong><br/>(기본 750태스크 초과)</td><td style="text-align:left">1만 건 이상 대량 시<br/>가성비 급격히 하락</td></tr><tr><td style="text-align:left"><strong>Dify</strong><br/>(Community / Cloud Pro)</td><td style="text-align:left">Cloud Pro 5,000메시지<br/>(20,000 트리거 한도)</td><td style="text-align:left"><strong>셀프 $0 + 서버비</strong><br/>(Cloud는 Pro $59↑)</td><td style="text-align:left">대량 운영은 자체 API<br/>키 연동이 필수</td></tr></tbody></table>
+<h3 id="바로-적용하는-docker-세팅--비용-50-절감-패턴">바로 적용하는 Docker 세팅 &amp; 비용 50% 절감 패턴</h3>
+<p>2026년 12월 기준 n8n 3.0 베타 및 2.x 안정판에서 권장되는 <strong>Docker Compose</strong> 기본 구조입니다. 특히 n8n 3.0부터는 Code 노드 기본 타임아웃이 60초로 줄어들므로, 대량 데이터 가공 시 <code>N8N_RUNNERS_TASK_TIMEOUT</code> 환경변수를 명시해 두면 안전합니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#7EE787">services</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">  n8n</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">    image</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">docker.n8n.io/n8nio/n8n:stable</span></span>
+<span class="line"><span style="color:#7EE787">    restart</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">unless-stopped</span></span>
+<span class="line"><span style="color:#7EE787">    ports</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">&quot;5678:5678&quot;</span></span>
+<span class="line"><span style="color:#7EE787">    environment</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">GENERIC_TIMEZONE=Asia/Seoul</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">TZ=Asia/Seoul</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">N8N_RUNNERS_TASK_TIMEOUT=180</span></span>
+<span class="line"><span style="color:#7EE787">    volumes</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">      - </span><span style="color:#A5D6FF">n8n_data:/home/node/.n8n</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#7EE787">volumes</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">  n8n_data</span><span style="color:#E6EDF3">:</span></span></code></pre>
+<p>Make나 Zapier를 쓸 때는 <strong>AI 노드 호출 전에 규칙 필터를 끼워 넣는 것만으로 크레딧과 API 요금을 40~60%까지</strong> 줄일 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="text"><code><span class="line"><span>[Before — 비효율 구조 (월 10,000건 기준 약 60,000 크레딧 + LLM 1만 회)]</span></span>
+<span class="line"><span>Webhook 수신 → 모든 메일/문의 본문 LLM 분류 호출 → 조건 분기 → Slack 알림 → DB 저장</span></span>
+<span class="line"><span>(스팸, 자동 회신, 빈 본문, 테스트 요청까지 매번 AI 모델과 유료 액션을 통과함)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>[After — 비용 방어 구조 (스팸·중복 45% 사전 차단 시 약 33,000 크레딧)]</span></span>
+<span class="line"><span>Webhook 수신 → 무료 Filter(제목에 &#39;광고/자동응답&#39; 제외 + Data Store 중복 키 체크)</span></span>
+<span class="line"><span>→ 통과 건만 경량 LLM(1회 호출로 JSON 요약·카테고리·답장 초안 동시 출력)</span></span>
+<span class="line"><span>→ Slack 알림 → DB 저장</span></span></code></pre>
+<h3 id="실무에서-가장-자주-막히는-트러블슈팅-3가지">실무에서 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Make 시나리오 크레딧이 하루 만에 바닥날 때:</strong> 구글 시트나 노션에서 행(Row) 100개를 가져온 뒤 바로 다음 모듈을 연결하면 Make가 자동으로 100번 반복 실행해 크레딧이 100배 뜁니다. <code>Array Aggregator</code>로 100건을 하나의 묶음으로 합쳐 AI에 일괄 전달하거나, 불필요한 행을 <code>Filter</code>로 먼저 걸러내세요.</li>
+<li><strong>n8n을 2.x에서 3.0으로 올린 뒤 기존 Code 노드가 멈출 때:</strong> n8n 3.0은 보안 강화를 위해 Code 노드 기본 제한 시간을 1분(60초)으로 낮추고 레거시 Function 노드를 삭제했습니다. 업그레이드 전 에디터의 <code>Settings &gt; Migration Report</code>에서 호환성 경고를 먼저 해결하고, 긴 스크립트는 환경변수 타임아웃을 늘리거나 배치 단위를 쪼개야 합니다.</li>
+<li><strong>Dify Cloud에서 5,000 메시지 크레딧이 너무 빨리 닳을 때:</strong> 모델 설정에서 Dify 내장 시스템 크레딧 대신 본인 명의의 OpenAI·Gemini·Anthropic API 키를 등록하고, 워크플로 초안 테스트에는 저가 경량 모델을 연결해 두면 플랫폼 메시지 한도와 무관하게 안정적으로 운영할 수 있습니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 2일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://n8n.io/pricing/" target="_blank" rel="noopener noreferrer">n8n 공식 요금제 안내 (n8n.io/pricing)</a></li>
+<li><a href="https://docs.n8n.io/release-notes/" target="_blank" rel="noopener noreferrer">n8n 공식 릴리스 노트 및 3.0 마이그레이션 문서 (docs.n8n.io)</a></li>
+<li><a href="https://www.make.com/en/pricing" target="_blank" rel="noopener noreferrer">Make 공식 요금제 및 크레딧 가이드 (make.com/en/pricing)</a></li>
+<li><a href="https://zapier.com/pricing" target="_blank" rel="noopener noreferrer">Zapier 공식 요금제 및 태스크·MCP 기준 (zapier.com/pricing)</a></li>
+<li><a href="https://dify.ai/pricing" target="_blank" rel="noopener noreferrer">Dify 공식 요금제 및 오픈소스 라이선스 안내 (dify.ai/pricing)</a></li>
+<li><a href="https://github.com/langgenius/dify/releases" target="_blank" rel="noopener noreferrer">Dify 공식 GitHub 릴리스 내역 (github.com/langgenius/dify)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. n8n이나 Dify 커뮤니티 에디션을 셀프 호스팅하면 회사 내부 업무나 외주 제작에 무료로 써도 괜찮나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">목적에 따라 허용 범위가 다릅니다. 사내 업무 자동화나 내부 AI 챗봇 구축을 위해 자체 서버에 무료로 설치해 운영하는 것은 두 플랫폼 모두 허용됩니다. 다만 n8n은 Sustainable Use License(SUL)에 따라 고객사 전용 인스턴스를 대신 구축해 유지보수하는 것은 가능하지만 호스팅 자체를 SaaS처럼 재판매할 수 없고, Dify도 수정된 Apache 2.0 라이선스상 다중 고객 대상 유료 관리형 서비스를 제공하려면 별도 상용 계약이 필요합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Make에서 오퍼레이션이 크레딧으로 바뀐 뒤 요금이 더 비싸졌나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 일반 앱 모듈 1회 실행당 1단위가 차감되는 기본 계산 비율은 기존 오퍼레이션과 동일합니다. 다만 2026년 12월 현재 미국 공식 요금표 기준 10,000크레딧 시작 플랜(Core) 정가가 연간 결제 월 $12(월 결제 $16)로 과거 프로모션 구간($9~$10.59)보다 올라갔고, Make AI Agents나 Make Code 같은 특수 모듈은 처리 시간·토큰에 따라 추가 크레딧을 소모하므로 분기와 루프 설계가 중요합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Zapier MCP 서버나 n8n MCP 노드를 연결하면 챗GPT·클로드 구독 외에 자동화 툴 요금이 또 차감되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">네, AI 챗봇 유료 구독(ChatGPT Plus·Claude Pro 등)과 자동화 툴의 월간 실행 할당량은 완전히 별개로 차감됩니다. 예를 들어 Zapier MCP는 무료 플랜에서도 쓸 수 있지만 AI가 도구를 1번 호출할 때마다 2태스크가 소모되어 무료 100태스크 기준 월 50회 호출이 한계입니다. 반면 n8n 셀프 호스팅에서 MCP Server Trigger를 띄우면 별도 태스크 과금 없이 서버 자원과 모델 API 비용만으로 호출할 수 있습니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%97%85%EB%AC%B4%EC%9E%90%EB%8F%99%ED%99%94/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI업무자동화</a><a href="/specnote/tags/n8n/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#n8n</a><a href="/specnote/tags/Make/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Make</a><a href="/specnote/tags/Zapier/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Zapier</a><a href="/specnote/tags/Dify/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Dify</a><a href="/specnote/tags/%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0%EC%9E%90%EB%8F%99%ED%99%94/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#워크플로우자동화</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-실행크레딧태스크메시지-과금-구조" data-toc-link="1-원리부터-짚기-실행크레딧태스크메시지-과금-구조" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 실행·크레딧·태스크·메시지 과금 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-자동화-툴-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-자동화-툴-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 자동화 툴 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-n8n-v2x-안정판--v30-베타" data-toc-link="1-n8n-v2x-안정판--v30-베타" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. n8n (v2.x 안정판 · v3.0 베타)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-make-구-integromat" data-toc-link="2-make-구-integromat" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Make (구 Integromat)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-zapier" data-toc-link="3-zapier" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Zapier</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-dify-v1200" data-toc-link="4-dify-v1200" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Dify (v1.20.0)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-추천-및-비추천-기준" data-toc-link="3-사용자-유형-5가지별-추천-및-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 사용자 유형 5가지별 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-자동화-툴을-결제하지-마세요" data-toc-link="이럴-땐-유료-자동화-툴을-결제하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 자동화 툴을 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-1만-건-실비용-계산과-실전-세팅트러블슈팅" data-toc-link="4-월-1만-건-실비용-계산과-실전-세팅트러블슈팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월 1만 건 실비용 계산과 실전 세팅·트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#같은-시나리오-월-10000건-실비용-시뮬레이션" data-toc-link="같은-시나리오-월-10000건-실비용-시뮬레이션" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">같은 시나리오 월 10,000건 실비용 시뮬레이션</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#바로-적용하는-docker-세팅--비용-50-절감-패턴" data-toc-link="바로-적용하는-docker-세팅--비용-50-절감-패턴" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">바로 적용하는 Docker 세팅 &amp; 비용 50% 절감 패턴</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-free-ai-workflow-automation/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/ai-workflow-automation-2026.svg" alt="무료 AI 엔진과 스크립트를 연결하는 3단계 업무 자동화 아키텍처 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">6분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-free-ai-workflow-automation/">무료 AI 업무 자동화 5가지 실전 아키텍처: 수동 복붙에서 클릭 1번 자동화로 넘어가기</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">왜 단순 프롬프트 복붙은 자동화가 아닌지(자동화 3단계 성숙도), 무료 AI 엔진 3종 역할 분담, 실제 입력·출력 Before/After와 Google Apps Script 실행 코드까지 5가지 실전 세팅을 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-22T00:00:00.000Z">2026년 11월 22일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI업무자동화</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AppsScript</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-excel-sheets-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-excel-sheets-tools-comparison.svg" alt="2026년 12월 Microsoft Copilot, Claude for Excel, ChatGPT for Excel, Gemini in Sheets 요금제·정확도·보안 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-excel-sheets-tools-comparison/">2026 AI 엑셀·시트 비교: Copilot·Claude·ChatGPT·Gemini 요금제·정확도·보안</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Microsoft Copilot·Claude for Excel·ChatGPT for Excel·Gemini in Sheets의 요금제, 크레딧 과금, Python 연산 정확도와 비학습 보안 정책을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-12T00:00:00.000Z">2026년 12월 12일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI엑셀</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Copilot엑셀</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-knowledge-summary-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-knowledge-summary-tools-comparison.svg" alt="2026년 12월 Gemini Notebook, 리드레이, 노션 AI, 옵시디언 요금제·크레딧·보안 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-knowledge-summary-tools-comparison/">2026 AI 문서·유튜브 요약 비교: Gemini Notebook·리드레이·노션 AI·옵시디언</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Gemini Notebook(구 NotebookLM)·리드레이(구 릴리스 AI)·노션 AI·옵시디언의 최신 요금제, 크레딧 차감 구조, MCP 연동과 보안 정책을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-11T00:00:00.000Z">2026년 12월 11일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#NotebookLM</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#GeminiNotebook</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>
