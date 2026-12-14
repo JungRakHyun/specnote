@@ -223,5 +223,23 @@
     "affiliateType": "none",
     "monetization": "High Search Volume AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-browsers-comparison",
+    "title": "2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안",
+    "category": "ai-tools",
+    "tags": ["AI브라우저", "PerplexityComet", "ChromeGemini", "ClaudeInChrome", "Dia브라우저", "프롬프트인젝션"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
+  },
+  {
+    "slug": "2026-ai-coding-cli-agents-comparison",
+    "title": "2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode",
+    "category": "dev-coding",
+    "tags": ["AI코딩CLI", "ClaudeCode", "CodexCLI", "AntigravityCLI", "OpenCode", "터미널에이전트"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]
