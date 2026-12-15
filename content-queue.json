@@ -241,5 +241,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-research-paper-tools-comparison",
+    "title": "2026 AI 논문 검색·요약 툴 비교: Elicit·Consensus·SciSpace·ResearchRabbit",
+    "category": "ai-tools",
+    "tags": ["AI논문검색", "Elicit", "Consensus", "SciSpace", "ResearchRabbit", "문헌고찰"],
+    "affiliateType": "none",
+    "monetization": "High Search Volume AdSense",
+    "status": "published"
   }
 ]

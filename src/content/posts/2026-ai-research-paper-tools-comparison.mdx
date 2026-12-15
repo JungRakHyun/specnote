@@ -1,0 +1,168 @@
+---
+title: "2026 AI 논문 검색·요약 툴 비교: Elicit·Consensus·SciSpace·ResearchRabbit"
+description: "2026년 12월 기준 Elicit·Consensus·SciSpace·ResearchRabbit의 요금제, 학술 할인, 추출·크레딧 한도, Zotero 연동 및 한국어 논문 한계를 비교했습니다."
+pubDate: 2026-12-15
+updatedDate: 2026-12-15
+category: "ai-tools"
+tags: ["AI논문검색", "Elicit", "Consensus", "SciSpace", "ResearchRabbit", "문헌고찰"]
+cover: "/images/covers/2026-ai-research-paper-tools-comparison.svg"
+coverAlt: "2026년 12월 Elicit, Consensus, SciSpace, ResearchRabbit 요금제·스펙 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "Elicit은 체계적 문헌고찰(Pro 기준 5,000편 스크리닝·20열 표 추출)에, Consensus는 4억 건+ 동료 심사 DB 기반 합의 분포도와 API·MCP(Free 월 30콜·Pro 500콜) 연동에 특화돼 있습니다."
+  - "SciSpace는 2.8억 건+ 논문과 PDF 수식·표 실시간 질의에 강하지만 무료 100크레딧과 월간 에이전트 크레딧이 다음 달로 이월되지 않으며, ResearchRabbit은 무료 50편 시드·Zotero 단방향 가져오기에서 유료 RR+(연간 월 $10)로 올릴 때 300편 시드와 양방향 동기화가 열립니다."
+  - "4개 서비스 모두 Semantic Scholar·OpenAlex·PubMed 중심이므로 RISS·KCI·DBpia에만 수록된 국문 논문은 직접 PDF를 내려받아 SciSpace나 Elicit에 올리는 병행 파이프라인이 필수입니다."
+faqs:
+  - question: "Elicit·Consensus·SciSpace·ResearchRabbit만 쓰면 RISS·KCI·DBpia에 있는 한국어 논문까지 한 번에 다 찾을 수 있나요?"
+    answer: "아니요, 불가능합니다. 4개 플랫폼 모두 Semantic Scholar, OpenAlex, PubMed, CrossRef 같은 글로벌 영문 학술 메타데이터를 주력으로 색인하므로 국내 KCI 등재지나 RISS 학위논문 상당수가 검색에서 누락되거나 인용 그래프가 끊깁니다. 국내 선행연구는 RISS·KCI·DBpia에서 먼저 PDF를 확보한 뒤 SciSpace나 Elicit에 직접 업로드해 분석하는 방식이 정확합니다."
+  - question: "ResearchRabbit 무료 플랜($0)으로도 Zotero 라이브러리와 양방향 실시간 동기화를 쓸 수 있나요?"
+    answer: "아니요, 무료 플랜에서는 Zotero 단방향 가져오기(Import only)만 지원됩니다. Zotero 컬렉션과 ResearchRabbit 프로젝트 변경 사항을 자동으로 맞추는 양방향 동기화(Two-way sync), 시드 논문 300편 확장, 논문 철회 위험을 알리는 Signals 기능은 유료 ResearchRabbit+(월 $12.50 · 연간 월 $10) 플랜부터 제공됩니다."
+  - question: "대학원생·연구자가 Consensus Pro(월 $20)와 SciSpace Premium(월 $20) 중 하나를 고를 때 학생 할인과 사용량 구조에 차이가 있나요?"
+    answer: "네, 할인 폭과 과금 구조에 뚜렷한 차이가 있습니다. Consensus는 학교 이메일 인증 시 학생·교수 최대 40% 할인과 월 15회 Deep Review·500회 API/MCP 호출을 제공하며, SciSpace Premium은 연간 결제 시 월 $12 수준으로 내려가지만 무료·유료 모두 미사용 크레딧이 다음 달로 이월되지 않고 Deep Review 등 에이전트 작업 시 공정 사용 한도가 적용됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+“논문 100편을 한 번에 정리해 줄 줄 알고 월 $20 유료 툴을 결제했는데, 한국어 학위논문은 검색조차 안 되고 월간 에이전트 크레딧만 하루 만에 바닥났다”는 사례가 대학원 연구실과 기업 R&D 현장에서 반복되고 있습니다. AI 논문 도구는 겉으로 모두 ‘검색과 요약’을 내세우지만, 실제로는 **문헌 추출 매트릭스·학계 합의 측정·PDF 대화·인용 네트워크** 중 어느 병목을 풀기 위해 설계됐는지가 완전히 다릅니다.
+
+이 글에서는 **2026년 12월 15일 기준 Elicit, Consensus, SciSpace, ResearchRabbit 공식 가격표와 보안 정책**을 바탕으로 4대 학술 AI 플랫폼의 색인 원리, 최신 요금제(원화 환산·학술 할인 포함), Zotero 연동 범위, 한국어 논문 DB 한계와 실전 워크플로우를 검증했습니다.
+
+## 1. 동작 원리부터 짚기: 학술 AI가 일반 챗봇과 다른 이유
+
+일반 검색형 AI 챗봇에 “최신 논문 10편을 찾아 인용까지 달아 줘”라고 요청하면 존재하지 않는 DOI를 지어내거나 블로그 요약을 논문처럼 섞어 넣는 문제가 생깁니다. 학술 전용 AI 도구는 일반 웹 크롤러 대신 **검증된 학술 서지 그래프와 구조화 파이프라인** 위에서 작동합니다.
+
+- **학술 메타데이터 백본 (Semantic Scholar · OpenAlex · PubMed):** 4대 도구는 전 세계 수억 건의 DOI·초록·인용 관계를 구조화한 학술 DB를 먼저 조회한 뒤, 검색된 실제 문헌 집합 안에서만 LLM이 요약을 생성합니다. 일반 범용 AI 검색의 한계와 차이는 [2026 AI 검색엔진 비교](/posts/2026-ai-search-engines-comparison/)에서도 확인할 수 있습니다.
+- **작업 층위 분화 (추출 표 vs 합의 분포 vs PDF RAG vs 인용 그래프):** **Elicit**은 논문마다 표본 수·개입·결과 열(Column)을 뽑아 체계적 문헌고찰(SLR) 매트릭스를 만드는 데 초점을 둡니다. 반면 **Consensus**는 찬반·중립 비율을 재는 Consensus Meter에, **SciSpace**는 업로드 PDF 내부 수식·표 RAG에, **ResearchRabbit**은 사전 계산된 인용 네트워크 시각화에 특화돼 있습니다.
+- **비학습 보안 경계:** 연구 미공개 초안이나 내부 실험 PDF를 올리는 연구자 비중이 높아, 4개 플랫폼 모두 기본적으로 **사용자 입력과 업로드 파일을 자체 AI 모델 학습에 쓰지 않는다**고 정책에 명시하고 있습니다.
+
+<Callout type="warning" title="2026년 12월 AI 논문 도구 핵심 변경사항 및 국내 DB 한계">
+  <strong>1) Elicit 요금제 이원화(Academic vs Industry):</strong> Elicit은 대학·비영리 연구자용 <strong>Plus(연간 월 약 $11)·Pro(연간 월 $39)·Scale(연간 월 $89)</strong>과 기업용 요금표를 분리해 운영하며, Pro부터 리뷰당 최대 5,000편 스크리닝과 20열 표 추출을 엽니다.<br />
+  <strong>2) ResearchRabbit 유료 티어(ResearchRabbit+) 안착:</strong> 무료 티어의 50편 시드·Zotero 단방향 가져오기 제한을 넘어, <strong>RR+(연간 월 $10)</strong>에서 300편 시드·Zotero 양방향 동기화·철회 논문 경고(Signals)가 제공됩니다.<br />
+  <strong>3) 국내 RISS·KCI·DBpia 논문 누락 주의:</strong> 4종 모두 영문 글로벌 서지 DB 중심이므로, 국내 석·박사 학위논문과 국문 KCI 학술지는 국내 DB에서 PDF를 따로 받아 수동 업로드해야 합니다.
+</Callout>
+
+## 2. 2026년 12월 AI 논문 검색·요약 툴 4종 정밀 비교
+
+주요 4개 학술 AI 플랫폼의 2026년 12월 기준 DB 규모, 주력 요금제, 핵심 기능·한도, Zotero 연동 및 보안·비학습 정책을 5개 항목으로 정리했습니다. *(※ 2026년 12월 14일 서울외국환중개 매매기준율 1,322.30원/달러 기준)*
+
+| 서비스 (색인 규모) | 주력 요금제 (월 / 연간) | 핵심 한도 · 크레딧 | Zotero 연동 · 협업 | 보안 · 비학습 정책 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Elicit**<br />(1.38억+ 논문·임상) | Basic **$0** · Plus **~$11/월**(학술 연)<br />Pro **$75 / 연 $49** (학술 **$69 / $39**)<br />Scale **$375 / 연 $229** (학술 **$149 / $89**) | Plus: **5열** 추출 · 내보내기<br />Pro: **5,000편** 스크리닝 · **20열** · 135출처<br />Scale: **5배 풀** · **30열** · 그래프 추출 | 전 티어 Zotero 가져오기<br />Plus+: RIS·CSV·BIB 내보내기<br />Scale: **실시간 팀 공동편집** | **SOC 2 Type II** 인증<br />기본 **AI 학습 미사용**(옵트인)<br />GDPR · DPA 지원 |
+| **Consensus**<br />(4억+ 동료심사 논문) | Free **$0** · Teams **$30 / 연 $20**<br />Pro **$20 / 연 $12** ($144/년)<br />Deep **$65 / 연 $45** ($540/년)<br />*(학생·교수 최대 **40% 할인**)* | Free: Deep Review **3회** · API **30회/월**<br />Pro: Deep Review **15회** · API **500회/월**<br />Deep: Deep Review **200회** · API **2,000회** | RIS·CSV 내보내기<br />**Zotero 라이브러리 연동 검색**<br />**MCP · API 서버** 공식 지원 | 전송·저장 암호화<br />CCPA·국제 프라이버시 준수<br />외부 학습 비활용 원칙 |
+| **SciSpace**<br />(2.8억+ 논문·OA PDF) | Basic **$0**<br />Premium **$20 / 연 $12**<br />Advanced **$90 / 연 $70**<br />Max **$200 / 연 $160** | Basic: 월 **100크레딧** (Lite 모델)<br />Premium: Lite **무제한(공정사용)** · 4병렬<br />Adv/Max: Pro·Expert 모델 · **8~16병렬**<br />*(월간 크레딧 **이월 불가**)* | `Import from Zotero` 연동<br />(DOI·PDF 매칭 기반)<br />Team 공유 크레딧 풀 | 업로드 PDF **절대 비학습**<br />**AES-256** 저장 · TLS 전송<br />하드 삭제(영구 파기) 지원 |
+| **ResearchRabbit**<br />(3.2억+ 인용 그래프) | Free **$0** (영구 무료)<br />RR+ **$12.50 / 연 $10** ($120/년)<br />*(100+개국 구매력 할인 적용)* | Free: 프로젝트 1개 · **50편 시드** · 7일 기록<br />RR+: 무제한 프로젝트 · **300편 시드**<br />SJR·H-index 필터 · **Signals 철회 경고** | Free: **Zotero 단방향 가져오기**<br />RR+: **Zotero 양방향 동기화**<br />컬렉션 공유 · 주간 알림 | 생성형 AI 학습·판매 **금지**<br />사전 계산 인용 그래프 중심<br />라이브러리 완전 비공개 |
+
+### 1. Elicit (체계적 문헌고찰 · 구조화 표 추출 중심)
+
+수십~수천 편의 논문을 훑으며 “연구 대상 수, 실험 설계, 측정 지표, 통계 결과”를 엑셀처럼 한 표에 뽑아내야 하는 체계적 문헌고찰(SLR)에 가장 적합한 플랫폼입니다.
+
+- **핵심 강점:** Research Agent와 Systematic Review 워크플로를 통해 Pro 기준 리뷰당 최대 **5,000편**을 스크리닝하고 <strong>20개 열(Scale 30열)</strong>을 동시에 추출합니다. Scale 등급에서는 논문 본문 안의 차트·그래프(Figure) 수치까지 읽어 들입니다.
+- **비용 감각:** 학술 기관 소속 여부에 따라 요금이 크게 갈립니다. 대학 이메일 기준 <strong>Plus(연간 월 약 $11 · 약 14,500원)</strong>만 돼도 5열 추출과 RIS·BIB·CSV 내보내기가 풀리며, 본격 PRISMA 문헌고찰은 <strong>Academic Pro(월 $69 · 연간 월 $39, 약 51,600원)</strong> 구간이 기준점입니다.
+- **주의할 제약:** 무료 Basic 티어에서도 1억 3,800만 편 검색과 Zotero 가져오기는 열려 있지만 Research Agent·Report 횟수가 매우 좁고 추출 열 수와 파일 내보내기가 막혀 있습니다.
+
+### 2. Consensus (학계 합의 검증 · MCP·API 통합형)
+
+단일 논문의 주장을 곧이곧대로 요약하는 대신, 동료 심사(Peer-reviewed)를 거친 **4억 건 이상의 논문**에서 특정 가설에 대한 긍정·부정·중립 비율을 한눈에 보여 주는 검색엔진입니다.
+
+- **핵심 강점:** PubMed 전수를 포함한 Medical Mode와 **Consensus Meter** 덕분에 “특정 성분·정책·알고리즘이 실제로 효과가 있는가”를 근거 빈도로 빠르게 검증할 수 있습니다. 특히 Claude나 ChatGPT 등에 직접 붙이는 <strong>공식 MCP 서버 및 API</strong>를 모든 티어에 열어 둔 점이 독보적입니다. MCP 연결 원리는 [MCP(Model Context Protocol)란?](/posts/2026-mcp-server-beginner-guide/)에서 확인할 수 있습니다.
+- **비용 감각:** 일반 기준 <strong>Pro(월 $20 · 연간 월 $12, 약 15,900원)</strong>에서 무제한 Pro 메시지와 월 15회 Deep Review, 월 500회 API/MCP 호출(초과 옵트인 시 회당 $0.05, 최대 1,000회)을 줍니다. 학교 이메일로 **최대 40% 학술 할인**을 받으면 체감 비용이 월 1만 원 안팎으로 내려갑니다.
+- **주의할 제약:** 방대한 논문을 1,000편 이상 자동 탐색해 보고서로 엮는 **Deep Search**는 Free 월 3회·Pro 월 15회로 횟수 상한이 엄격하며, Deep(연간 월 $45) 이상에서 월 200회로 확대됩니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. SciSpace (PDF 심층 독해 · 올인원 에이전트 워크스페이스)
+
+검색 단계보다 “이미 내려받은 어려운 영문 PDF 논문을 옆에 띄워 놓고 수식·알고리즘·통계표를 뜯어보며 이해하는 과정”에 가장 매끄러운 작업 환경을 제공합니다.
+
+- **핵심 강점:** 2억 8,000만 건+ DB 검색과 함께 PDF 본문 위에서 수식·표·문단을 드래그하면 즉시 한국어로 풀이를 띄워 줍니다. 무료 티어든 유료 티어든 업로드한 PDF와 대화 기록을 **AI 학습에 전혀 쓰지 않고 AES-256으로 격리**하며 하드 삭제를 지원합니다.
+- **비용 감각:** 무료 Basic은 **월 100크레딧**으로 입문용에 그치지만, <strong>Premium(월 $20 · 연간 월 $12, 약 15,900원)</strong>부터 Lite 모델 기반의 에이전트 작업과 PDF 대화가 공정 사용(Fair Usage) 범위 안에서 넉넉하게 열립니다. 고난도 추론·파일 편집 에이전트가 필요하면 <strong>Advanced(연간 월 $70)</strong>나 <strong>Max(연간 월 $160)</strong>로 올라갑니다.
+- **주의할 제약:** 월간 크레딧은 **다음 달로 이월되지 않고 결제 주기 말에 소멸**됩니다. 일반 PDF 읽기 자체는 크레딧을 거의 쓰지 않지만 Deep Review나 다중 논문 일괄 추출 에이전트를 연속 실행하면 공정 사용 상한에 걸릴 수 있습니다. PDF·영상 자료를 개인 노트로 묶는 다른 대안은 [2026 AI 문서·유튜브 요약 비교](/posts/2026-ai-knowledge-summary-tools-comparison/)를 참고하세요.
+
+### 4. ResearchRabbit (시각적 인용 네트워크 · 문헌 확장 전용)
+
+검색어를 입력해 요약을 받는 도구가 아니라, 내가 고른 핵심 논문 몇 편을 씨앗(Seed)으로 삼아 **선행·후속·유사 연구와 공저자 지도를 거미줄처럼 펼쳐 보는** 문헌 탐색기입니다.
+
+- **핵심 강점:** 3억 2,000만 편 규모의 인용 그래프 위에서 놓치기 쉬운 랜드마크 논문과 최신 후속 논문을 시각적으로 발견할 수 있습니다. 유료 <strong>ResearchRabbit+(RR+)</strong>에 추가된 **Signals** 기능은 이미 철회(Retraction)됐거나 연구 무결성 경고가 뜬 논문을 사전에 걸러 주어 인용 사고를 막아 줍니다.
+- **비용 감각:** 프로젝트 1개와 시드 **50편**까지는 <strong>영구 무료($0)</strong>로 핵심 그래프 탐색이 가능합니다. 여러 논문을 동시에 관리해야 한다면 <strong>RR+(월 $12.50 · 연간 월 $10, 약 13,200원)</strong>로 올릴 때 시드 한도가 **300편**으로 6배 늘고 <strong>Zotero 양방향 동기화</strong>·SJR 사분위/H-index 필터·주간 새 논문 알림이 열립니다.
+- **주의할 제약:** 본문을 읽고 수식을 해설하거나 20개 열 표를 뽑아 주는 **생성형 LLM 요약 도구가 아닙니다**. 따라서 ResearchRabbit으로 논문 목록을 모은 뒤 Elicit·SciSpace·Zotero로 넘기는 조합이 정석입니다.
+
+## 3. 연구자 유형 5가지별 맞춤 추천 및 비추천 기준
+
+논문 도구는 단일 툴 하나로 끝내려 하기보다 <strong>“내가 지금 연구의 탐색·검증·추출·독해 중 어디에서 가장 많은 시간을 잃는가”</strong>에 맞춰 골라야 구독료 낭비를 막을 수 있습니다.
+
+1. **체계적 문헌고찰(SLR)·메타분석을 준비하는 의생명·보건·사회과학 대학원생 → Elicit Academic Plus(월 ~$11) 또는 Pro(연간 월 $39)**
+   수백~수천 편의 제목·초록 스크리닝과 PICO 항목별 데이터 매트릭스 정리를 수작업 대비 몇 분의 일로 줄여 줍니다.
+2. **가설의 학계 합의 비율을 확인하고 Claude·ChatGPT에 논문 근거를 연결하려는 연구자·R&D 기획자 → Consensus Pro(학술 40% 할인 시 실부담 크게 감소)**
+   4억 건+ 동료 심사 DB 기반 Consensus Meter와 공식 MCP/API 연동(월 500콜) 덕분에 AI 글쓰기 중 출처 환각을 가장 효과적으로 억제할 수 있습니다.
+3. **영어 원문 PDF 속 수학 공식·그래프·통계 해석에 막히는 이공계 학부·석사생 → SciSpace Premium(연간 월 $12)**
+   드래그 기반 수식·표 해설과 Zotero 라이브러리 가져오기, 비학습 AES-256 보안을 한 창에서 해결합니다. 전문 용어 번역을 별도로 다듬을 때는 [2026 AI 번역기 비교](/posts/2026-ai-translator-comparison/)의 용어집 기능을 함께 활용하세요.
+4. **구독료 0원으로 인용 고리를 따라가며 참고문헌 누락을 막고 싶은 입문자 → ResearchRabbit Free ($0) + Zotero**
+   영구 무료 구간에서도 50편 시드 기반 인용 그래프와 단방향 Zotero 가져오기가 가능해 초기 문헌 지도 그리기에 추가 비용이 들지 않습니다.
+5. **국내 법학·교육학·국문학 등 한국어 KCI·학위논문 비중이 70% 이상인 연구자 → RISS·KCI·DBpia + SciSpace 또는 Gemini Notebook 병행**
+   글로벌 AI 검색엔진에서 국문 논문을 직접 찾는 시도는 누락이 심하므로, 국내 DB에서 원문 PDF를 내려받은 뒤 업로드 분석만 AI에 맡겨야 합니다.
+
+### 이럴 땐 유료 AI 논문 툴을 결제하지 마세요
+
+- **한 달에 읽는 논문이 10편 미만이고 단발성 과제·리포트만 작성하는 경우:** 유료 플랜 대신 <strong>ResearchRabbit Free($0)</strong>로 연관 논문을 찾고 <strong>Consensus Free(Deep Review 월 3회)</strong>·<strong>SciSpace Basic(월 100크레딧)</strong> 무료 풀을 조합하는 편이 0원으로 충분합니다.
+- **이미 Claude Pro나 ChatGPT Plus를 결제해 쓰고 있고 단순 PDF 요약만 필요한 경우:** 단순히 한글 요약을 얻으려고 SciSpace Advanced($90)나 Elicit Pro($75)를 중복 결제할 필요는 없습니다. 체계적 다중 논문 표 추출이나 PRISMA 스크리닝이 필요한 시점에만 월 단위로 켰다가 해지하는 것이 경제적입니다.
+- **국문 학술지·석사 학위논문 인용 네트워크를 자동으로 그리려고 ResearchRabbit+(연간 월 $10)를 결제하려는 경우:** Semantic Scholar와 OpenAlex에 영문 메타데이터나 DOI가 제대로 색인되지 않은 국내 로컬 저널은 RR+로 올려도 인용 그래프가 빈칸으로 남습니다.
+
+## 4. 월간 실비용 시뮬레이션과 실전 파이프라인 · 트러블슈팅
+
+### 월간 문헌고찰 워크로드 (월 120편 스크리닝 + 30편 정밀 PDF 분석) 실비용 비교
+
+1인 연구자 또는 5인 연구실이 한 달 동안 **120편의 선행연구를 탐색·선별**하고 **핵심 30편의 원문 PDF를 정밀 독해·데이터 추출**할 때의 예상 월 실비용입니다. *(※ 2026년 12월 14일 매매기준율 1,322.30원/달러 기준, VAT 및 해외결제 수수료 별도)*
+
+| 선택 조합 | 워크로드 수용 · 강점 | 1인 월 예상 실비용 | 5인 연구실 월 예상 실비용 |
+| :--- | :--- | :--- | :--- |
+| **ResearchRabbit Free + SciSpace Premium** | 인용 확장 **0원** + PDF 30편 정밀 독해<br />(연간 결제 시 월 15,900원대) | 월 **$20 (약 26,400원)**<br />연간 **$12/월 (약 15,900원)** | 5인 개별 Premium 연간 기준<br />**$60/월 (약 79,300원)** |
+| **Consensus Pro** (학술 할인 적용 / 미적용) | Deep Review 15회 + MCP 500콜<br />임상·가설 합의 검증 **최적** | 일반 **$20 (약 26,400원)**<br />연간 **$12** (학술 **40% 추가 할인**) | Teams 연간 좌석당 **$20**<br />5인 **$100/월 (약 132,200원)** |
+| **Elicit Academic Plus / Pro** | Plus: 5열 추출·RIS 내보내기<br />Pro: **5,000편 SLR**·20열 추출 | Plus 연간 **~$11 (약 14,500원)**<br />Pro 연간 **$39 (약 51,600원)** | Academic Scale 연간 **$89/석**<br />(1~2석 공동편집 풀 권장) |
+| **RR+ + Consensus Pro (연간 조합)** | 시드 300편·Zotero 양방향 동기화<br />+ 학계 합의 검증·MCP 연동 결합 | 연간 기준 **$22/월**<br />(**약 29,100원**, 할인 전) | Teams + RR+ 병행 시<br />5인 **약 $150/월 (약 198,300원)** |
+
+표에서 확인되듯 **예산이 가장 빠듯한 석·박사 과정생**이라면 <strong>ResearchRabbit Free($0)</strong>로 인용 지도를 그리고 <strong>SciSpace Premium(연간 월 $12)</strong> 또는 <strong>Elicit Academic Plus(연간 월 ~$11)</strong> 중 작업 성격에 맞는 하나만 고르는 구성이 월 1만 5천 원 안팎으로 효율이 가장 높습니다.
+
+### 환각과 크레딧 낭비를 막는 4단계 하이브리드 파이프라인 Before / After
+
+하나의 툴에 모호한 프롬프트를 던져 서론부터 문헌고찰까지 한 번에 뽑으려 들면 인용 오류가 섞이고 월간 크레딧이 순식간에 닳습니다. 아래처럼 **발굴 → 합의 검증 → 구조화 추출 → PDF 대조** 4단계로 역할을 분리해야 정확도와 비용을 동시에 지킬 수 있습니다.
+
+```text
+[Before — 단일 AI에 광범위한 질문으로 크레딧 낭비 및 인용 오류 발생]
+요청: "한국 청소년 스마트폰 중독과 수면 장애 관련 최신 논문 30편 찾아서
+      표로 정리하고 통계 결과까지 한 번에 보고서 써 줘."
+→ 문제: 1) 국내 RISS·KCI 학위논문 누락
+        2) 에이전트 Deep Review 크레딧 대량 소진
+        3) 수치·표본 수 오인식 여부를 원문 PDF와 대조하기 어려움
+
+[After — 4단계 역할 분리 + Zotero 중심 파이프라인]
+1단계(수집·확장):
+  - 영문: ResearchRabbit에 핵심 시드 5~10편 등록 → 인용 네트워크 확장 & Signals 철회 논문 제외
+  - 국문: RISS · KCI · DBpia에서 학위·등재지 PDF 직접 다운로드 후 Zotero 컬렉션 통합
+2단계(합의 파악):
+  - Consensus에 영문 연구 질문 입력 → Consensus Meter 및 Deep Search로 학계 대세 방향 확인
+3단계(구조화 추출):
+  - Zotero 라이브러리를 Elicit에 가져오기 → 열(Column)을 '표본 크기 / 측정 도구 / 주요 효과크기(p-value)' 3~5개로 좁혀 추출
+4단계(원문 검증):
+  - 최종 선별된 10~15편만 SciSpace에 올려 수식·통계표를 직접 클릭해 원문 수치 대조 후 인용 확정
+```
+
+### 실무에서 가장 자주 막히는 트러블슈팅 3가지
+
+1. **한국어 논문을 검색했는데 1~2편밖에 나오지 않거나 최신 국내 연구가 빠질 때:** 영문 키워드로 먼저 검색 범위를 확인하고, 국내 학위논문·KCI 등재지는 반드시 **RISS·KCI·DBpia**에서 원문 PDF를 직접 내려받아 Zotero에 모은 뒤 SciSpace나 Elicit의 라이브러리 가져오기(`Import from Zotero` 또는 PDF 업로드)로 넘기세요.
+2. **SciSpace 유료 구독 중인데 월 중순에 에이전트 작업이 막히거나 크레딧이 빨리 닳을 때:** 단순 PDF 열람·부분 번역이 아니라 전체 문헌 리뷰나 다중 논문 일괄 추출 에이전트를 반복 실행하면 공정 사용 한도와 크레딧이 급감합니다. 초록 선별은 ResearchRabbit이나 일반 필터로 먼저 끝내고, 에이전트는 최종 15~20편 압축 단계에서만 호출하세요. (미사용 크레딧은 익월 이월되지 않으므로 결제일 직전 큰 추출 작업을 몰아 쓰는 편이 유리합니다.)
+3. **Zotero에서 ResearchRabbit이나 SciSpace로 가져오기를 했는데 일부 논문이 누락될 때:** DOI나 ISBN이 비어 있는 학술대회 초록집·국내 PDF·보고서 파일은 자동 매칭에서 빠지기 쉽습니다. Zotero에서 해당 항목의 `DOI` 또는 `URL` 필드를 수동 보완하거나, 매칭이 안 되는 PDF만 별도 폴더로 빼서 SciSpace에 직접 파일 업로드하는 편이 빠릅니다.
+
+*(확인 기준 날짜: 2026년 12월 15일)*
+
+## 참고 출처
+
+- [Elicit 공식 요금제 및 플랜 비교 (elicit.com/pricing)](https://elicit.com/pricing)
+- [Elicit 공식 도움말 · 보안 및 데이터 정책 (support.elicit.com)](https://support.elicit.com)
+- [Consensus 공식 요금제 및 학술 할인 안내 (consensus.app/pricing)](https://consensus.app/pricing)
+- [Consensus API · MCP 서버 공식 문서 (docs.consensus.app)](https://docs.consensus.app)
+- [SciSpace 공식 요금제 및 크레딧 안내 (scispace.com/pricing)](https://scispace.com/pricing)
+- [ResearchRabbit 공식 사이트 · RR+ 및 프라이버시 정책 (researchrabbit.ai)](https://www.researchrabbit.ai)
+- [한국교육학술정보원 RISS 학술연구정보서비스 (riss.kr)](https://www.riss.kr)
