@@ -259,5 +259,14 @@
     "affiliateType": "none",
     "monetization": "High Search Volume AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-computer-use-agents-comparison",
+    "title": "2026 AI 자율 에이전트 비교: Manus·ChatGPT Agent·Claude Cowork·Genspark",
+    "category": "automation",
+    "tags": ["AI에이전트", "Manus", "ChatGPTAgent", "ClaudeCowork", "Genspark", "업무자동화"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]
