@@ -268,5 +268,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-document-parsing-ocr-comparison",
+    "title": "2026 한국어 AI 문서 파싱·OCR 비교: Upstage·Mistral·LlamaParse·CLOVA",
+    "category": "dev-coding",
+    "tags": ["문서파싱", "AIOCR", "UpstageDocumentParse", "MistralOCR", "LlamaParse", "CLOVAOCR", "RAG"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

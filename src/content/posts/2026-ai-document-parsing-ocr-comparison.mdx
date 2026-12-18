@@ -1,0 +1,174 @@
+---
+title: "2026 한국어 AI 문서 파싱·OCR 비교: Upstage·Mistral·LlamaParse·CLOVA"
+description: "2026년 12월 기준 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR의 HWP·표 파싱 정확도, 페이지당 단가, 무료 한도와 RAG 실비용을 비교했습니다."
+pubDate: 2026-12-18
+updatedDate: 2026-12-18
+category: "dev-coding"
+tags: ["문서파싱","AIOCR","UpstageDocumentParse","MistralOCR","LlamaParse","CLOVAOCR","RAG"]
+cover: "/images/covers/2026-ai-document-parsing-ocr-comparison.svg"
+coverAlt: "2026년 12월 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR 요금·성능 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "국내 공공·기업의 HWP·HWPX 파일과 선 없는 복합 표를 한컴오피스 서버 없이 바로 RAG에 넣는다면 Upstage Document Parse(Standard 페이지당 $0.01·Enhanced $0.03)가 DP-Bench TEDS 93.48점의 구조 복원력으로 가장 안정적입니다."
+  - "다국어 PDF 1만 페이지 이상을 저렴하게 마크다운으로 변환하려면 Mistral OCR 4.1(mistral-ocr-4-1·1,000페이지당 $4.00, Batch API $2.00)이 단가 경쟁력이 높고, LlamaIndex 파이프라인과 48시간 무료 캐시를 쓰는 환경은 LlamaParse(월 10,000크레딧 무료)가 유리합니다."
+  - "사업자등록증·신분증·영수증 같은 정형 서식 추출은 네이버 CLOVA OCR(Document·Template)이 정밀하지만, 유료 플랜은 API 호출이 0건이어도 월 기본료가 나가고 PDF 1회 호출당 10페이지 제한이 있으므로 미사용 시 해지가 필수입니다."
+faqs:
+  - question: "국내 공공기관·기업의 아래아한글(HWP·HWPX) 파일을 Windows 한컴오피스 서버 없이 바로 마크다운이나 HTML로 파싱할 수 있나요?"
+    answer: "네, Upstage Document Parse와 LlamaParse를 사용하면 별도의 Windows 서버나 한컴오피스 뷰어 설치 없이 API 호출만으로 HWP 문서를 구조화할 수 있습니다. 특히 Upstage Document Parse는 HWP와 XML 기반 HWPX를 모두 네이티브로 지원하며, 반면 Mistral OCR 4.1과 네이버 CLOVA OCR은 PDF나 이미지로 먼저 변환한 뒤 전송해야 합니다."
+  - question: "CLOVA OCR의 Template OCR이나 Document OCR(사업자등록증·신분증) 플랜을 열어두고 API를 한 번도 안 부르면 요금이 0원인가요?"
+    answer: "아니요, 유료 플랜을 생성해 둔 상태에서는 API 호출이 0건이어도 매달 기본 이용료가 청구됩니다. 호출량에 비례해 미사용 시 0원이 유지되는 방식은 General OCR 종량제와 Free 플랜뿐이며, Basic(월 18,000~35,000원) 이상 정식 도메인은 사용하지 않을 때 콘솔에서 이용 해지 및 반납 처리를 해야 과금이 멈춥니다."
+  - question: "LlamaParse의 무료 Pay-as-you-go 티어(월 10,000크레딧)로 복잡한 표와 차트가 들어간 PDF 10,000페이지를 매달 파싱할 수 있나요?"
+    answer: "아니요, 불가능합니다. 월 10,000크레딧으로 10,000페이지를 처리하려면 VLM 레이아웃 분석 없이 일반 텍스트만 뽑는 Fast 모드(페이지당 1크레딧)를 써야 하며, 표·다단 문서를 복원하는 Agentic 모드(페이지당 10크레딧)는 월 1,000페이지, 정밀 재무·논문용 Agentic Plus(페이지당 25크레딧)는 월 400페이지까지만 무료로 처리됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+“RAG 답변 정확도가 자꾸 떨어져서 프롬프트를 열 번 넘게 고쳤는데, 알고 보니 PDF 파서가 2단 편집과 병합된 표 셀을 가로로 뭉개 놓고 있었다”는 사례가 2026년 AI 실무 현장에서 가장 흔한 병목입니다. 여기에 한국어 문서에는 아래아한글(`.hwp`·`.hwpx`) 포맷과 선 없는 행정 서식, 1페이지짜리 PDF라도 도메인 유지비가 먼저 나가는 과금 구조까지 겹쳐 초기 설계가 어긋나기 쉽습니다.
+
+이 글에서는 **2026년 12월 18일 기준 Upstage, Mistral AI, LlamaIndex, 네이버 클라우드 플랫폼 공식 문서와 요금표**를 바탕으로 **Upstage Document Parse, Mistral OCR 4.1, LlamaParse, 네이버 CLOVA OCR** 4종의 동작 원리, 한국어·HWP 지원 범위, 페이지당 실비용과 오픈소스 대안 세팅법까지 검증했습니다.
+
+## 1. 원리부터 짚기: 일반 OCR과 레이아웃 문서 파싱이 다른 이유
+
+전통적인 OCR과 LLM용 문서 파싱(Document Parsing)은 문서를 읽는 목적 자체가 다릅니다. 일반 OCR이 이미지에서 글자 좌표(Bounding Box)와 문자열을 뽑아내는 데 그친다면, RAG용 문서 파서는 인간이 눈으로 읽는 논리적 구조까지 복원해야 합니다.
+
+- **읽기 순서(Reading Order)와 다단 분리:** 학술 논문이나 보고서처럼 좌우 2단으로 나뉜 PDF에 단순 텍스트 추출기나 기본 OCR을 돌리면 왼쪽 단 첫 줄과 오른쪽 단 첫 줄이 한 문장으로 이어 붙습니다. 레이아웃 파서는 제목·본문·각주·머리글 영역을 먼저 구획해 사람이 읽는 순서대로 직렬화합니다.
+- **표 구조 복원(HTML·Markdown)과 TEDS 지표:** 병합 셀(`rowspan`, `colspan`)이 들어간 재무제표나 입찰 공고표는 일반 마크다운 표로 표현이 깨지기 쉽습니다. 이 때문에 문서 파싱 벤치마크에서는 표의 셀 계층과 내용 정확도를 함께 재는 **TEDS(Table Extraction Data Success)** 점수를 핵심 지표로 삼으며, 복잡한 표는 HTML `<table>` 태그로 출력하는 편이 LLM 이해도를 높입니다.
+- **VLM(시각 언어 모델) 기반 파싱과 한국어 HWP 특성:** 2026년형 파서는 픽셀 단위 이미지에 VLM을 태워 차트·수식·체크박스까지 해석하는 모드를 분리 과금합니다. 또한 국내에서 자주 마주치는 구형 `.hwp`는 바이너리 복합 문서, `.hwpx`는 XML 압축 포맷이라 글로벌 범용 OCR API가 네이티브로 읽지 못하는 경우가 많습니다.
+
+<Callout type="warning" title="2026년 12월 AI 문서 파싱 생태계 주요 변동과 체크포인트">
+  <strong>1) Mistral OCR 4.1 출시 (2026년 7월 16일):</strong> <code>mistral-ocr-latest</code> 별칭이 <strong>OCR 4.1(<code>mistral-ocr-4-1</code>)</strong>로 연결되며 문단 단위 좌표와 블록 라벨이 강화됐습니다. 단가는 표준 1,000페이지당 $4.00(Batch $2.00)이며, 구형 OCR 3(<code>mistral-ocr-2512</code>)은 1,000페이지당 $2.00로 병행 유지됩니다.<br />
+  <strong>2) LlamaParse 요금제 단순화와 LiteParse 공개:</strong> 무료·스타터 구간이 Pay-as-you-go($0/월 · 월 10,000크레딧 무료)로 통합됐고, 로컬에서 API 비용 없이 텍스트 PDF를 빠르게 처리하는 Apache-2.0 오픈소스 CLI <strong>LiteParse</strong>가 별도로 제공됩니다.<br />
+  <strong>3) Upstage Auto 모드 및 CLOVA OCR 기본료 주의:</strong> Upstage는 페이지 복잡도에 따라 Standard($0.01)와 Enhanced($0.03)를 자동 분기하는 Auto 모드를 지원합니다. 반면 CLOVA OCR의 Template·Document 플랜은 호출 0건이어도 월정액이 청구되므로 테스트 후 반납 여부를 확인해야 합니다.
+</Callout>
+
+## 2. 2026년 12월 AI 문서 파싱·OCR 4종 정밀 비교
+
+네 서비스의 2026년 12월 기준 핵심 엔진과 파일 포맷 지원, 공식 API 단가, 무료 제공 한도, 실무 제약을 5개 항목으로 정리했습니다. *(※ 2026년 12월 18일 서울외국환중개 매매기준율 1,349.90원/달러 기준)*
+
+| 서비스 (최신 버전) | 지원 포맷 · 한국어 강점 | 공식 API 단가 (기준) | 무료 한도 · 요청 제한 | 핵심 강점 · 주의할 제약 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Upstage Document Parse**<br />(Standard · Enhanced · Auto) | **HWP·HWPX 네이티브**<br />PDF · Office · 이미지<br />*(한글 표·다단 최상위)* | Standard **$0.01 / p**<br />Enhanced **$0.03 / p**<br />*(1,000p당 $10 ~ $30)* | 콘솔 플레이그라운드 무료<br />신규 가입 스타터 크레딧<br />동기 100p · 비동기 2,000p | DP-Bench TEDS **93.48점**<br />Windows 없이 HWP 파싱<br />**장기 사용 시 페이지 단가 높음** |
+| **Mistral OCR 4.1**<br />(`mistral-ocr-4-1`) | PDF · DOCX · PPTX · 이미지<br />170+개 다국어 지원<br />*(HWP 네이티브 미지원)* | 표준 **$4.00 / 1,000p**<br />Annotated **$5.00 / 1,000p**<br />**Batch 50%↓ ($2 / 1,000p)** | Mistral Studio 테스트<br />단일 요청 **최대 1,000p**<br />파일 업로드 최대 512MB | LaTeX 수식·이미지 동시 추출<br />글로벌 영문·다국어 **초저단가**<br />**HWP는 PDF 변환 후 호출 필수** |
+| **LlamaParse**<br />(LlamaCloud · OCRia) | **130+ 포맷 (HWP 포함)**<br />PDF · Office · 스프레드시트<br />*(HWPX는 사전 변환 권장)* | Fast 1 · Cost-Eff 3크레딧<br />Agentic 10 · Plus 25크레딧<br />**추가 $1.25 / 1,000크레딧** | **월 10,000크레딧 무료**<br />Parse 파일당 **최대 10,000p**<br />동일 파일 **48시간 재파싱 무료** | LlamaIndex RAG 직결 · 캐시<br />모드별 크레딧 **최대 25배 차이**<br />**Pro 플랜 월 $500 점프 부담** |
+| **네이버 CLOVA OCR**<br />(General · Template · Document) | JPG · PNG · PDF · TIFF<br />**한국어 신분증·사업자·서식**<br />*(HWP 직접 파싱 미지원)* | General 글자 **3원/건** · 표 **25원**<br />Template **월 3.5만~35만 원**<br />Document **월 1.8만~58만 원** | General 월 100회 무료<br />Document 체험 3개월<br />**PDF 1회 최대 10페이지** | 한글 도장·영수증·신분증 **최고 정확**<br />API Gateway 호출료 별도 합산<br />**유료 도메인 유휴 시 기본료 과금** |
+
+### 1. Upstage Document Parse (한국어 HWP·복잡한 표 RAG 최적화)
+
+국산 AI 기업 업스테이지가 문서 레이아웃 분석과 VLM을 결합해 제공하는 LLM 전처리 전용 파서입니다. 단순 문자열 추출을 넘어 표의 병합 구조와 읽기 순서를 HTML·Markdown으로 깔끔하게 뱉어내 RAG 파이프라인에 바로 넣기 좋습니다.
+
+- **핵심 강점:** 별도의 Windows 서버나 한컴오피스 뷰어 없이 `.hwp`와 `.hwpx`를 직접 파싱하며, DP-Bench 기준 표 구조+내용 정확도(TEDS) 93.48점과 구조 정확도(TEDS-S) 94.16점을 기록했습니다. 페이지 복잡도에 따라 모델을 자동 선택하는 Auto 모드와 비동기 최대 2,000페이지 처리도 지원합니다.
+- **비용 감각:** Standard 모드는 페이지당 $0.01(1,000페이지당 $10, 약 13,500원), VLM이 차트와 선 없는 표를 정밀 판독하는 Enhanced 모드는 페이지당 $0.03(약 40.5원)입니다. 월 $100 이상 선불 약정(Commitment Tier)을 걸면 처리 속도 한도(PPM)와 보너스 크레딧(최대 +10%)이 올라갑니다.
+- **주의할 제약:** 동기(Sync) API는 1회 최대 100페이지·100MB로 묶여 있어 긴 보고서는 비동기(Async, 최대 2,000페이지·500MB) 엔드포인트로 분기해야 합니다. 또한 대량 일반 영문 PDF만 돌릴 때는 Mistral OCR 4.1 대비 페이지당 단가가 2.5~7.5배 비쌉니다.
+
+### 2. Mistral OCR 4.1 (대규모 다국어 PDF·수식 저단가 파싱)
+
+2026년 7월 출시된 `mistral-ocr-4-1`(`mistral-ocr-latest`)은 텍스트·표·LaTeX 수식·임베디드 이미지를 인터리브드 마크다운(Interleaved Markdown)으로 한 번에 반환하는 고속 문서 AI API입니다.
+
+- **핵심 강점:** 170개 이상 언어를 지원하고 문단 좌표(Bounding Box)와 블록별 신뢰도 점수, 사용자 지정 JSON 스키마 주석(Annotated) 기능까지 갖췄습니다. 단일 파일 512MB, 요청당 최대 1,000페이지까지 수용해 논문이나 글로벌 기술 매뉴얼 처리에 강합니다.
+- **비용 감각:** 실시간 API 기준 1,000페이지당 $4.00(약 5,400원), 스키마 주석 포함 시 $5.00입니다. 비동기 <strong>Batch API를 걸면 50% 할인이 적용돼 1,000페이지당 $2.00(약 2,700원)</strong>까지 떨어지며, 구형 OCR 3(`mistral-ocr-2512`)도 1,000페이지당 $2.00 수준으로 남아 있습니다.
+- **주의할 제약:** PDF·DOCX·PPTX·이미지에 최적화돼 있어 국내 관공서 `.hwp`·`.hwpx` 원본은 바로 던질 수 없고 LibreOffice나 별도 변환기로 PDF 변환을 선행해야 합니다. 파싱한 마크다운을 넘길 후속 LLM 토큰 단가는 [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)에서 함께 계산해 두는 편이 좋습니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. LlamaParse (LlamaIndex 에코시스템 · 48시간 캐시 · 모드 분기)
+
+LlamaCloud에 통합된 에이전틱 문서 파서로, 130개 이상 포맷을 지원하고 4단계 정밀도 티어를 작업 성격에 맞게 고를 수 있는 것이 특징입니다.
+
+- **핵심 강점:** 동일 파일을 **48시간 이내에 재파싱하면 0크레딧**이 적용되는 내장 캐시와 필요한 페이지 번호만 잘라 부르는 페이지 범위 지정이 기본 탑재돼 있습니다. 문서 종류에 따라 단순 텍스트용 Fast(1크레딧)부터 복잡한 재무보고서용 Agentic(10크레딧)·Agentic Plus(25크레딧)까지 세밀하게 나뉩니다.
+- **비용 감각:** **Pay-as-you-go($0/월) 티어에서 매달 10,000크레딧을 무료**로 주며, 초과분은 1,000크레딧당 약 $1.25(약 1,690원)로 자동 충전할 수 있습니다. 즉 Cost-effective(3크레딧/p) 기준 무료 구간만으로도 월 약 3,333페이지를 비용 없이 처리합니다.
+- **주의할 제약:** 유료 구독 Pro가 월 $500(500,000크레딧 포함)으로 중간 티어 간격이 크고, 페이지당 텍스트 64KB 또는 이미지 35개를 초과하면 에러 없이 초과분이 누락될 수 있습니다. 또한 문서 목록상 `.hwp`는 지원되지만 `.hwpx` 최신 포맷은 PDF 변환 후 투입하는 편이 안전합니다.
+
+### 4. 네이버 CLOVA OCR (사업자등록증·신분증·한국어 정형 서식)
+
+RAG용 긴 보고서를 마크다운으로 바꾸는 파서라기보다, 한국어 영수증·사업자등록증·주민등록증·세금계산서 같은 정형 문서를 JSON 키-값 데이터로 정밀 추출하는 데 특화된 엔터프라이즈 OCR입니다.
+
+- **핵심 강점:** 한국어 인쇄체·필기체·직인·고유 식별번호 인식 정확도가 국내 최상위권입니다. Document OCR은 사전 승인된 신분증·사업자등록증 모델을 즉시 제공하며, Template OCR은 사용자가 빌더에서 지정한 박스(1회 호출당 최대 50개) 좌표를 정확히 긁어옵니다.
+- **비용 감각:** General OCR은 글자 추출 건당 3원, 표 추출 포함 시 **건당 25원**(글자 3원+표 22원, 월 100회 무료)으로 호출 없을 때 기본료가 없습니다. 반면 Template(Basic 월 35,000원/1,000건)과 Document(영수증 Basic 월 18,000원/300건 · Standard 월 180,000원/3,000건)는 **월정액 + 초과 건당 요금 + API Gateway 비용**(VAT 별도)이 합산됩니다.
+- **주의할 제약:** **PDF 업로드 시 1회 API 호출당 최대 10페이지 제한**이 있어 수백 페이지 사내 규정을 통째로 넣으려면 분할 스크립트가 필요합니다. 또한 RAG용 읽기 순서 정렬이나 마크다운 직렬화가 목적이 아니므로 긴 보고서 요약은 [2026 AI 문서·유튜브 요약 비교](/posts/2026-ai-knowledge-summary-tools-comparison/)의 전용 워크플로를 참고하세요.
+
+## 3. 실무자 유형 5가지별 맞춤 추천과 비추천 기준
+
+문서 파싱 도구는 <strong>“원본 파일에 HWP·복잡한 표가 얼마나 섞여 있는지, 그리고 비정형 RAG용 마크다운이 필요한지 정형 필드(JSON) 추출이 필요한지”</strong>에 따라 정답이 갈립니다.
+
+1. **공공 입찰 공고·금융 약관·사내 규정(`.hwp`·`.hwpx` + 복합 표) 기반 한국어 RAG 구축팀 → Upstage Document Parse**
+   한컴오피스 라이선스나 Windows 변환 서버를 띄우는 유지비를 아끼면서 병합 셀과 다단 레이아웃을 HTML·Markdown으로 가장 안정적으로 보존합니다.
+2. **영문·다국어 논문, 글로벌 PDF 매뉴얼 수만 페이지를 저비용 배치 처리하는 SaaS 개발팀 → Mistral OCR 4.1 (Batch API)**
+   실시간이 아닌 야간 배치 파이프라인에 올리면 1,000페이지당 $2.00라는 최저 수준 단가로 수식(LaTeX)과 이미지 위치까지 마크다운에 심을 수 있습니다.
+3. **월 3,000페이지 이하 소규모 RAG 프로토타입이나 LlamaIndex 기반 에이전트 파이프라인 → LlamaParse (Pay-as-you-go)**
+   월 10,000 무료 크레딧과 48시간 재파싱 캐시 덕분에 초기 개발·테스트 비용을 0원으로 방어하기 가장 좋습니다.
+4. **핀테크·회계·커머스 서비스의 사업자등록증·신분증·영수증 자동 검수 → 네이버 CLOVA OCR (Document · Template)**
+   LLM에 이미지를 통째로 넘기는 방식보다 필드 매핑 일관성과 한국어 특수 서식(인감·직인·고유번호) 인식률이 뛰어납니다.
+5. **보안상 사내 망 외부로 문서를 보낼 수 없는 금융·제조·국방 개발팀 → 오픈소스 Docling 또는 MinerU 로컬 구축**
+   IBM의 MIT 라이선스 **Docling**(EasyOCR 한국어 연동, CPU 구동 가능)이나 OpenDataLab의 **MinerU**(`-l korean` 옵션)를 사내 GPU·CPU 서버에 올리면 외부 전송과 API 과금 없이 파싱 파이프라인을 구축할 수 있습니다.
+
+### 이럴 땐 유료 문서 파싱 API를 쓰지 마세요
+
+- **표·이미지가 없는 순수 텍스트 기반 디지털 PDF를 다루는 경우:** 텍스트 레이어가 살아 있는 단일 컬럼 PDF에 유료 VLM 파서를 붙이면 페이지당 10~40원을 그대로 버리는 셈입니다. Apache-2.0 오픈소스 **LiteParse**나 로컬 **Docling** 기본 파이프라인만으로 0원에 깔끔한 텍스트를 뽑을 수 있습니다.
+- **월 처리량이 수십 건 수준인데 CLOVA OCR Template·Document 유료 플랜을 열어 두는 경우:** API 호출이 0건이어도 Basic 기준 월 18,000~35,000원의 고정 기본료가 나갑니다. 월 수십 건 정형 추출이라면 호출당 과금되는 VLM 프롬프트나 General OCR 종량제가 훨씬 저렴합니다.
+- **파싱 결과를 검수 없이 곧바로 벡터 DB에 밀어 넣으려는 경우:** 어떤 상용 파서도 스캔 해상도가 150dpi 미만이거나 기울어진 팩스 문서에서는 숫자 1과 7, 병합 셀 경계를 오인식할 수 있습니다. 최소한 표 행 수 검증과 샘플링 검수 단계를 파이프라인에 넣어야 합니다.
+
+## 4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅
+
+### 월 10,000페이지 문서 파싱 워크로드 실비용 비교
+
+기업이나 AI 서비스가 한 달에 **표가 적은 일반 PDF 10,000페이지** 또는 **병합 표·차트·다단이 많은 복합 보고서 10,000페이지**를 API로 처리할 때의 예상 월 청구액입니다. *(※ 2026년 12월 18일 서울외국환중개 매매기준율 1,349.90원/달러 기준, VAT 및 결제 수수료 별도)*
+
+| 선택 도구 (적용 티어) | 일반 PDF 10,000페이지/월 | 복합 표·차트 PDF 10,000페이지/월 | HWP 네이티브 · 실무 비고 |
+| :--- | :--- | :--- | :--- |
+| **Upstage Document Parse**<br />(Standard vs Enhanced) | Standard ($0.01/p)<br />**$100.00 (약 13.5만 원)** | Enhanced ($0.03/p)<br />**$300.00 (약 40.5만 원)** | **HWP·HWPX 완전 지원**<br />Auto 모드로 혼합 문서 절감 |
+| **Mistral OCR 4.1**<br />(`mistral-ocr-4-1`) | 실시간 **$40.00 (약 5.4만 원)**<br />Batch **$20.00 (약 2.7만 원)** | 표준 $40 · Annotated $50<br />**(약 5.4~6.7만 원 / Batch 반값)** | HWP는 PDF 변환 후 호출<br />가성비 **1위** (대량 배치) |
+| **LlamaParse**<br />(무료 10,000크레딧 차감) | Cost-effective (3크레딧/p)<br />**$25.00 (약 3.4만 원)** | Agentic (10크레딧/p)<br />**$112.50 (약 15.2만 원)** | Agentic Plus는 $300.00<br />**48h 내 재실행 시 0원** |
+| **네이버 CLOVA OCR**<br />(General 표 추출 vs Document) | General 글자만: **29,700원**<br />General 표 포함: **247,500원** | 긴 다단 보고서 파싱 **비적합**<br />*(Document 영수증 3천건: 18만 원)* | 1회 PDF **10p 분할 필수**<br />API Gateway 요금 별도 |
+
+표에서 보듯 **단순 다국어 PDF 대량 처리**는 <strong>Mistral OCR 4.1 Batch($20/월)</strong>가 월등히 저렴하지만, 국내 사내 문서의 주종인 **HWP·HWPX와 복잡한 병합 표를 별도 변환 서버 없이 1차로 정리해야 한다면 Upstage Document Parse**가 전처리 인프라 인건비를 가장 크게 줄여 줍니다. 반대로 초기 프로토타입 단계에서 동일 문서를 여러 번 테스트해야 한다면 **LlamaParse의 월 10,000 무료 크레딧 + 48시간 캐시**가 낭비를 막아 줍니다.
+
+### 파싱 정확도와 비용을 동시에 잡는 파이프라인 Before / After
+
+실무에서 API 비용이 예상보다 2~3배 뛰고 RAG 검색 품질이 망가지는 가장 큰 원인은 **파일 해시 중복 체크 없이 전체 페이지를 고비용 모드로 일괄 호출하고, 표 구조를 평문으로 쪼개 넣는 것**입니다.
+
+```python
+# [Before — 중복 호출·전체 고비용 모드·무작정 글자 수 청킹]
+# 1. 목차·표지·부록까지 전부 25크레딧/Enhanced 모드로 매번 재파싱
+# 2. 파싱 결과를 RecursiveCharacterTextSplitter(chunk_size=500)로 잘라
+#    표 헤더(컬럼명)와 데이터 행이 서로 다른 청크로 찢어짐 → RAG 오답 유발
+
+# [After — SHA-256 캐시 + 페이지 필터 + 표 단위(HTML/MD) 분리]
+import hashlib, os
+
+def should_parse(file_bytes: bytes, cache_dir: str) -> tuple[bool, str]:
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
+    cached_md = os.path.join(cache_dir, f"{file_hash}.md")
+    # 동일 문서 재인덱싱 시 유료 파싱 API 재호출 원천 차단
+    return (not os.path.exists(cached_md), cached_md)
+
+# 파싱 후 청킹 원칙:
+# 1) 표지·간지·빈 페이지는 PyMuPDF 텍스트 밀도로 먼저 걸러 대상 페이지 범위만 API 전송
+# 2) Upstage/Mistral이 반환한 <table> 블록은 절대 중간에서 자르지 않고
+#    단일 청크로 유지하되, 바로 위 H2/H3 섹션 제목을 메타데이터로 부착
+```
+
+파싱 파이프라인 전체를 일정 주기로 돌리거나 슬랙·노션 알림까지 연결할 계획이라면 [2026 AI 자동화 툴 비교](/posts/2026-ai-workflow-automation-tools-comparison/)의 n8n·Dify 연동 구조와 조합해 중복 호출 필터를 앞단에 두는 것이 안전합니다.
+
+### 실무에서 자주 막히는 트러블슈팅 3가지
+
+1. **HWPX 파일을 타사 파서나 구형 변환기에 넣었을 때 깨지거나 빈 텍스트가 나올 때:**
+   구형 `.hwp`(OLE 바이너리)만 지원하는 라이브러리에 신형 `.hwpx`(ZIP+XML)를 그대로 넘기면 파싱이 실패합니다. Upstage Document Parse처럼 `.hwpx` 네이티브 지원을 명시한 API를 쓰거나, 사내 Linux 서버에서 Python `python-hwpx` 또는 한컴 변환 도커로 먼저 PDF로 구운 뒤 Mistral OCR 4.1이나 LlamaParse에 전달해야 합니다.
+2. **CLOVA OCR에 30페이지짜리 계약서 PDF를 보냈는데 에러가 나고, 안 쓰는 달에도 요금이 청구될 때:**
+   CLOVA OCR API는 PDF 1회 요청당 **최대 10페이지**까지만 받으므로 `pypdf`나 `PyMuPDF`로 10페이지씩 쪼개 호출한 뒤 결과를 합쳐야 합니다. 또한 Template·Document 유료 플랜을 테스트 목적으로 생성해 둔 채 방치하면 매달 기본 이용료가 나가므로, 테스트 종료 후 즉시 콘솔에서 도메인을 삭제·반납하세요.
+3. **LlamaParse에서 큰 PDF를 돌렸는데 뒷부분 표나 이미지가 조용히 빠져 있을 때:**
+   LlamaParse는 단일 페이지 내 텍스트가 64KB를 넘거나 이미지가 35개를 초과하면 명시적 오류 코드 없이 초과 요소를 생략하는 한계가 있습니다. 고밀도 카탈로그나 도면 PDF라면 입력 전에 10~20페이지 단위로 분할하거나, 이미지·차트 추출이 강한 Upstage Enhanced 또는 Mistral OCR 4.1(`include_image_base64: true`)로 우회하는 편이 안전합니다.
+
+*(확인 기준 날짜: 2026년 12월 18일)*
+
+## 참고 출처
+
+- [Upstage Document Parse 공식 문서 (console.upstage.ai)](https://console.upstage.ai/docs/capabilities/parse/document-parsing)
+- [Upstage 공식 요금 안내 (upstage.ai/pricing)](https://www.upstage.ai/pricing)
+- [Mistral AI 공식 API 문서 (docs.mistral.ai)](https://docs.mistral.ai)
+- [LlamaIndex 공식 개발자 문서 (developers.llamaindex.ai)](https://developers.llamaindex.ai)
+- [LlamaIndex 공식 요금 안내 (llamaindex.ai)](https://www.llamaindex.ai)
+- [네이버 클라우드 플랫폼 CLOVA OCR 상품 안내 (ncloud.com)](https://www.ncloud.com/product/aiService/ocr)
+- [네이버 클라우드 플랫폼 CLOVA OCR 공식 가이드 (guide.ncloud-docs.com)](https://guide.ncloud-docs.com/docs/clovaocr-overview)
