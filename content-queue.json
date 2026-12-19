@@ -277,5 +277,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-code-review-tools-comparison",
+    "title": "2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo",
+    "category": "dev-coding",
+    "tags": ["AI코드리뷰", "CodeRabbit", "GitHubCopilot", "Greptile", "Qodo", "PR자동화"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]
