@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-code-review-tools-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-code-review-tools-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-code-review-tools-comparison.svg"><meta property="article:published_time" content="2026-12-19T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-19T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-code-review-tools-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo","description":"2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-code-review-tools-comparison.svg"],"datePublished":"2026-12-19T00:00:00.000Z","dateModified":"2026-12-19T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-code-review-tools-comparison/"},"keywords":"AI코드리뷰, CodeRabbit, GitHubCopilot, Greptile, Qodo, PR자동화"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-code-review-tools-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"GitHub Copilot Pro(월 $10)나 Business(월 $19) 구독만 있으면 비공개 저장소 PR 코드 리뷰도 무제한 무료로 돌릴 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. 2026년 6월 1일부터 GitHub Copilot은 월간 AI Credits(Pro 월 1,500 · Business 월 1,900크레딧) 종량제로 전환돼 리뷰 노력 수준(Lite·Balanced·Max·Adaptive)에 따라 크레딧이 차감되며, 비공개 저장소에서는 GitHub Actions 실행 시간도 별도로 소모됩니다."}},{"@type":"Question","name":"CodeRabbit Free(무료) 플랜을 설치하면 비공개 저장소 PR에도 자동으로 줄별 코드 리뷰가 달리나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. Free($0) 플랜에서는 웹 PR 요약과 CLI·VS Code 확장 내 제한적 리뷰만 열리며, 비공개 저장소 PR의 자동 줄별 리뷰와 대화형 수정은 Essentials(1 Carrot/$1~ 또는 구형 좌석제 월 $24~) 이상, 보안 병합 차단은 Advanced(3 Carrots/$3~)부터 지원됩니다."}},{"@type":"Question","name":"Greptile과 Qodo Pro Team 플랜은 팀 개발자 수가 20명으로 늘어나면 월 요금도 20배로 늘어나나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 좌석(Seat) 인원수에 비례해 늘어나지 않습니다. Greptile Pro($1/크레딧)와 Qodo Pro Team($0.015/크레딧 · 월 $30부터) 모두 무제한 팀원이 조직 크레딧 풀을 공유하는 구조이므로, 인원수보다 월간 PR 생성 건수와 리뷰 깊이에 따라 월 비용이 결정됩니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-19T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 19일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 19일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 18분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-code-review-tools-comparison.svg" alt="2026년 12월 CodeRabbit, GitHub Copilot Code Review, Greptile, Qodo 요금제·아키텍처 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>2026년 AI 코드 리뷰 시장은 개발자 좌석(Seat) 정액제에서 CodeRabbit Carrots(1 Carrot=$1), GitHub AI Credits(1 Credit=$0.01), Greptile($1/크레딧), Qodo($0.015/크레딧) 같은 리뷰·토큰 종량제로 급격히 이동했습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>코드베이스 전체 의존성 버그 탐지율은 그래프 인덱싱 기반 Greptile(벤치마크 약 82%)이 가장 높지만 댓글 노이즈도 큰 편이며, 50여 개 정적 분석기와 프로파일 제어를 결합한 CodeRabbit은 오탐 피로도가 가장 낮습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>이미 GitHub Copilot 유료 팀이라면 Copilot Code Review를 추가 구독 없이 쓰되 비공개 저장소 Actions 시간 차감을 확인해야 하며, 다중 Git 플랫폼·테스트 생성·온프레미스 거버넌스는 Qodo가 유일한 대안입니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-diff-전용-리뷰와-코드그래프-분석의-차이" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: Diff 전용 리뷰와 코드그래프 분석의 차이</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-코드-리뷰-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 코드 리뷰 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-coderabbit-낮은-오탐률--실무-표준-pr-워크플로" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. CodeRabbit (낮은 오탐률 · 실무 표준 PR 워크플로)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-github-copilot-code-review-zero-setup--기존-구독자-확장" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. GitHub Copilot Code Review (Zero-Setup · 기존 구독자 확장)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-greptile-전체-코드베이스-그래프--모노레포-고난도-버그" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Greptile (전체 코드베이스 그래프 · 모노레포 고난도 버그)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-qodo-테스트-생성--엔터프라이즈-거버넌스--온프레미스" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Qodo (테스트 생성 · 엔터프라이즈 거버넌스 · 온프레미스)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발팀 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-ai-코드-리뷰-도입을-보류하세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 AI 코드 리뷰 도입을 보류하세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#개발자-10명-팀--월-pr-200건비공개-저장소-vs-월-pr-50건-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">개발자 10명 팀 · 월 PR 200건(비공개 저장소) vs 월 PR 50건 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#오탐-댓글과-크레딧-폭주를-60-줄이는-coderabbityaml-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">오탐 댓글과 크레딧 폭주를 60% 줄이는 .coderabbit.yaml Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>AI 코딩 에이전트 도입으로 개발자 1명이 하루에 올리는 PR(Pull Request) 분량이 3~5배 늘어나면서, 2026년 개발팀의 진짜 병목은 코드 작성이 아니라 리뷰 대기열이 됐습니다. 그런데 AI 코드 리뷰 툴을 무작정 붙였다가 <strong>“월 정액제인 줄 알았는데 리뷰 건당 크레딧·Actions 시간이 빠져나가고, 사소한 스타일 지적만 40개씩 달려 팀원이 리뷰를 꺼 버렸다”</strong>는 실패가 빈번합니다.</p>
+<p>이 글에서는 <strong>2026년 12월 19일 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo 공식 요금표와 기술 문서</strong>를 교차 검증해 각 툴의 코드 문맥 이해 원리, 개편된 과금 체계(Carrots·AI Credits·풀드 크레딧), 팀 규모별 월간 실비용과 오탐 방지 설정까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-diff-전용-리뷰와-코드그래프-분석의-차이">1. 원리부터 짚기: Diff 전용 리뷰와 코드그래프 분석의 차이</h2>
+<p>모든 AI 코드 리뷰 툴이 LLM에 코드를 보내지만, <strong>“LLM에게 PR 변경분(Diff)만 보여 주느냐, 저장소 전체의 함수 호출 관계까지 먹이느냐”</strong>에 따라 치명적 버그 탐지율(Recall)과 오탐률(False Positive)이 극단적으로 갈립니다.</p>
+<ul>
+<li><strong>Diff 기반 리뷰 (GitHub Copilot 초기·경량 모드):</strong> PR에서 바뀐 줄과 앞뒤 몇 줄만 읽고 잠재적 널(Null) 참조, 문법 실수, 기본 보안 취약점을 찾습니다. 속도가 빠르고 비용이 저렴하지만, A 파일의 반환 타입을 바꿨을 때 멀리 떨어진 B 모듈이 깨지는 교차 파일(Cross-file) 버그는 놓칩니다.</li>
+<li><strong>코드그래프·전체 저장소 인덱싱 (CodeRabbit Codegraph · Greptile):</strong> 저장소 전체를 AST(추상 구문 트리)와 의미론적 그래프로 색인해 의존성을 추적합니다. 탐지력이 뛰어나는 대신, 컨텍스트가 방대할수록 AI가 불필요한 추측성 지적을 쏟아내는 <strong>댓글 피로도(Comment Fatigue)</strong>를 억제하는 튜닝이 필수입니다.</li>
+<li><strong>정적 분석기 결합 + 멀티 에이전트 합의 (CodeRabbit · Qodo):</strong> LLM 혼자 추측하게 두지 않고 ESLint·Semgrep·Gitleaks 같은 결정론적 정적 분석기 수십 종의 결과를 먼저 수집한 뒤, 판정 에이전트(Judge)가 중복·오탐을 걸러 내는 구조입니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 하반기 AI 코드 리뷰 생태계 4대 변동 사항</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) CodeRabbit v2 하네스 및 Carrots 종량제 도입:</strong> 기존 Lite/Pro/Team 좌석제(신규 기준 Essentials·Advanced 재편)에 더해, 리뷰 1건당 크레딧을 쓰는 <strong>Carrots(1 Carrot = $1)</strong> 체계를 도입해 좌석당 시간당 리뷰 제한을 없애는 방향으로 전환 중입니다.<br/>
+<strong>2) GitHub Copilot AI Credits 개편 (2026년 6월 1일 시행):</strong> 고정 프리미엄 요청(PRU) 대신 토큰 기반 <strong>GitHub AI Credits(1 Credit = $0.01)</strong>으로 전환됐습니다. 구형 연간 구독자가 남긴 PRU 체계에는 코드 리뷰 1회당 <strong>13배 멀티플라이어</strong>(초과 시 약 $0.52)가 적용되며, <strong>Adaptive 노력 수준 자동 리뷰는 2026년 12월 31일까지 AI 크레딧 30% 할인</strong>이 붙습니다.<br/>
+<strong>3) Qodo(구 CodiumAI) 상시 팀 무료 종료 및 오픈소스 분리:</strong> 과거 유명했던 오픈소스 <code>PR-Agent</code>는 커뮤니티(<code>The-PR-Agent</code>, Apache-2.0)로 이관됐고, Qodo 클라우드 팀 플랜은 상시 무료 없이 <strong>14일 무료 체험 + 워크스페이스 풀드 크레딧($0.015/크레딧)</strong>으로 개편됐습니다.<br/>
+<strong>4) 비공개 저장소 Actions 비용 주의:</strong> GitHub Copilot Code Review는 에이전트 실행을 위해 GitHub 러너를 띄우므로, AI 크레딧과 별개로 비공개 저장소의 <strong>GitHub Actions 무료 할당 시간</strong>을 함께 소모합니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-코드-리뷰-4종-정밀-비교">2. 2026년 12월 AI 코드 리뷰 4종 정밀 비교</h2>
+<p>네 서비스의 2026년 12월 기준 분석 엔진, 지원 Git 호스팅, 최신 과금 구조, 무료 한도, 실무 제약을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 18일 서울외국환중개 매매기준율 1,338.10원/달러 기준)</em></p>
+<table><thead><tr><th style="text-align:left">서비스 (최신 버전)</th><th style="text-align:left">분석 구조 · 지원 플랫폼</th><th style="text-align:left">최신 요금제 (USD 기준)</th><th style="text-align:left">무료 한도 · 체험 조건</th><th style="text-align:left">핵심 강점 · 주의할 제약</th></tr></thead><tbody><tr><td style="text-align:left"><strong>CodeRabbit</strong><br/>(v2 Harness · Secure)</td><td style="text-align:left">Codegraph + <strong>50+ 정적분석기</strong><br/>GitHub · GitLab · Bitbucket · Azure</td><td style="text-align:left"><strong>Carrot 종량제:</strong> Essentials $1/건 · Advanced $3/건<br/><em>(좌석형: 월 $24~90/PR작성자)</em></td><td style="text-align:left">Free <strong>$0</strong> (CLI/VS Code · PR 요약)<br/>공개 오픈소스 무료<br/>Advanced 14일 체험</td><td style="text-align:left"><strong>오탐·댓글 피로도 최저</strong><br/>시퀀스 다이어그램·원클릭 수정<br/><strong>파일 수 초과·보안 옵션 시 단가↑</strong></td></tr><tr><td style="text-align:left"><strong>GitHub Copilot</strong><br/>(Code Review Agent)</td><td style="text-align:left">에이전트 도구 호출 + Diff 중심<br/><strong>GitHub · Azure Repos 네이티브</strong></td><td style="text-align:left">Pro <strong>$10</strong> (1,500크레딧) · Pro+ <strong>$39</strong><br/>Business <strong>$19</strong> (1,900/인 풀)<br/>Enterprise <strong>$39</strong> (3,900/인 풀)</td><td style="text-align:left">Copilot Free (월 2,000완성 제한)<br/>Adaptive 자동 리뷰 <strong>30% 할인</strong> <em>(~2026.12.31)</em></td><td style="text-align:left"><strong>별도 툴 가입 없이 즉시 연동</strong><br/>IDE 채팅·에이전트와 크레딧 공유<br/><strong>비공개 저장소 Actions 시간 차감</strong></td></tr><tr><td style="text-align:left"><strong>Greptile</strong><br/>(Base · Plus · Apex)</td><td style="text-align:left"><strong>전체 코드베이스 그래프 인덱싱</strong><br/>GitHub · GitLab · Bitbucket</td><td style="text-align:left"><strong>좌석비 $0</strong> (조직 크레딧 풀)<br/>Pro <strong>$1/크레딧</strong> 선불<br/><em>(Base 1 · Plus 3 · Apex 10크레딧)</em></td><td style="text-align:left">Starter <strong>$0</strong> (1인 · <strong>월 50크레딧</strong>)<br/>오픈소스 무료 · 스타트업 500/월(6개월)<br/>Pro 14일 체험</td><td style="text-align:left"><strong>교차 파일 버그 탐지 약 82%</strong><br/>모노레포·아키텍처 추적 최상위<br/><strong>깊은 분석 특성상 오탐·댓글량 높음</strong></td></tr><tr><td style="text-align:left"><strong>Qodo</strong><br/>(구 Qodo Merge · PR-Agent)</td><td style="text-align:left"><strong>멀티 에이전트 + 규칙 엔진</strong><br/>GitHub · GitLab · Bitbucket · Azure · <strong>Gerrit</strong></td><td style="text-align:left"><strong>좌석비 $0</strong> (무제한 팀원)<br/>Pro Team <strong>$30/월~</strong> (2,000크레딧)<br/>초과분 <strong>$0.015/크레딧</strong></td><td style="text-align:left"><strong>14일 전체 무료 체험</strong> (일 100건)<br/>오픈소스 신청 시 무료<br/><em>(상시 팀 무료 티어 종료)</em></td><td style="text-align:left"><strong>자동 테스트 생성 + 팀 규칙 강제</strong><br/>Enterprise <strong>BYOK·온프레미스·에어갭</strong><br/><strong>일반 PR 1건당 약 100+크레딧 소모</strong></td></tr></tbody></table>
+<h3 id="1-coderabbit-낮은-오탐률--실무-표준-pr-워크플로">1. CodeRabbit (낮은 오탐률 · 실무 표준 PR 워크플로)</h3>
+<p>국내외 스타트업과 제품팀에서 가장 폭넓게 쓰이는 전용 리뷰 에이전트로, 2026년 들어 v2 리뷰 하네스와 보안 전용 <strong>CodeRabbit Secure</strong>를 추가하며 덩치를 키웠습니다. 단순 텍스트 요약에 그치지 않고 PR 변경 흐름을 Mermaid 시퀀스 다이어그램으로 그려 주며, IDE와 터미널에서 무료 CLI 리뷰까지 엮입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 50종 이상의 린터·보안 스캐너 출력을 LLM 필터링 앞에 태워 <strong>실제 테스트 기준 오탐 수가 평균 2건 안팎</strong>으로 낮습니다. <code>.coderabbit.yaml</code>에서 리뷰 성향을 <code>quiet</code>, <code>chill</code>, <code>assertive</code> 3단계로 쪼갤 수 있고, 팀원 피드백을 학습해 다음 PR부터 반영합니다.</li>
+<li><strong>비용 감각:</strong> 신규 <strong>Carrots 체계</strong>에서는 Essentials가 리뷰당 1 Carrot($1 · 약 1,340원, 통상 25파일 이내), 보안 공격 표면 매핑과 병합 차단까지 켜는 Advanced가 리뷰당 3 Carrots($3 · 약 4,010원, 통상 50파일 이내)입니다. 기존 좌석제 기준으로는 PR을 실제로 여는 개발자만 계산해 연간 Essentials 월 $24(월간 $30)부터 시작합니다.</li>
+<li><strong>주의할 제약:</strong> 무료 플랜은 웹 PR에서 요약문만 달아 주고 실제 줄별 리뷰는 CLI·VS Code 확장으로 제한됩니다. 또한 대규모 모노레포에서 여러 서비스 경계를 넘나드는 깊은 아키텍처 결함 탐지력은 Greptile보다 한 수 아래라는 평가를 받습니다.</li>
+</ul>
+<h3 id="2-github-copilot-code-review-zero-setup--기존-구독자-확장">2. GitHub Copilot Code Review (Zero-Setup · 기존 구독자 확장)</h3>
+<p>이미 GitHub 조직에서 Copilot Business나 Enterprise를 결제하고 있다면 별도 GitHub App 권한 승인이나 보안 심사를 거치지 않고 저장소 설정 체크박스 하나로 바로 켤 수 있는 기본기 도구입니다. 2026년 6월부터 정적 1회 과금에서 벗어나 <strong>Lite · Balanced · Max · Adaptive</strong> 4단계 노력(Effort) 모델로 진화했습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> GitHub Issues, PR 템플릿, 저장소 커스텀 지침(<code>.github/copilot-instructions.md</code>)과 곧바로 물립니다. IDE 자동완성·에이전트 모드와 한 청구서로 관리할 수 있어 대기업 보안·구매 부서 결재를 다시 밟을 필요가 없습니다.</li>
+<li><strong>비용 감각:</strong> Business($19/인 · 월 1,900 AI Credits)와 Enterprise($39/인 · 월 3,900 AI Credits)는 팀원 크레딧이 조직 풀로 합산됩니다. Adaptive·Balanced 기준 리뷰 1건당 대체로 25~60 AI Credits($0.25~$0.60, 약 330~800원) 선에서 움직이지만, PR 크기가 크거나 Max 모드를 켜면 수 달러까지 치솟습니다.</li>
+<li><strong>주의할 제약:</strong> 코드베이스 전체 그래프를 깊게 색인하기보다 에이전트 도구 호출과 Diff 맥락 위주로 보므로 <strong>교차 모듈 논리 버그 탐지율은 전용 툴 대비 낮습니다.</strong> 게다가 비공개 저장소에서는 AI 크레딧 외에 <strong>GitHub Actions 러너 시간</strong>도 같이 빠지며, 2026년 6월 이전 연간 계약으로 구형 PRU 요금제에 묶인 개인 계정은 리뷰 1회당 요청 수 13배가 차감되니 청구 방식 전환 여부를 확인해야 합니다. 에이전트 기반 코딩 툴과의 조합은 <a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 완전 비교</a>를 참고하세요.</li>
+</ul>
+
+<h3 id="3-greptile-전체-코드베이스-그래프--모노레포-고난도-버그">3. Greptile (전체 코드베이스 그래프 · 모노레포 고난도 버그)</h3>
+<p>Greptile은 “PR 변경 줄만 봐서는 진짜 버그를 못 잡는다”는 전제로 출발해, 저장소 전체 코드를 그래프 DB로 먼저 인덱싱한 뒤 멀티 에이전트를 투입하는 아키텍처에 집중합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 독립 벤치마크 기준 교차 파일 의존성 버그 포착률이 약 <strong>82% 수준으로 4종 중 가장 높습니다.</strong> PR이 다른 패키지의 API 스키마나 DB 마이그레이션 가정을 깨뜨리는 상황을 잘 잡아내며, Jira·Linear·Notion과 Knowledge Base MCP까지 물려 기획 의도 대비 구현 누락을 대조합니다.</li>
+<li><strong>비용 감각:</strong> Pro 플랜은 <strong>좌석 비용 없이 크레딧당 $1(약 1,340원)</strong> 선불 충전으로 전 직원이 공유합니다. 개인 개발자용 Starter는 월 50크레딧이 무료이며, Pre-Series A 스타트업(직원 20명 이하·연 매출 $2M 미만)은 6개월간 매달 500크레딧 무료 프로그램을 신청할 수 있습니다.</li>
+<li><strong>주의할 제약:</strong> 기본 Base 리뷰는 1크레딧($1)이지만, Plus(3크레딧)나 보안·심층 분석인 Apex(10크레딧)를 켜면 PR 1건에 $3~$10가 빠져나갑니다. 또한 전체 맥락을 깊게 파고드는 만큼 사소하거나 과잉 해석된 댓글이 더 많이 달려 개발자가 걸러 읽어야 합니다.</li>
+</ul>
+<h3 id="4-qodo-테스트-생성--엔터프라이즈-거버넌스--온프레미스">4. Qodo (테스트 생성 · 엔터프라이즈 거버넌스 · 온프레미스)</h3>
+<p>구 CodiumAI에서 리브랜딩한 Qodo는 단순 리뷰어를 넘어 <strong>단위 테스트 자동 생성 + 조직 코딩 규범 강제 + Gerrit 포함 다중 플랫폼 지원</strong>을 내세우는 엔터프라이즈 지향 플랫폼입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 여러 특화 에이전트가 각자 검토한 결과를 판정 모델이 취합해 균형 잡힌 F1 점수를 내고, 리뷰 직후 빠진 엣지 케이스 테스트 코드를 PR에 보태 줍니다. Enterprise에서는 <strong>단일 테넌트, 완전 온프레미스(Kubernetes/Helm), 에어갭(Air-gapped) 폐쇄망, BYOK(자체 LLM API 키 연결)</strong>까지 공식 지원합니다.</li>
+<li><strong>비용 감각:</strong> Pro Team은 사용자 수 제한 없이 조직 크레딧 풀을 공유하며 <strong>월 $30(2,000크레딧 · 약 40,100원)</strong>부터 시작하고 추가분은 크레딧당 $0.015입니다. 다만 Qodo 공식 추정치 기준 <strong>2,000크레딧이 약 19건의 PR 리뷰(건당 평균 약 105크레딧 ≈ $1.58)</strong>에 해당하므로, PR이 많은 팀은 $60·$240 팩으로 올라가야 합니다.</li>
+<li><strong>주의할 제약:</strong> 과거 무료 제공되던 클라우드 팀 티어가 사라져 14일 체험 이후에는 유료 전환이나 오픈소스 승인이 필요합니다. 1인 개발자가 가볍게 쓰기에는 초기 월 $30 진입 장벽이 Greptile Starter($0/50건)나 CodeRabbit CLI($0)보다 높습니다.</li>
+</ul>
+<h2 id="3-개발팀-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발팀 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>AI 코드 리뷰 툴은 <strong>“팀의 월간 PR 생성 빈도와 코드베이스 복잡도, 그리고 사내 보안·폐쇄망 요건”</strong>에 따라 정답이 명확히 갈립니다.</p>
+<ol>
+<li><strong>초기~중견 제품 스타트업(GitHub·GitLab 혼용, 리뷰 피로도 최소화) → CodeRabbit (Essentials)</strong>
+정적 분석기 연동과 <code>chill</code> 프로파일 덕분에 개발자들이 AI 댓글을 음소거하지 않고 실제 수정 제안까지 클릭 한 번으로 반영하기 가장 좋습니다.</li>
+<li><strong>복잡한 마이크로서비스·대형 모노레포 팀(인원은 많지만 PR당 정확도가 최우선) → Greptile (Pro)</strong>
+20~30명이 일해도 PR 작성자가 분산돼 있다면 좌석비 없는 $1/크레딧 풀 구조가 유리하고, 다른 모듈을 깨뜨리는 교차 파일 버그 방어력이 가장 뛰어납니다.</li>
+<li><strong>이미 GitHub Copilot Business를 전사 결제 중인 조직(보안 심사·예산 추가 불가) → Copilot Code Review (Adaptive)</strong>
+별도 벤더 계약 없이 즉시 활성화할 수 있으며, 중요 PR만 사람이 깊게 보고 1차 누락 체크용 바닥선을 까는 용도로 경제적입니다.</li>
+<li><strong>금융·제조·대기업 보안팀(사내망·BYOK·Gerrit·테스트 커버리지 강제 필수) → Qodo (Enterprise 또는 오픈소스 PR-Agent)</strong>
+코드를 외부 SaaS로 못 내보낸다면 Qodo의 에어갭·BYOK 배포나 커뮤니티 오픈소스 <code>The-PR-Agent</code>를 사내 LLM 게이트웨이에 붙이는 것이 유일한 해법입니다.</li>
+<li><strong>1인 개발자·바이브 코딩 사이드 프로젝트(월 예산 $0~10) → Greptile Starter($0/월 50건) + CodeRabbit CLI($0)</strong>
+GitHub에 PR을 올리기 전 로컬에서 CodeRabbit CLI나 Claude Code로 1차 자가 점검을 돌리고, PR 단계에는 Greptile 무료 50크레딧을 붙이면 추가 지출 0원으로 2중 검수가 됩니다. 터미널 에이전트 조합은 <a href="/specnote/posts/2026-ai-coding-cli-agents-comparison/">2026 AI 코딩 CLI 비교</a>에서 확인하세요.</li>
+</ol>
+<h3 id="이럴-땐-유료-ai-코드-리뷰-도입을-보류하세요">이럴 땐 유료 AI 코드 리뷰 도입을 보류하세요</h3>
+<ul>
+<li><strong>개발자 본인이 PR을 올리기 전 <code>Claude Code</code>·<code>Codex CLI</code>·<code>Cursor</code>로 이미 Diff 리뷰를 돌리고 있는 소규모 팀:</strong> 로컬 AI 코딩 에이전트가 커밋 직전 보안·로직 검토를 끝내는 워크플로가 잡혀 있다면, GitHub 위에서 유료 봇이 같은 지적을 중복으로 달아 비용만 이중 지출하게 됩니다.</li>
+<li><strong>테스트 코드·린터·CI 빌드조차 없는 저장소에 AI 리뷰만 붙이려는 경우:</strong> 타입 체크(<code>tsc</code>)와 린트(<code>eslint</code>), 단위 테스트가 비어 있으면 AI 리뷰어가 문법·타입 오타 잡는 데 유료 크레딧을 다 태웁니다. 무료 정적 CI를 먼저 세팅한 뒤 AI 리뷰를 올려야 제값을 합니다.</li>
+<li><strong>1개 PR에 100개 이상 파일이나 자동 생성 코드(<code>package-lock.json</code>, 빌드 산출물)를 그대로 올리는 습관이 있는 팀:</strong> 파일 수 상한(CodeRabbit Essentials 25파일 등)을 넘기거나 컨텍스트 창이 포화돼 리뷰 품질이 급락하고 크레딧만 소모됩니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</h2>
+<h3 id="개발자-10명-팀--월-pr-200건비공개-저장소-vs-월-pr-50건-실비용-비교">개발자 10명 팀 · 월 PR 200건(비공개 저장소) vs 월 PR 50건 실비용 비교</h3>
+<p>개발자 10명 중 <strong>실제 PR 작성자가 8명</strong>이고, 1건당 평균 15파일 내외의 일반 기능 PR을 처리한다고 가정한 월간 예상 청구액입니다. <em>(※ 2026년 12월 18일 매매기준율 1,338.10원/달러 기준, VAT·해외결제 수수료 별도)</em></p>
+<table><thead><tr><th style="text-align:left">선택 툴 (적용 기준)</th><th style="text-align:left">월 PR 50건 (소규모·초기 팀)</th><th style="text-align:left">월 PR 200건 (활발한 10인 팀)</th><th style="text-align:left">좌석비 유무 · 숨은 추가 과금 요소</th></tr></thead><tbody><tr><td style="text-align:left"><strong>CodeRabbit</strong><br/>(Carrots 종량제 vs 좌석형)</td><td style="text-align:left">Essentials(1 Carrot): <strong>$50</strong> (약 6.7만 원)<br/>구형 좌석제(8명): $192 (약 25.7만 원)</td><td style="text-align:left">Essentials(1 Carrot): <strong>$200</strong> (약 26.8만 원)<br/>구형 좌석제(8명): <strong>$192</strong> (약 25.7만 원)</td><td style="text-align:left"><strong>월 PR 200건↑이면 좌석형이 저렴</strong><br/>Advanced 보안 포함 시 건당 $3 (3배)</td></tr><tr><td style="text-align:left"><strong>GitHub Copilot</strong><br/>(Business $19 × 10명)</td><td style="text-align:left">기본 풀 19,000크레딧 내 소화<br/><strong>$190/월</strong> <em>(IDE 채팅 포함 합산)</em></td><td style="text-align:left">200건 × 약 40크레딧 = 8,000소모<br/><strong>$190/월</strong> <em>(잔여 11,000 IDE 공유)</em></td><td style="text-align:left"><strong>10명 좌석비 고정 + Actions 시간 차감</strong><br/>IDE 에이전트 과다 시 초과 $0.01/크레딧</td></tr><tr><td style="text-align:left"><strong>Greptile Pro</strong><br/>(풀드 크레딧 $1/개)</td><td style="text-align:left">Base 50건: <strong>$50/월</strong> (약 6.7만 원)<br/><em>(1인 Starter는 월 50건 $0)</em></td><td style="text-align:left">Base 200건: <strong>$200/월</strong> (약 26.8만 원)<br/>Base·Plus 반반(400개): <strong>$400/월</strong></td><td style="text-align:left"><strong>좌석비 $0 (인원 무제한)</strong><br/>Apex 보안(10크레딧) 남발 시 비용 급증</td></tr><tr><td style="text-align:left"><strong>Qodo Pro Team</strong><br/>(풀드 크레딧 $0.015/개)</td><td style="text-align:left">약 5,250크레딧 소모<br/><strong>약 $79/월</strong> (약 10.6만 원)</td><td style="text-align:left">약 21,000크레딧 소모<br/><strong>약 $315/월</strong> (약 42.2만 원)</td><td style="text-align:left"><strong>좌석비 $0 (무제한 팀원)</strong><br/>리뷰당 크레딧 소모가 커 단가 높은 편</td></tr></tbody></table>
+<p>표에서 보듯 <strong>월 PR 50건 내외의 소규모 팀이나 비정기 프로젝트</strong>는 좌석당 정액제를 내는 것보다 <strong>CodeRabbit Carrot($50)이나 Greptile Pro($50)</strong>처럼 쓴 만큼만 내는 종량제가 월 비용을 70% 이상 낮춰 줍니다. 반대로 <strong>PR이 월 200건을 넘고 팀원 대부분이 매일 커밋을 올리는 환경</strong>이라면 CodeRabbit의 PR 작성자 기준 정액제나 기존 Copilot Business 크레딧 풀을 합쳐 쓰는 편이 예측 가능성이 높습니다.</p>
+<h3 id="오탐-댓글과-크레딧-폭주를-60-줄이는-coderabbityaml-before--after">오탐 댓글과 크레딧 폭주를 60% 줄이는 <code>.coderabbit.yaml</code> Before / After</h3>
+<p>AI 코드 리뷰 비용과 개발자 짜증이 동시에 폭발하는 원인의 절반 이상은 <strong>락파일(<code>pnpm-lock.yaml</code>), 마이그레이션 스냅샷, 자동 생성 타입 파일까지 리뷰 대상으로 넘기고, 가장 수다스러운 기본 모드를 그대로 방치하는 것</strong>입니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#8B949E"># [Before — 기본 설정 방치 시]</span></span>
+<span class="line"><span style="color:#8B949E"># - package-lock.json, dist/, __generated__/ 등까지 LLM에 전송해</span></span>
+<span class="line"><span style="color:#8B949E">#   파일 수 한도 초과 및 불필요한 Carrot·크레딧 낭비</span></span>
+<span class="line"><span style="color:#8B949E"># - 사소한 변수명·주석 취향까지 지적해 팀원이 봇 댓글을 무시함</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># [After — 프로젝트 루트 .coderabbit.yaml (V2 스키마 실전 예시)]</span></span>
+<span class="line"><span style="color:#7EE787">language</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;ko-KR&quot;</span></span>
+<span class="line"><span style="color:#7EE787">reviews</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#8B949E">  # quiet(치명적 결함만) / chill(균형, 추천) / assertive(엄격)</span></span>
+<span class="line"><span style="color:#7EE787">  profile</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;chill&quot;</span></span>
+<span class="line"><span style="color:#8B949E">  # 고보안 환경에서 캐시 저장을 원치 않을 때만 true로 변경</span></span>
+<span class="line"><span style="color:#7EE787">  disable_cache</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">false</span></span>
+<span class="line"><span style="color:#8B949E">  # 자동 생성 파일·빌드 산출물·테스트 픽스처 원천 제외</span></span>
+<span class="line"><span style="color:#7EE787">  path_filters</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;src/**&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;!dist/**&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;!**/*.gen.ts&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;!**/pnpm-lock.yaml&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;!**/package-lock.json&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">    - </span><span style="color:#A5D6FF">&quot;!**/__snapshots__/**&quot;</span></span></code></pre>
+<p>여기에 레포지토리 규칙 파일이나 AI 바이브 코딩 보안 체크리스트를 함께 묶고 싶다면 <a href="/specnote/posts/2026-vibe-coding-pitfalls-and-prompts/">AI 바이브 코딩 실전 프롬프트 &amp; 함정 해결법</a>의 점검 항목을 <code>.coderabbit.yaml</code>의 <code>path_instructions</code>나 <code>.github/copilot-instructions.md</code>에 그대로 복붙해 두면 훨씬 일관된 리뷰가 나옵니다.</p>
+<h3 id="실무-도입-시-자주-막히는-트러블슈팅-3가지">실무 도입 시 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>GitHub Copilot Code Review를 켰는데 월말에 GitHub Actions 사용량이 갑자기 찼을 때:</strong>
+Copilot 에이전트 리뷰는 비공개 저장소에서 GitHub-hosted 러너를 빌려 실행되므로 Actions 분(Minutes)을 소비합니다. 모든 브랜치의 임시(Draft) PR에 자동 실행을 걸지 말고, <code>Ready for review</code> 상태로 전환된 메인 브랜치 대상 PR에만 자동 리뷰가 돌도록 규칙을 좁히세요.</li>
+<li><strong>CodeRabbit이나 Greptile에 사내 소스코드를 보내도 학습에 쓰이지 않는지 보안팀이 반려할 때:</strong>
+CodeRabbit(SOC 2 Type II · ISO 27001:2022), Greptile(SOC 2 Type II), Qodo(SOC 2 Type II) 모두 상용 엔터프라이즈 API를 통해 <strong>모델 학습 미사용 및 Zero Data Retention(ZDR)</strong>을 계약상 보장합니다. 단, CodeRabbit은 속도 향상을 위해 최대 7일간 암호화 캐시를 유지하므로 보안 규정이 엄격하다면 <code>reviews.disable_cache: true</code>를 켜고, 코드 외부 반출 자체가 금지된 곳은 Qodo Enterprise 온프레미스 또는 사내 LLM 게이트웨이를 연결한 오픈소스 <code>The-PR-Agent</code>를 선택해야 합니다.</li>
+<li><strong>AI 리뷰어가 내놓은 수정 제안이 프로젝트 컨벤션과 자꾸 어긋날 때:</strong>
+리뷰 댓글에 “우리 팀은 이 패턴 대신 공용 유틸을 쓴다”고 답글을 달거나(CodeRabbit·Greptile 학습 반영), 저장소 루트에 10줄 내외의 명시적 금지 규칙(예: “<code>useEffect</code> 내 직접 <code>fetch</code> 금지, TanStack Query 훅 사용”)을 지침 파일로 고정해 두면 오탐률이 절반 이하로 떨어집니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 19일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://www.coderabbit.ai/pricing" target="_blank" rel="noopener noreferrer">CodeRabbit 공식 요금제 및 Carrots 안내 (coderabbit.ai/pricing)</a></li>
+<li><a href="https://docs.coderabbit.ai" target="_blank" rel="noopener noreferrer">CodeRabbit 공식 기술 문서 · 설정 및 보안 (docs.coderabbit.ai)</a></li>
+<li><a href="https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review" target="_blank" rel="noopener noreferrer">GitHub Copilot Code Review 공식 문서 (docs.github.com)</a></li>
+<li><a href="https://github.com/features/copilot/plans" target="_blank" rel="noopener noreferrer">GitHub Copilot 공식 요금제 및 AI Credits (github.com/features/copilot/plans)</a></li>
+<li><a href="https://www.greptile.com/pricing" target="_blank" rel="noopener noreferrer">Greptile 공식 요금제 및 크레딧 안내 (greptile.com/pricing)</a></li>
+<li><a href="https://www.qodo.ai/pricing" target="_blank" rel="noopener noreferrer">Qodo 공식 요금제 및 크레딧 안내 (qodo.ai/pricing)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. GitHub Copilot Pro(월 $10)나 Business(월 $19) 구독만 있으면 비공개 저장소 PR 코드 리뷰도 무제한 무료로 돌릴 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. 2026년 6월 1일부터 GitHub Copilot은 월간 AI Credits(Pro 월 1,500 · Business 월 1,900크레딧) 종량제로 전환돼 리뷰 노력 수준(Lite·Balanced·Max·Adaptive)에 따라 크레딧이 차감되며, 비공개 저장소에서는 GitHub Actions 실행 시간도 별도로 소모됩니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. CodeRabbit Free(무료) 플랜을 설치하면 비공개 저장소 PR에도 자동으로 줄별 코드 리뷰가 달리나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. Free($0) 플랜에서는 웹 PR 요약과 CLI·VS Code 확장 내 제한적 리뷰만 열리며, 비공개 저장소 PR의 자동 줄별 리뷰와 대화형 수정은 Essentials(1 Carrot/$1~ 또는 구형 좌석제 월 $24~) 이상, 보안 병합 차단은 Advanced(3 Carrots/$3~)부터 지원됩니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Greptile과 Qodo Pro Team 플랜은 팀 개발자 수가 20명으로 늘어나면 월 요금도 20배로 늘어나나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 좌석(Seat) 인원수에 비례해 늘어나지 않습니다. Greptile Pro($1/크레딧)와 Qodo Pro Team($0.015/크레딧 · 월 $30부터) 모두 무제한 팀원이 조직 크레딧 풀을 공유하는 구조이므로, 인원수보다 월간 PR 생성 건수와 리뷰 깊이에 따라 월 비용이 결정됩니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%BD%94%EB%93%9C%EB%A6%AC%EB%B7%B0/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI코드리뷰</a><a href="/specnote/tags/CodeRabbit/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#CodeRabbit</a><a href="/specnote/tags/GitHubCopilot/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#GitHubCopilot</a><a href="/specnote/tags/Greptile/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Greptile</a><a href="/specnote/tags/Qodo/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Qodo</a><a href="/specnote/tags/PR%EC%9E%90%EB%8F%99%ED%99%94/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#PR자동화</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-diff-전용-리뷰와-코드그래프-분석의-차이" data-toc-link="1-원리부터-짚기-diff-전용-리뷰와-코드그래프-분석의-차이" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: Diff 전용 리뷰와 코드그래프 분석의 차이</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-코드-리뷰-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-코드-리뷰-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 코드 리뷰 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-coderabbit-낮은-오탐률--실무-표준-pr-워크플로" data-toc-link="1-coderabbit-낮은-오탐률--실무-표준-pr-워크플로" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. CodeRabbit (낮은 오탐률 · 실무 표준 PR 워크플로)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-github-copilot-code-review-zero-setup--기존-구독자-확장" data-toc-link="2-github-copilot-code-review-zero-setup--기존-구독자-확장" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. GitHub Copilot Code Review (Zero-Setup · 기존 구독자 확장)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-greptile-전체-코드베이스-그래프--모노레포-고난도-버그" data-toc-link="3-greptile-전체-코드베이스-그래프--모노레포-고난도-버그" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Greptile (전체 코드베이스 그래프 · 모노레포 고난도 버그)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-qodo-테스트-생성--엔터프라이즈-거버넌스--온프레미스" data-toc-link="4-qodo-테스트-생성--엔터프라이즈-거버넌스--온프레미스" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Qodo (테스트 생성 · 엔터프라이즈 거버넌스 · 온프레미스)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발팀-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발팀 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-ai-코드-리뷰-도입을-보류하세요" data-toc-link="이럴-땐-유료-ai-코드-리뷰-도입을-보류하세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 AI 코드 리뷰 도입을 보류하세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-link="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#개발자-10명-팀--월-pr-200건비공개-저장소-vs-월-pr-50건-실비용-비교" data-toc-link="개발자-10명-팀--월-pr-200건비공개-저장소-vs-월-pr-50건-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">개발자 10명 팀 · 월 PR 200건(비공개 저장소) vs 월 PR 50건 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#오탐-댓글과-크레딧-폭주를-60-줄이는-coderabbityaml-before--after" data-toc-link="오탐-댓글과-크레딧-폭주를-60-줄이는-coderabbityaml-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">오탐 댓글과 크레딧 폭주를 60% 줄이는 .coderabbit.yaml Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-link="실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-coding-tools-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/ai-coding-tools-2026.svg" alt="2026년 AI 코딩 툴 4종 동작 원리와 개발 시나리오별 성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">8분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 심층 비교: 원리·모델별 Cursor·Windsurf·Claude Code·Copilot</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">인라인 자동완성(FIM), RAG 멀티파일 편집, 자율 터미널 루프의 동작 원리 차이부터 Cursor, Windsurf, Claude Code, GitHub Copilot의 모델·한도·작업별 승자와 CLAUDE.md 세팅법까지 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-24T00:00:00.000Z">2026년 11월 24일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Cursor</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-document-parsing-ocr-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-document-parsing-ocr-comparison.svg" alt="2026년 12월 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR 요금·성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-document-parsing-ocr-comparison/">2026 한국어 AI 문서 파싱·OCR 비교: Upstage·Mistral·LlamaParse·CLOVA</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR의 HWP·표 파싱 정확도, 페이지당 단가, 무료 한도와 RAG 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-18T00:00:00.000Z">2026년 12월 18일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#문서파싱</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AIOCR</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-coding-cli-agents-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-coding-cli-agents-comparison.svg" alt="2026년 12월 Claude Code, OpenAI Codex CLI, Google Antigravity CLI, OpenCode 요금제·성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-coding-cli-agents-comparison/">2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-14T00:00:00.000Z">2026년 12월 14일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코딩CLI</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#ClaudeCode</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-browsers-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안 | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 Perplexity Comet·Chrome Gemini·Claude in Chrome·Dia의 요금제, 에이전트 한도, 한국 지원 여부와 프롬프트 인젝션 보안을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안 | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 Perplexity Comet·Chrome Gemini·Claude in Chrome·Dia의 요금제, 에이전트 한도, 한국 지원 여부와 프롬프트 인젝션 보안을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-browsers-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-browsers-comparison.svg"><meta property="article:published_time" content="2026-12-13T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-13T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안 | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 Perplexity Comet·Chrome Gemini·Claude in Chrome·Dia의 요금제, 에이전트 한도, 한국 지원 여부와 프롬프트 인젝션 보안을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-browsers-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안","description":"2026년 12월 기준 Perplexity Comet·Chrome Gemini·Claude in Chrome·Dia의 요금제, 에이전트 한도, 한국 지원 여부와 프롬프트 인젝션 보안을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-browsers-comparison.svg"],"datePublished":"2026-12-13T00:00:00.000Z","dateModified":"2026-12-13T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-browsers-comparison/"},"keywords":"AI브라우저, PerplexityComet, ChromeGemini, ClaudeInChrome, Dia브라우저, 프롬프트인젝션"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 툴 비교","item":"https://jungrakhyun.github.io/specnote/category/ai-tools/"},{"@type":"ListItem","position":3,"name":"2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-browsers-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenAI의 독립형 브라우저 ChatGPT Atlas를 지금 Mac에 새로 다운로드해 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. OpenAI는 2025년 10월 macOS 전용으로 내놓았던 ChatGPT Atlas 브라우저를 2026년 8월 9일 자로 공식 종료하고 기존 다운로드 경로를 ChatGPT 홈으로 돌렸습니다. 현재 ChatGPT 기반 브라우저 요약과 에이전트 작업은 Windows·macOS용 ChatGPT 데스크톱 앱이나 Chrome용 공식 확장 프로그램으로 대체해 사용해야 합니다."}},{"@type":"Question","name":"Google AI Plus(월 7,500원)나 Pro(월 29,000원)를 구독하면 한국 크롬에서도 Auto Browse 자율 클릭 기능을 바로 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 현재 한국 지역 계정과 한국어 환경에서는 Auto Browse(자동 탐색) 기능이 공식 지원되지 않습니다. 한국 크롬에서는 웹페이지 요약과 Gmail·캘린더 연동 중심의 Gemini 사이드바만 정식 제공되며, 여러 페이지를 오가며 양식을 채우는 Auto Browse는 미국·인도 등 지원 국가와 영어 설정 조건에서 Google AI Plus·Pro·Ultra 구독자에게 우선 열려 있습니다."}},{"@type":"Question","name":"Claude in Chrome이나 Dia 무료 플랜(Better Browser)만 설치해도 추가 구독 없이 AI 브라우저 자동화를 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 두 서비스 모두 무료 상태에서는 브라우저 에이전트 AI가 작동하지 않습니다. Claude in Chrome은 최소 Claude Pro(월 $20, 연간 $17) 이상 유료 구독이 필요하고, Dia의 무료 티어인 Better Browser($0) 역시 광고 차단·분할 화면만 제공할 뿐 AI 채팅과 모닝 브리프는 월 $10 Better Answers 플랜부터 활성화됩니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/ai-tools/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 툴 비교</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/ai-tools/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 툴 비교</a><span class="text-slate-400">·</span><time datetime="2026-12-13T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 13일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 13일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 17분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 브라우저 비교: Comet·Chrome Gemini·Claude·Dia 요금제·보안</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 Perplexity Comet·Chrome Gemini·Claude in Chrome·Dia의 요금제, 에이전트 한도, 한국 지원 여부와 프롬프트 인젝션 보안을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-browsers-comparison.svg" alt="2026년 12월 Perplexity Comet, Chrome Gemini, Claude in Chrome, Dia 브라우저 요금제·보안 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>OpenAI의 독립형 브라우저 ChatGPT Atlas는 2026년 8월 9일 공식 종료돼 ChatGPT 데스크톱 앱·크롬 확장으로 흡수됐고, The Browser Company도 Arc를 정리하고 Dia(무료 Better Browser·월 $10 Better Answers·월 $100 Better Days)로 전환했습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Perplexity Comet은 무료 브라우저 위에 Pro(월 $20)와 Max(월 $200·Computer 10,000크레딧)를 얹는 구조이며, Google Chrome의 Gemini 사이드바는 한국에서도 쓰지만 웹 자율 클릭 기능인 Auto Browse는 2026년 12월 기준 미국·인도 및 영어 설정에 우선 제한됩니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Claude in Chrome은 무료 플랜을 막고 Pro(월 $20)부터 5시간·주간 한도를 웹·Claude Code와 공유하는 대신 3단계 권한 모드(Manual·Auto·Skip)와 인젝션 분류기로 보안 통제를 좁혔습니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-동작-원리부터-짚기-사이드바-요약-vs-dom-자율-제어-vs-프롬프트-인젝션" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 동작 원리부터 짚기: 사이드바 요약 vs DOM 자율 제어 vs 프롬프트 인젝션</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-브라우저-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 브라우저 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-perplexity-comet-검색리서치-중심-독립형-브라우저" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. Perplexity Comet (검색·리서치 중심 독립형 브라우저)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-google-chrome-gemini--auto-browse-구글-생태계-기본-내장형" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Google Chrome Gemini · Auto Browse (구글 생태계 기본 내장형)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-claude-in-chrome-정밀-작업--보안-제어형-공식-확장" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Claude in Chrome (정밀 작업 · 보안 제어형 공식 확장)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-dia-browser-업무-앱-통합--프라이버시-분리형" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Dia Browser (업무 앱 통합 · 프라이버시 분리형)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-ai-브라우저를-결제하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 AI 브라우저를 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-보안-세팅--트러블슈팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 실전 보안 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월간-브라우저-작업-워크로드-일-15회-다중-탭-요약--주-3회-폼업무-자동화-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월간 브라우저 작업 워크로드 (일 15회 다중 탭 요약 + 주 3회 폼/업무 자동화) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#간접-프롬프트-인젝션과-한도-폭주를-막는-브라우저-에이전트-운영-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">간접 프롬프트 인젝션과 한도 폭주를 막는 브라우저 에이전트 운영 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>“ChatGPT Atlas 설치 링크를 찾았는데 ChatGPT 메인으로 튕겼다”거나 “크롬 Gemini 결제를 마쳤는데 한국 계정에서는 자동 클릭(Auto Browse) 버튼이 보이지 않는다”는 혼선이 2026년 하반기 실무 현장에서 잇따르고 있습니다. 지난 1년 사이 독립형 AI 브라우저 시장은 대형 개편을 겪으며, <strong>독립 크로미움 앱(Comet·Dia)</strong>과 <strong>기존 크롬 확장·내장 에이전트(Chrome Gemini·Claude in Chrome·ChatGPT 확장)</strong>의 양대 진영으로 재편됐습니다.</p>
+<p>이 글에서는 <strong>2026년 12월 13일 기준 Perplexity, Google, Anthropic, The Browser Company, OpenAI 공식 문서와 가격표</strong>를 바탕으로 4대 AI 브라우저의 동작 원리, 최신 요금제(원화 환산 포함), 한국 지원 범위, 간접 프롬프트 인젝션 보안 구조까지 검증했습니다.</p>
+<h2 id="1-동작-원리부터-짚기-사이드바-요약-vs-dom-자율-제어-vs-프롬프트-인젝션">1. 동작 원리부터 짚기: 사이드바 요약 vs DOM 자율 제어 vs 프롬프트 인젝션</h2>
+<p>일반 AI 챗봇 탭에 기사 주소를 붙여 넣는 방식과 AI 브라우저는 웹페이지를 읽고 행동하는 아키텍처부터 다릅니다. 지금 쓰이는 브라우저 에이전트는 크게 세 가지 기술 층위로 나뉩니다.</p>
+<ul>
+<li><strong>컨텍스트 사이드바 · 크로스앱 RAG (Chrome Gemini · Dia):</strong> 현재 열린 탭들의 본문 텍스트와 선택 영역, 또는 Slack·Notion·Gmail 같은 연결 앱 데이터를 사이드바에 묶어 요약·초안을 생성합니다. 클릭이나 폼 제출 권한은 최소화해 응답 속도가 빠르고 기존 탭 문맥을 엮는 데 강합니다.</li>
+<li><strong>에이전틱 DOM 제어 · 다단계 액션 (Comet Assistant · Claude in Chrome · Auto Browse):</strong> 브라우저 내부 DOM 트리와 스크린샷 좌표를 동시에 해석해 로그인된 세션 쿠키 그대로 버튼을 누르고, 입력 칸을 채우고, 여러 탭을 넘나들며 비교·예약 직전까지 진행합니다. 단, 페이지 DOM 크기가 클수록 토큰과 크레딧 소모가 급격히 불어납니다.</li>
+<li><strong>간접 프롬프트 인젝션(Indirect Prompt Injection) 위험:</strong> 에이전트가 신뢰할 수 없는 외부 웹페이지나 수신 메일을 읽는 순간, 흰 배경 위 투명 텍스트나 숨겨진 HTML 주석에 심어 둔 악성 지시가 에이전트를 탈취할 수 있습니다. 이 때문에 2026년 주요 AI 브라우저들은 결제·계정 생성 차단 목록, 별도 안전 분류기 모델, 최초 실행 도메인 승인 프롬프트를 이중으로 붙이고 있습니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 AI 브라우저 생태계 3대 지각변동</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) ChatGPT Atlas 종료 (2026년 8월 9일):</strong> macOS 전용 독립 브라우저였던 Atlas가 출시 10개월 만에 은퇴하고, OpenAI는 ChatGPT 데스크톱 앱과 Chrome 확장 프로그램(GPT-6.3 Astra 등 반영) 중심으로 브라우저 에이전트를 통합했습니다.<br/>
+<strong>2) Arc 브라우저 종료 및 Dia 전환:</strong> The Browser Company가 기존 Arc 개발을 사실상 마무리하고, 업무 도구 커넥터와 AI 요금제를 분리한 Chromium 기반 <strong>Dia</strong>를 주력 브라우저로 내세웠습니다.<br/>
+<strong>3) Chrome Auto Browse 지역 제한:</strong> 한국 크롬에서도 Gemini 사이드바는 정식 동작하지만, 다단계 웹 클릭 자동화인 Auto Browse는 미국·인도 등 제한 지역 및 영어 설정 조건에 우선 묶여 있습니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-브라우저-4종-정밀-비교">2. 2026년 12월 AI 브라우저 4종 정밀 비교</h2>
+<p>주요 4개 플랫폼의 2026년 12월 기준 형태·OS 지원, 주력 요금제, 탑재 모델과 에이전트 범위, 한도·한국 지원 및 보안 정책을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 11일 서울외국환중개 매매기준율 1,319.60원/달러 기준)</em></p>
+<table><thead><tr><th style="text-align:left">서비스 (형태 · OS)</th><th style="text-align:left">주력 요금제 (월간)</th><th style="text-align:left">모델 · 핵심 기능</th><th style="text-align:left">한도 · 한국 지원 현황</th><th style="text-align:left">보안 · 데이터 정책</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Perplexity Comet</strong><br/>(독립 Chromium · Win/Mac/모바일)</td><td style="text-align:left"><strong>브라우저 무료</strong><br/>Comet Plus <strong>$5</strong><br/>Pro <strong>$20</strong> · Max <strong>$200</strong></td><td style="text-align:left">웹 검색 · <code>@tab</code> 교차 요약<br/>Comet Assistant 자율 실행<br/>Max: <strong>Computer 10,000크레딧</strong></td><td style="text-align:left">Pro: 주간·월간 높은 리서치 한도<br/>한국어·국내 설치 <strong>즉시 가능</strong><br/>광고 차단 기본 내장</td><td style="text-align:left">로컬 이력·쿠키 기본 미전송<br/>질의 세션 <strong>최대 30일 보관</strong><br/>최초 실행 도메인 권한 확인</td></tr><tr><td style="text-align:left"><strong>Chrome Gemini</strong><br/>(Chrome 기본 내장 · Win/Mac/모바일)</td><td style="text-align:left">사이드바 기본 무료<br/>AI Plus <strong>7,500원</strong><br/>AI Pro <strong>29,000원</strong></td><td style="text-align:left">Gemini 3/4 기반 사이드바<br/>Gmail·Drive·Maps 연동<br/><strong>Auto Browse</strong> 다단계 제어</td><td style="text-align:left">사이드바·요약 <strong>한국 정식 지원</strong><br/><strong>Auto Browse 한국 미지원</strong><br/>(미국·인도·영어 우선)</td><td style="text-align:left">결제·민감 작업 전 일시정지<br/>(Human-in-the-loop)<br/>개인·Workspace 권한 분리</td></tr><tr><td style="text-align:left"><strong>Claude in Chrome</strong><br/>(Chrome 확장 · Win/Mac)</td><td style="text-align:left"><strong>무료 미지원</strong><br/>Pro <strong>$20</strong> (연 $17)<br/>Max <strong>$100</strong> · Ultra <strong>$200</strong></td><td style="text-align:left"><strong>Claude Sonnet 5.5 / Haiku 5.5</strong><br/>Opus 5.5 DOM·디버깅 제어<br/>Cowork 사이드 패널 연동</td><td style="text-align:left">웹·Claude Code와 <strong>5시간/주간 풀 공유</strong><br/>Ultra: 주간 Pro 10배 · 5h 제한 해제<br/>한국 <strong>즉시 사용 가능</strong></td><td style="text-align:left"><strong>3단계 권한</strong>(Manual·Auto·Skip)<br/>금융·성인 도메인 차단<br/>보조 인젝션 안전 분류기 가동</td></tr><tr><td style="text-align:left"><strong>Dia Browser</strong><br/>(독립 Chromium · Win/Mac)</td><td style="text-align:left">Better Browser <strong>무료</strong><br/>Better Answers <strong>$10</strong><br/>Better Days <strong>$100</strong></td><td style="text-align:left">Slack·Notion·Gmail·Figma<br/>크로스앱 <code>@</code> 멘션 · Skills<br/><strong>Morning Brief</strong> 일일 브리핑</td><td style="text-align:left">무료 티어 <strong>AI 기능 없음</strong><br/>유료: 초과 시 $20 크레딧 블록<br/>(최대 3개월 이월) · 한국 사용 가능</td><td style="text-align:left">구글 계측(GAIA/UMA) 제거<br/>로컬 암호화 · <strong>E2EE 동기화</strong><br/>파트너 AI <strong>학습 금지 계약</strong></td></tr></tbody></table>
+<h3 id="1-perplexity-comet-검색리서치-중심-독립형-브라우저">1. Perplexity Comet (검색·리서치 중심 독립형 브라우저)</h3>
+<p>수십 개 탭을 띄워 놓고 뉴스, 논문, 유튜브를 교차 검증하는 리서치 흐름을 브라우저 자체로 옮긴 독립형 Chromium 앱입니다. 단순 사이드바 확장을 넘어 <code>@tab</code> 멘션과 <strong>Comet Assistant</strong>를 통해 브라우저 안의 여러 탭 문맥을 한 번에 엮어냅니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Windows·macOS는 물론 iOS·Android까지 전 플랫폼을 무료 브라우저로 제공하며, 내장 광고·트래커 차단과 다중 탭 통합 요약 성능이 안정적입니다. Perplexity 검색 인덱스와 직결돼 답변 문장마다 원문 출처를 바로 검증하기 좋습니다.</li>
+<li><strong>비용 감각:</strong> 브라우저 설치와 기본 검색은 <strong>0원</strong>이며, 제휴 매체 콘텐츠 중심의 <strong>Comet Plus(월 $5)</strong>가 별도 존재합니다. 본격적인 모델 선택과 심층 리서치는 <strong>Perplexity Pro(월 $20, 연 $200)</strong>에 포함되고, 백그라운드 다단계 작업인 Perplexity Computer를 상시 돌리려면 월 10,000 Computer 크레딧이 주어지는 <strong>Max(월 $200)</strong>가 필요합니다. 검색엔진 자체의 한도 차이는 <a href="/specnote/posts/2026-ai-search-engines-comparison/">2026 AI 검색엔진 비교</a>에서 확인할 수 있습니다.</li>
+<li><strong>주의할 제약:</strong> 기본 방문 기록·비밀번호·쿠키는 로컬에 남지만, <code>@tab</code> 요약이나 어시스턴트 요청에 쓰인 페이지 문맥 데이터는 Perplexity 서버에 <strong>최대 30일간 보관</strong>됩니다(라이브러리에서 수동 삭제 가능). 로그인 세션을 공유하므로 사내 ERP나 인터넷 뱅킹 탭에서는 <code>Settings → Privacy and security → Comet Assistant</code> 메뉴에서 해당 도메인을 차단 목록에 올려야 합니다.</li>
+</ul>
+<h3 id="2-google-chrome-gemini--auto-browse-구글-생태계-기본-내장형">2. Google Chrome Gemini · Auto Browse (구글 생태계 기본 내장형)</h3>
+<p>별도 브라우저를 깔지 않아도 평소 쓰던 Chrome 우측 상단에서 바로 열리며, Gmail·Google Drive·캘린더·지도를 오가며 현재 페이지와 개인 문서를 한 화면에서 연결하는 데 가장 편한 선택지입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 한국 계정의 데스크톱·모바일 크롬에서도 사이드 패널 요약, 유튜브 영상 질의, Google 앱 확장이 공식 작동합니다. 지원 지역에서는 <strong>Auto Browse</strong>가 활성화돼 여러 탭 비교, 다중 페이지 폼 입력, 주차·여행 예약 단계를 대신 밟아 주고 결제 직전에만 사용자 확인을 요청합니다.</li>
+<li><strong>비용 감각:</strong> 기본 사이드바는 무료 계정에서도 일부 열리며, 상위 모델과 저장공간 결합은 <strong>Google AI Plus(월 7,500원 · 400GB)</strong>, <strong>Google AI Pro(월 29,000원 · 5TB)</strong>, <strong>Google AI Ultra(월 119,000원~300,000원)</strong> 순으로 올라갑니다.</li>
+<li><strong>주의할 제약:</strong> 2026년 12월 현재 한국 지역과 한국어 설정에서는 다단계 자율 클릭 기능인 <strong>Auto Browse가 공식 지원되지 않습니다</strong>. 또한 개인용 구글 계정의 대화·활동 기록은 설정에 따라 품질 개선에 활용될 수 있어 기업 문서 작업이라면 Workspace 계정을 분리하는 편이 안전합니다.</li>
+</ul>
+
+<h3 id="3-claude-in-chrome-정밀-작업--보안-제어형-공식-확장">3. Claude in Chrome (정밀 작업 · 보안 제어형 공식 확장)</h3>
+<p>기존 크롬 프로필과 확장 프로그램을 그대로 유지한 채, 프론트엔드 디버깅·복잡한 웹 폼 데이터 이관·긴 문서 분석에 Claude 5.5 모델군을 붙이는 공식 브라우저 에이전트입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <strong>Claude Haiku 5.5</strong>의 빠른 응답성과 <strong>Sonnet 5.5 / Opus 5.5</strong>의 정교한 추론·코드 해석을 작업 난이도에 맞춰 연결할 수 있으며, <strong>Manually approve(매 단계 승인) · Automatically approve(안전 검사 후 자동 진행) · Skip all approvals(무인 실행)</strong>의 세 가지 권한 모드를 입력창에서 즉시 전환합니다. 금융·성인·저작권 침해 사이트 접근 차단과 인젝션 탐지 안전 분류기를 기본 내장했습니다.</li>
+<li><strong>비용 감각:</strong> 무료 티어는 로그인할 수 없고 최소 <strong>Claude Pro(월 $20, 연간 월 $17 · 약 26,400원)</strong>부터 열립니다. 장시간 다중 탭 자동화를 돌린다면 Pro 대비 5배 한도인 <strong>Max(월 $100)</strong>나 10배 주간 한도에 5시간 제한이 없는 <strong>Ultra(월 $200)</strong>를 써야 끊김이 줄어듭니다. AI 구독 전반의 체급 차이는 <a href="/specnote/posts/2026-ai-subscription-comparison/">2026 AI 유료 구독 총정리</a>를 참고하세요.</li>
+<li><strong>주의할 제약:</strong> 웹 채팅·데스크톱 앱·Claude Code와 <strong>5시간 롤링 및 주간 사용량 풀을 공유</strong>합니다. DOM 구조가 방대한 어드민 페이지나 수십 개 탭을 연 채 자율 탐색을 몇 차례 돌리면 그날 코딩·채팅 쿼터까지 한꺼번에 소진되므로 <code>Skip all approvals</code> 모드 남용을 피해야 합니다.</li>
+</ul>
+<h3 id="4-dia-browser-업무-앱-통합--프라이버시-분리형">4. Dia Browser (업무 앱 통합 · 프라이버시 분리형)</h3>
+<p>Arc 브라우저를 만든 The Browser Company가 Arc의 시대를 마무리하고 내놓은 차세대 업무용 Chromium 브라우저로, 웹페이지 자체보다 <strong>사내 협업 SaaS들을 브라우저 한 창에서 엮는 허브</strong>에 가깝습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Slack, Gmail, Microsoft Outlook, Notion, Jira, Confluence, GitHub, Google Calendar, Figma를 직접 연결해 아침 일정·미확인 알림을 추려 주는 <strong>Morning Brief</strong>와 <code>@</code> 탭 멘션, 반복 작업을 슬래시 명령으로 묶는 <strong>Skills</strong>를 제공합니다. Chromium에서 Google 계정 핑(GAIA)과 계측 보고(UMA)를 걷어내고 로컬 암호화 및 <strong>E2EE 동기화</strong>, 파트너 모델의 <strong>데이터 비학습 계약</strong>을 내세운 점이 돋보입니다.</li>
+<li><strong>비용 감각:</strong> <strong>Better Browser($0)</strong>는 깔끔한 분할 화면과 광고 차단 브라우저로 무료 제공되지만 AI 기능이 전혀 들어 있지 않습니다. AI 채팅·앱 커넥터·Morning Brief를 쓰려면 <strong>Better Answers(월 $10 · 약 13,200원)</strong>가 필요하고, 하루 종일 보고서·덱 생성과 20배 수준 용량을 쓰려면 <strong>Better Days(월 $100)</strong>로 올려야 합니다. 월간 AI 한도 초과 시 <strong>추가 크레딧 블록($20, 최대 3개월 이월)</strong> 구매도 지원합니다.</li>
+<li><strong>주의할 제약:</strong> 자율 웹 클릭(예약·쇼핑 대행)보다는 <strong>연결된 협업 툴과 열린 탭의 정보 합성·문서화</strong>에 초점이 맞춰져 있어, 브라우저 DOM을 직접 조작하는 테스트 자동화 용도로는 Claude in Chrome이나 ChatGPT 확장에 비해 활용 폭이 좁습니다.</li>
+</ul>
+<p><em>(※ 참고: 과거 <strong>ChatGPT Atlas</strong>를 찾던 사용자라면, 현재 OpenAI는 독립 브라우저 대신 Windows·macOS용 <strong>ChatGPT 데스크톱 앱과 Chrome 확장 프로그램</strong>을 통해 2026년 12월 11일 출시된 <strong>GPT-6.3 Astra</strong> 기반 웹 요약·에이전트 모드를 제공하며, ChatGPT Go 월 $8/13,000원 · Plus 월 $20/29,000원 구간에서 활용할 수 있습니다.)</em></p>
+<h2 id="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</h2>
+<p>AI 브라우저를 고를 때는 <strong>“내가 원하는 것이 탭·문서 요약인지, 협업 앱 통합인지, 클릭 자동화인지, 그리고 기존 크롬 환경을 바꿀 수 있는지”</strong>를 먼저 결정해야 중복 구독을 피할 수 있습니다.</p>
+<ol>
+<li><strong>논문·시장조사·유튜브 레퍼런스를 하루 수십 개 탭으로 훑는 리서처·기획자 → Perplexity Comet 무료 또는 Pro (월 $20)</strong>
+브라우저 자체 비용 0원으로 크롬 북마크와 확장을 그대로 가져오면서 <code>@tab</code> 기반 다중 탭 비교와 출처 검증을 한 창에서 끝냅니다. 무료 리서치 빈도를 넘길 때만 Perplexity Pro를 연동하세요.</li>
+<li><strong>Slack·Notion·Gmail·Jira를 하루 종일 오가며 업무 요약과 데일리 브리핑이 필요한 PM·운영자 → Dia Better Answers (월 $10)</strong>
+월 $20대 범용 AI 구독보다 절반 가격으로 사내 협업 툴 커넥터, E2EE 동기화, Google 텔레메트리 제거 환경을 확보할 수 있습니다.</li>
+<li><strong>기존 크롬 개발자 도구·사내 인증 환경을 유지한 채 웹 테스트와 폼 입력을 자동화하려는 개발자 → Claude in Chrome (Pro $20 또는 Max $100)</strong>
+<code>Manual</code> / <code>Auto</code> 권한 스위치로 위험한 클릭을 통제하면서 Sonnet 5.5·Opus 5.5로 콘솔·DOM 맥락을 바로 짚어 냅니다.</li>
+<li><strong>별도 앱 설치나 추가 구독 없이 구글 문서·유튜브·메일 연결만 빠르게 쓰고 싶은 일반 직장인 → Chrome Gemini 사이드바 (무료 또는 AI Plus 7,500원)</strong>
+한국에서도 정식 지원되는 Gemini 사이드바와 Google Drive·Gmail 연계만으로도 기본적인 페이지 요약과 일정 확인은 충분합니다.</li>
+<li><strong>이미 ChatGPT Plus($20/29,000원)를 구독 중이고 Atlas 대체재를 찾는 기존 사용자 → ChatGPT 데스크톱 앱 + 공식 Chrome 확장</strong>
+새로운 유료 브라우저를 추가 결제할 필요 없이 기존 Plus·Pro 구독 한도 안에서 GPT-6.3 Astra 기반 웹 문맥 질의와 에이전트 모드를 이어 쓸 수 있습니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-ai-브라우저를-결제하지-마세요">이럴 땐 유료 AI 브라우저를 결제하지 마세요</h3>
+<ul>
+<li><strong>한국어 환경에서 “크롬이 알아서 쿠팡·예약 사이트를 끝까지 클릭해 결제해 주는” 완전 무인 자동화를 기대하고 Google AI Pro(월 29,000원)를 결제하려는 경우:</strong> Auto Browse 자체가 한국 지역·한국어 환경에서 공식 개방되지 않았을 뿐 아니라, 지원 국가에서도 결제·계정 변경 단계에서는 사용자 수동 승인을 요구합니다.</li>
+<li><strong>이미 Claude Pro($20)와 Claude Code를 하루 한도 끝까지 쓰고 있는데 Claude in Chrome으로 무거운 웹 스크래핑까지 돌리려는 경우:</strong> 5시간·주간 토큰 풀을 공유하기 때문에 브라우저 에이전트 몇 번만에 본업 코딩 작업까지 한도 잠금에 걸립니다. 단순 웹 요약은 무료 Comet이나 Chrome 사이드바로 분산하세요.</li>
+<li><strong>금융권·공공기관·사내 인트라넷 보안 규정이 엄격한 PC에서 클라우드 에이전트에 자동 권한을 주려는 경우:</strong> 로그인된 세션 쿠키를 대행하는 에이전트 특성상 간접 프롬프트 인젝션이나 외부 서버 30일 문맥 저장 이슈가 남습니다. 문서·유튜브 요약 위주라면 <a href="/specnote/posts/2026-ai-knowledge-summary-tools-comparison/">2026 AI 문서·유튜브 요약 비교</a>의 로컬 옵시디언 구성처럼 서버 전송을 끊는 편이 안전합니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-실전-보안-세팅--트러블슈팅">4. 월간 실비용 시뮬레이션과 실전 보안 세팅 · 트러블슈팅</h2>
+<h3 id="월간-브라우저-작업-워크로드-일-15회-다중-탭-요약--주-3회-폼업무-자동화-실비용-비교">월간 브라우저 작업 워크로드 (일 15회 다중 탭 요약 + 주 3회 폼/업무 자동화) 실비용 비교</h3>
+<p>1인 실무자 또는 5인 팀이 한 달 동안 <strong>매일 다중 탭 리서치 요약 15회</strong>와 <strong>주 3회 반복 웹 양식·업무 보고서 정리(월 약 12회)</strong>를 AI 브라우저로 처리할 때의 월 예상 실비용입니다. <em>(※ 2026년 12월 11일 매매기준율 1,319.60원/달러 기준, VAT 및 해외결제 수수료 별도)</em></p>
+<table><thead><tr><th style="text-align:left">선택 조합</th><th style="text-align:left">워크로드 수용 · 한국 지원 여부</th><th style="text-align:left">1인 월 예상 실비용</th><th style="text-align:left">5인 팀 월 예상 실비용</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Perplexity Comet</strong> (무료 / Pro)</td><td style="text-align:left">다중 탭 리서치 <strong>최적</strong><br/>고급 에이전트 작업 시 Pro 권장</td><td style="text-align:left">무료 <strong>0원</strong><br/>Pro <strong>$20 (약 26,400원)</strong></td><td style="text-align:left">Enterprise Pro ($40/인)<br/>5인 $200 (<strong>약 263,900원</strong>)</td></tr><tr><td style="text-align:left"><strong>Chrome Gemini</strong> (AI Plus / Pro)</td><td style="text-align:left">사이드바 요약 <strong>한국 가능</strong><br/><strong>Auto Browse 한국 미지원</strong></td><td style="text-align:left">AI Plus <strong>7,500원</strong><br/>AI Pro <strong>29,000원</strong></td><td style="text-align:left">Workspace 계정별 과금<br/>(Admin 정책 제어 필요)</td></tr><tr><td style="text-align:left"><strong>Claude in Chrome</strong> (Pro / Max)</td><td style="text-align:left">DOM 제어·정밀 추출 <strong>최적</strong><br/>웹·Code와 <strong>5h/주간 한도 공유</strong></td><td style="text-align:left">Pro <strong>$20 (약 26,400원)</strong><br/>고빈도 Max <strong>$100 (약 13.2만)</strong></td><td style="text-align:left">Team 플랜 연동 시<br/>관리자 확장 허용 설정 필수</td></tr><tr><td style="text-align:left"><strong>Dia Browser</strong> (Better Answers)</td><td style="text-align:left">Slack·Notion·메일 통합 <strong>최적</strong><br/>웹 클릭 대행보다 문서화 중심</td><td style="text-align:left">Better Answers <strong>$10</strong><br/>(<strong>약 13,200원</strong>)</td><td style="text-align:left">1인당 $10 기준<br/>5인 $50 (<strong>약 66,000원</strong>)</td></tr></tbody></table>
+<p>표에서 확인되듯 <strong>다중 탭 리서치와 요약이 80% 이상이라면 무료 Comet이나 Dia Better Answers($10, 약 13,200원)</strong>가 비용 효율이 가장 높고, 웹 DOM 클릭과 개발 디버깅 자동화까지 겸해야 할 때만 <strong>Claude Pro($20, 약 26,400원)</strong> 또는 <strong>ChatGPT Plus(29,000원)</strong> 구독에 확장을 붙이는 구성이 유리합니다.</p>
+<h3 id="간접-프롬프트-인젝션과-한도-폭주를-막는-브라우저-에이전트-운영-before--after">간접 프롬프트 인젝션과 한도 폭주를 막는 브라우저 에이전트 운영 Before / After</h3>
+<p>AI 브라우저를 켜 두면 무의식중에 회사 메일함, 인터넷 뱅킹, 테스트 서버 탭까지 에이전트가 동시에 읽거나 <code>Skip all approvals</code> 상태로 임의 버튼을 눌러 버릴 수 있습니다. 아래처럼 <strong>전용 프로필 분리 + 도메인 차단 + 범위 제한 프롬프트</strong> 3단계를 고정해야 사고를 막습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="text"><code><span class="line"><span>[Before — 개인·금융·사내 ERP가 섞인 메인 크롬 프로필에서 무승인 에이전트 실행]</span></span>
+<span class="line"><span>1) 권한 모드: Skip all approvals (또는 전 도메인 상시 허용)</span></span>
+<span class="line"><span>2) 지시: &quot;열려 있는 메일함이랑 웹페이지 다 읽고 견적서 시트에 바로 제출해 줘.&quot;</span></span>
+<span class="line"><span>→ 위험: 외부 발신자가 메일 본문에 숨겨 둔 인젝션 지시를 에이전트가 그대로 실행하거나,</span></span>
+<span class="line"><span>        의도치 않은 확인/제출 버튼 클릭 발생</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>[After — 리서치 전용 프로필 분리 + 민감 도메인 차단 + Manual/Auto 확인 고정]</span></span>
+<span class="line"><span>1) 브라우저 설정:</span></span>
+<span class="line"><span>   - Comet: Settings → Privacy and security → Comet Assistant 에서 은행·사내 ERP 도메인 차단</span></span>
+<span class="line"><span>   - Claude in Chrome: 권한 드롭다운을 &#39;Manually approve&#39; 또는 &#39;Automatically approve&#39; 고정</span></span>
+<span class="line"><span>2) 지시: &quot;현재 활성화된 탭(@tab 2개)의 공개 가격표 텍스트만 추출해 표로 정리해.</span></span>
+<span class="line"><span>         로그인이나 제출 버튼 클릭, 결제 페이지 이동은 절대 실행하지 말고 초안만 보여 줘.&quot;</span></span></code></pre>
+<h3 id="실무에서-가장-자주-막히는-트러블슈팅-3가지">실무에서 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Chrome에서 Gemini 유료 플랜을 켰는데 Auto Browse 버튼이 안 보일 때:</strong> 기능 오류가 아니라 지역·언어 출시 정책 때문입니다. 2026년 12월 기준 Auto Browse는 미국·인도 등 제한 지역 및 영어 Chrome 환경 중심으로 단계 배포 중이므로, 한국 계정에서는 사이드바 요약·앱 연동만 활용하고 클릭 자동화가 급하다면 Claude in Chrome이나 Comet Assistant로 대체하세요.</li>
+<li><strong>Claude in Chrome을 몇 번 쓰지 않았는데 갑자기 5시간 사용량 제한에 걸렸을 때:</strong> 브라우저 확장이 페이지 전체 DOM 트리와 반복 스크린샷을 컨텍스트에 실어 보내며 Claude 웹·Claude Code 쿼터를 함께 깎았기 때문입니다. 탭을 3개 이하로 줄여 작업하고, 단순 데이터 추출은 속도·토큰 효율이 높은 <strong>Claude Haiku 5.5</strong> 모델로 전환해 호출량을 아끼세요.</li>
+<li><strong>Comet Assistant나 Dia 커넥터 연결 후 사내 보안팀에서 데이터 반출 우려를 지적할 때:</strong> Comet은 질의에 쓰인 문맥이 서버에 최대 30일간 보관되므로 대외비 탭은 설정에서 도메인별 차단을 걸고 라이브러리 이력을 주기적으로 비워야 합니다. 반대로 Dia는 파트너 AI 비학습 계약과 E2EE 동기화·로컬 암호화를 지원하더라도, 연결된 Slack·Notion 범위에서 꼭 필요한 읽기 권한만 최소 부여하는 원칙을 지켜야 합니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 13일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://www.perplexity.ai" target="_blank" rel="noopener noreferrer">Perplexity 공식 사이트 및 Comet 브라우저 안내 (perplexity.ai)</a></li>
+<li><a href="https://comet-help.perplexity.ai/en/" target="_blank" rel="noopener noreferrer">Perplexity Comet Help Center · 데이터 수집 및 보안 정책 (comet-help.perplexity.ai)</a></li>
+<li><a href="https://support.google.com/chrome/" target="_blank" rel="noopener noreferrer">Google Chrome 고객센터 · Gemini in Chrome 및 Auto Browse 안내 (support.google.com/chrome)</a></li>
+<li><a href="https://support.claude.com" target="_blank" rel="noopener noreferrer">Anthropic Support · Claude in Chrome 권한 및 보안 가이드 (support.claude.com)</a></li>
+<li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude 공식 요금제 안내 (claude.com/pricing)</a></li>
+<li><a href="https://www.diabrowser.com" target="_blank" rel="noopener noreferrer">Dia Browser 공식 사이트 및 요금제·프라이버시 정책 (diabrowser.com)</a></li>
+<li><a href="https://openai.com/chatgpt/pricing" target="_blank" rel="noopener noreferrer">OpenAI ChatGPT 공식 요금제 안내 (openai.com/chatgpt/pricing)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. OpenAI의 독립형 브라우저 ChatGPT Atlas를 지금 Mac에 새로 다운로드해 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. OpenAI는 2025년 10월 macOS 전용으로 내놓았던 ChatGPT Atlas 브라우저를 2026년 8월 9일 자로 공식 종료하고 기존 다운로드 경로를 ChatGPT 홈으로 돌렸습니다. 현재 ChatGPT 기반 브라우저 요약과 에이전트 작업은 Windows·macOS용 ChatGPT 데스크톱 앱이나 Chrome용 공식 확장 프로그램으로 대체해 사용해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Google AI Plus(월 7,500원)나 Pro(월 29,000원)를 구독하면 한국 크롬에서도 Auto Browse 자율 클릭 기능을 바로 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 현재 한국 지역 계정과 한국어 환경에서는 Auto Browse(자동 탐색) 기능이 공식 지원되지 않습니다. 한국 크롬에서는 웹페이지 요약과 Gmail·캘린더 연동 중심의 Gemini 사이드바만 정식 제공되며, 여러 페이지를 오가며 양식을 채우는 Auto Browse는 미국·인도 등 지원 국가와 영어 설정 조건에서 Google AI Plus·Pro·Ultra 구독자에게 우선 열려 있습니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Claude in Chrome이나 Dia 무료 플랜(Better Browser)만 설치해도 추가 구독 없이 AI 브라우저 자동화를 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 두 서비스 모두 무료 상태에서는 브라우저 에이전트 AI가 작동하지 않습니다. Claude in Chrome은 최소 Claude Pro(월 $20, 연간 $17) 이상 유료 구독이 필요하고, Dia의 무료 티어인 Better Browser($0) 역시 광고 차단·분할 화면만 제공할 뿐 AI 채팅과 모닝 브리프는 월 $10 Better Answers 플랜부터 활성화됩니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI브라우저</a><a href="/specnote/tags/PerplexityComet/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#PerplexityComet</a><a href="/specnote/tags/ChromeGemini/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ChromeGemini</a><a href="/specnote/tags/ClaudeInChrome/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ClaudeInChrome</a><a href="/specnote/tags/Dia%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Dia브라우저</a><a href="/specnote/tags/%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%9D%B8%EC%A0%9D%EC%85%98/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#프롬프트인젝션</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-동작-원리부터-짚기-사이드바-요약-vs-dom-자율-제어-vs-프롬프트-인젝션" data-toc-link="1-동작-원리부터-짚기-사이드바-요약-vs-dom-자율-제어-vs-프롬프트-인젝션" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 동작 원리부터 짚기: 사이드바 요약 vs DOM 자율 제어 vs 프롬프트 인젝션</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-브라우저-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-브라우저-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 브라우저 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-perplexity-comet-검색리서치-중심-독립형-브라우저" data-toc-link="1-perplexity-comet-검색리서치-중심-독립형-브라우저" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. Perplexity Comet (검색·리서치 중심 독립형 브라우저)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-google-chrome-gemini--auto-browse-구글-생태계-기본-내장형" data-toc-link="2-google-chrome-gemini--auto-browse-구글-생태계-기본-내장형" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Google Chrome Gemini · Auto Browse (구글 생태계 기본 내장형)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-claude-in-chrome-정밀-작업--보안-제어형-공식-확장" data-toc-link="3-claude-in-chrome-정밀-작업--보안-제어형-공식-확장" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Claude in Chrome (정밀 작업 · 보안 제어형 공식 확장)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-dia-browser-업무-앱-통합--프라이버시-분리형" data-toc-link="4-dia-browser-업무-앱-통합--프라이버시-분리형" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Dia Browser (업무 앱 통합 · 프라이버시 분리형)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-link="3-사용자-유형-5가지별-맞춤-추천-및-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 사용자 유형 5가지별 맞춤 추천 및 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-ai-브라우저를-결제하지-마세요" data-toc-link="이럴-땐-유료-ai-브라우저를-결제하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 AI 브라우저를 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-보안-세팅--트러블슈팅" data-toc-link="4-월간-실비용-시뮬레이션과-실전-보안-세팅--트러블슈팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 실전 보안 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월간-브라우저-작업-워크로드-일-15회-다중-탭-요약--주-3회-폼업무-자동화-실비용-비교" data-toc-link="월간-브라우저-작업-워크로드-일-15회-다중-탭-요약--주-3회-폼업무-자동화-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월간 브라우저 작업 워크로드 (일 15회 다중 탭 요약 + 주 3회 폼/업무 자동화) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#간접-프롬프트-인젝션과-한도-폭주를-막는-브라우저-에이전트-운영-before--after" data-toc-link="간접-프롬프트-인젝션과-한도-폭주를-막는-브라우저-에이전트-운영-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">간접 프롬프트 인젝션과 한도 폭주를 막는 브라우저 에이전트 운영 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-shorts-avatar-editors-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-shorts-avatar-editors-comparison.svg" alt="2026년 12월 Vrew, CapCut Pro, HeyGen, Captions 요금제·크레딧·립싱크 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/ai-tools/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 툴 비교</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">16분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-shorts-avatar-editors-comparison/">2026 AI 쇼츠·자막·아바타 편집 툴 비교: Vrew·CapCut·HeyGen·Captions</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Vrew(12월 개편 요금제)·CapCut Pro·HeyGen(Avatar 6)·Captions(Mirage)의 크레딧 과금 원리, 상업적 저작권, 립싱크 성능을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-16T00:00:00.000Z">2026년 12월 16일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI영상편집</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Vrew</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-research-paper-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-research-paper-tools-comparison.svg" alt="2026년 12월 Elicit, Consensus, SciSpace, ResearchRabbit 요금제·스펙 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/ai-tools/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 툴 비교</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">16분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-research-paper-tools-comparison/">2026 AI 논문 검색·요약 툴 비교: Elicit·Consensus·SciSpace·ResearchRabbit</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Elicit·Consensus·SciSpace·ResearchRabbit의 요금제, 학술 할인, 추출·크레딧 한도, Zotero 연동 및 한국어 논문 한계를 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-15T00:00:00.000Z">2026년 12월 15일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI논문검색</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Elicit</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-translator-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-translator-comparison.svg" alt="2026년 12월 DeepL, 파파고 플러스, ChatGPT Translate, Google Gemini 4 요금제·문서 한도·보안 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/ai-tools/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 툴 비교</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-translator-comparison/">2026 AI 번역기 비교: DeepL·파파고 플러스·ChatGPT·Gemini 요금제·문서·보안</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 DeepL·파파고 플러스·ChatGPT Translate·Gemini 4의 최신 요금제, HWPX·PDF 문서 번역 한도, API 단가와 데이터 학습 제외 보안 설정을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-10T00:00:00.000Z">2026년 12월 10일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI번역기</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#DeepL</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

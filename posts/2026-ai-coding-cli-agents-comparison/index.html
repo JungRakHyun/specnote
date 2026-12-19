@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-coding-cli-agents-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-coding-cli-agents-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-coding-cli-agents-comparison.svg"><meta property="article:published_time" content="2026-12-14T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-14T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-coding-cli-agents-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode","description":"2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-coding-cli-agents-comparison.svg"],"datePublished":"2026-12-14T00:00:00.000Z","dateModified":"2026-12-14T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-coding-cli-agents-comparison/"},"keywords":"AI코딩CLI, ClaudeCode, CodexCLI, AntigravityCLI, OpenCode, 터미널에이전트"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-coding-cli-agents-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude 무료 플랜($0)이나 Google AI Plus(월 7,500원)만으로도 Claude Code와 Antigravity CLI를 제한 없이 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 두 경우 모두 터미널 에이전트 주력 사용에는 큰 제한이 있습니다. Claude Code는 무료 플랜에서 로그인할 수 없어 최소 Claude Pro(월 $20) 이상이 필요하며, Antigravity CLI(agy)는 무료 계정에서도 실행되지만 주간 에이전트 한도와 기본 모델로 묶여 있어 본격적인 5시간 롤링 할당량을 쓰려면 Google AI Pro(월 29,000원) 이상으로 올려야 합니다."}},{"@type":"Question","name":"예전처럼 npm으로 설치한 구형 Gemini CLI에 개인 Google AI Pro 계정으로 바로 로그인해 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. Google은 2026년 6월 18일 부로 구형 Gemini CLI의 무료·개인·Google AI Pro/Ultra 계정 지원을 종료하고 개인 개발자를 Antigravity CLI(agy)로 이관했습니다. 기존 오픈소스 Gemini CLI를 계속 쓰려면 Google AI Studio의 유료·무료 GEMINI_API_KEY를 직접 연결하거나 Vertex AI·Gemini Code Assist 기업 계정을 연동해야 합니다."}},{"@type":"Question","name":"Claude Code와 OpenAI Codex CLI를 쓰면 웹 브라우저에서 쓰는 채팅 한도까지 같이 줄어드나요?","acceptedAnswer":{"@type":"Answer","text":"네, 두 서비스 모두 터미널 CLI와 웹·데스크톱 앱이 동일한 사용량 풀을 공유합니다. Claude Code에서 대규모 코드베이스를 탐색하면 웹 Claude 및 Claude in Chrome의 5시간·주간 한도가 함께 차감되며, Codex CLI 역시 ChatGPT 웹과 Work 할당량을 공유하므로 장시간 루프는 /clear 세션 정리나 별도 API 키 분리로 방어해야 합니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-14T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 14일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 14일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 18분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 코딩 CLI 비교: Claude Code·Codex·Antigravity·OpenCode</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 Claude Code·OpenAI Codex CLI·Google Antigravity CLI·OpenCode의 요금제, 5시간 롤링 한도, 최신 모델 성능과 AGENTS.md 세팅법을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-coding-cli-agents-comparison.svg" alt="2026년 12월 Claude Code, OpenAI Codex CLI, Google Antigravity CLI, OpenCode 요금제·성능 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>2026년 12월 11일 GPT-6.3 Astra 출시로 OpenAI Codex CLI의 Plus·Pro·Business 한도가 3배 확대되고 24시간 Persistent Mode(베타)가 추가됐으며, Google은 6월 18일 구형 Gemini CLI 개인 계정 지원을 종료하고 Antigravity CLI(agy)로 이관했습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Claude Code(Pro 월 $20부터·무료 미지원)와 Codex CLI(Plus 월 $20 권장)는 웹 채팅과 5시간 롤링·주간 풀을 공유하는 반면, Antigravity CLI는 무료 주간 할당량부터 Pro(월 29,000원)·Ultra에서 작업량(Work-Based) 과금과 AI Credit Overages를 씁니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>단일 벤더 최고 정밀 리팩토링은 Claude Code(Opus 5.5·Fable 5.2), 빠른 CI 자동화와 ChatGPT 계정 통합은 Codex CLI(GPT-6.3 Astra), 다중 모델 전환과 로컬 Ollama 결합은 MIT 오픈소스 OpenCode가 가장 유리합니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-터미널-코딩-cli-동작-원리-왜-챗봇보다-한도가-빨리-닳는가" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 터미널 코딩 CLI 동작 원리: 왜 챗봇보다 한도가 빨리 닳는가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-코딩-cli-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 코딩 CLI 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-claude-code-anthropic-공식-터미널-에이전트" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. Claude Code (Anthropic 공식 터미널 에이전트)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-openai-codex-cli-apache-20--gpt-63-astra-탑재" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. OpenAI Codex CLI (Apache-2.0 · GPT-6.3 Astra 탑재)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-google-antigravity-cli-agy--gemini-cli" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Google Antigravity CLI (agy) · Gemini CLI</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-opencode-anomalycoopencode--mit-오픈소스" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. OpenCode (anomalyco/opencode · MIT 오픈소스)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발자-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발자 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-코딩-cli를-결제하지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 코딩 CLI를 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월간-터미널-개발-워크로드-월-20회-멀티파일-리팩토링--일-30회-테스트디버깅-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월간 터미널 개발 워크로드 (월 20회 멀티파일 리팩토링 + 일 30회 테스트·디버깅) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#한도-낭비를-절반으로-줄이는-agentsmd-및-세션-분리-before--after" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">한도 낭비를 절반으로 줄이는 AGENTS.md 및 세션 분리 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>“월 $20 구독만 결제하면 터미널에서 AI가 하루 종일 코딩을 대신해 줄 줄 알았는데, 오후 2시도 안 돼 5시간 한도에 걸렸다”는 호소가 2026년 하반기 개발자 커뮤니티에서 끊이지 않습니다. IDE 자동완성 위주였던 AI 코딩 시장이 터미널 기반 자율 에이전트(CLI)로 옮겨가면서, 월정액 숫자보다 <strong>한도 공유 구조와 에이전트 하네스(Harness) 설계</strong>가 실제 개발 생산성을 가르고 있습니다.</p>
+<p>이 글에서는 <strong>2026년 12월 14일 기준 Anthropic, OpenAI, Google, Anomaly(OpenCode) 공식 문서와 요금표</strong>를 바탕으로 <strong>Claude Code, OpenAI Codex CLI, Google Antigravity CLI(<code>agy</code>)·Gemini CLI, OpenCode</strong> 4대 터미널 에이전트의 동작 원리, 최신 모델(GPT-6.3 Astra·Claude Opus 5.5·Gemini 4) 성능, 월간 실비용과 <code>AGENTS.md</code> 세팅법까지 검증했습니다.</p>
+<h2 id="1-터미널-코딩-cli-동작-원리-왜-챗봇보다-한도가-빨리-닳는가">1. 터미널 코딩 CLI 동작 원리: 왜 챗봇보다 한도가 빨리 닳는가</h2>
+<p>IDE 내부 자동완성 도구가 커서 주변 수백 줄만 짧게 예측하는 것과 달리, 터미널 코딩 CLI는 파일 시스템 탐색·패치 적용·테스트 실행을 AI가 스스로 반복하는 자율 루프 구조로 움직입니다. 같은 질문 한 줄을 던져도 내부 토큰 소모량이 챗봇 대비 10~30배까지 커지는 이유는 세 가지 메커니즘 때문입니다.</p>
+<ul>
+<li><strong>다단계 도구 호출(Tool-Use Loop):</strong> 개발자가 “인증 테스트 깨지는 원인 고쳐줘”라고 입력하면 CLI 하네스가 <code>grep</code>으로 파일을 찾고, 소스를 읽고, 수정한 뒤 <code>npm test</code>를 실행해 실패 로그를 다시 모델에 넘깁니다. 한 번의 요청이 끝날 때까지 평균 8~20턴의 API 왕복이 자동으로 일어납니다.</li>
+<li><strong>컨텍스트 누적과 자동 압축(Compaction):</strong> 대화 턴이 길어질수록 이전 파일 내용과 터미널 출력이 입력 컨텍스트에 계속 쌓여 매 턴 재전송됩니다. 이 때문에 주요 CLI들은 임계치 도달 시 대화 요약을 수행하거나 작업 단위별 세션 초기화(<code>/clear</code>)를 강하게 권장합니다.</li>
+<li><strong>작업량 기반 과금 vs 공유 풀 차감:</strong> Claude Code와 Codex CLI는 웹 채팅과 <strong>5시간 롤링 윈도우 및 주간 상한 풀</strong>을 공유합니다. 반면 Google Antigravity CLI(<code>agy</code>)는 단순 메시지 횟수가 아니라 파일 읽기·재귀 계획·도구 호출 횟수를 합산하는 <strong>작업량 기반 측정(Work-Based Metering)</strong>을 씁니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 AI 코딩 CLI 3대 지각변동과 루머 구분</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) OpenAI GPT-6.3 Astra 출시 (12월 11일):</strong> Plus·Pro·Business 구독자의 Astra 사용량 한도가 3배 확대됐고, API 처리 속도가 25% 빨라졌으며, Codex에 <strong>24시간 Persistent Mode(베타)</strong>가 도입됐습니다.<br/>
+<strong>2) Google CLI 세대교체 및 Argon 종료 임박:</strong> Google은 2026년 6월 18일 구형 Gemini CLI의 개인 계정 지원을 끝내고 <strong>Antigravity CLI(<code>agy</code>)</strong>로 일원화했습니다. 또한 API의 <code>gemini-4-argon</code> 모델은 <strong>2026년 12월 15일</strong>부터 지원이 종료돼 <code>gemini-4-carbon</code>으로 자동 라우팅됩니다.<br/>
+<strong>3) 미출시 모델 루머 구분:</strong> 커뮤니티에 도는 <strong>Claude Opus 5.6</strong>이나 <strong>GPT-6.5</strong>는 2026년 12월 14일 현재 공식 CLI 모델 선택기나 정식 API 요금표에 포함되지 않은 미출시 루머입니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-코딩-cli-4종-정밀-비교">2. 2026년 12월 AI 코딩 CLI 4종 정밀 비교</h2>
+<p>주요 4개 터미널 에이전트의 2026년 12월 기준 라이선스·설치 형태, 구독 진입 요금, 기본·최신 모델과 Terminal-Bench 4.1 성능, 한도 체계, 규칙·확장 표준을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 중순 서울외국환중개 매매기준율 약 1,327원/달러 기준)</em></p>
+<table><thead><tr><th style="text-align:left">도구 (라이선스 · 형태)</th><th style="text-align:left">주력 요금제 (월간)</th><th style="text-align:left">탑재 모델 · 벤치마크</th><th style="text-align:left">한도 · 과금 구조</th><th style="text-align:left">규칙 · 확장 표준</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Claude Code</strong><br/>(비공개 · 공식 CLI)</td><td style="text-align:left"><strong>무료 미지원</strong><br/>Pro <strong>$20</strong> (연 $17)<br/>Max <strong>$100</strong> · Ultra <strong>$200</strong></td><td style="text-align:left"><strong>Claude Opus 5.5</strong> (기본)<br/>Sonnet 5.5 · <strong>Fable 5.2</strong><br/>Terminal-Bench 4.1: <strong>65.8%</strong></td><td style="text-align:left">웹·Chrome과 <strong>5시간/주간 공유</strong><br/>Max 5배 · Ultra 10배(5h 해제)<br/>API 키 종량제 전환 가능</td><td style="text-align:left"><code>CLAUDE.md</code> · <code>SKILL.md</code><br/>MCP 서버 기본 연동<br/><code>/model</code> · <code>/clear</code> 제어</td></tr><tr><td style="text-align:left"><strong>OpenAI Codex CLI</strong><br/>(Apache-2.0 · 오픈소스)</td><td style="text-align:left">Free·Go($8) 제한 로컬<br/><strong>Plus $20</strong> (권장)<br/>Pro <strong>$100·$200·$500</strong></td><td style="text-align:left"><strong>GPT-6.3 Astra</strong> (12/11)<br/>GPT-6.2 Sol · GPT-6 Luna<br/>Terminal-Bench 4.1: <strong>67.3~68.2%</strong></td><td style="text-align:left">ChatGPT·Work와 <strong>5h/주간 공유</strong><br/>Astra <strong>3배 한도</strong> + 초과 크레딧<br/><strong>24시간 Persistent Mode</strong></td><td style="text-align:left"><code>AGENTS.md</code> 표준 주도<br/><code>codex exec</code> CI 비대화형<br/>GitHub 리뷰 · Slack 연동</td></tr><tr><td style="text-align:left"><strong>Antigravity CLI (<code>agy</code>)</strong><br/>(Google 공식 · 구 Gemini 계승)</td><td style="text-align:left"><strong>Free $0</strong> (주간 한도)<br/>AI Plus 7,500원<br/><strong>Pro $19.99(29,000원)</strong><br/>Ultra <strong>$99.99 / $199.99</strong></td><td style="text-align:left"><strong>Gemini 4 Carbon·Neon·Hydrogen</strong><br/>(일부 Claude 모델 병행)<br/>Terminal-Bench 4.1: <strong>61~64.5%</strong></td><td style="text-align:left"><strong>작업량(Work-Based) 과금</strong><br/>Pro: 무료 4배 + 5h/주간 풀<br/><strong>AI Credit Overages</strong> 이월<br/><em>(구 Gemini CLI는 API 전용)</em></td><td style="text-align:left"><code>agy -p</code> 헤드리스 실행<br/>서브에이전트 · SDK 연동<br/>모델군별 별도 쿼터 분리</td></tr><tr><td style="text-align:left"><strong>OpenCode</strong><br/>(MIT · <code>anomalyco/opencode</code>)</td><td style="text-align:left"><strong>CLI 자체 무료</strong> (BYOK)<br/>Go <strong>$10</strong> · Go Plus <strong>$40</strong><br/>Console 종량제 선불</td><td style="text-align:left"><strong>200+개 프로바이더 연결</strong><br/>Claude·GPT·Gemini 4<br/>로컬 Ollama · LM Studio</td><td style="text-align:left">구독 한도 없음 (연결 키 기준)<br/>Google AI Ultra 파일럿 지원<br/>로컬 모델 실행 시 비용 0원</td><td style="text-align:left"><code>AGENTS.md</code> + <code>CLAUDE.md</code> 호환<br/><code>opencode mcp</code> · <code>/undo</code><br/><code>build</code> / <code>plan</code> 모드 분리</td></tr></tbody></table>
+<h3 id="1-claude-code-anthropic-공식-터미널-에이전트">1. Claude Code (Anthropic 공식 터미널 에이전트)</h3>
+<p>복잡한 다중 파일 리팩토링과 원인 불명 레거시 버그 추적에서 가장 일관된 코드 품질을 보여 주는 Anthropic의 공식 CLI입니다. IDE 확장과의 차이점은 <a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 심층 비교</a>에서도 확인할 수 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 1M 컨텍스트 윈도우를 지원하는 <strong>Claude Opus 5.5</strong>가 기본 엔진으로 들어가며, 고난도 아키텍처 추론에는 <strong>Claude Fable 5.2</strong>로 즉시 전환할 수 있습니다. <code>CLAUDE.md</code> 규칙 파일과 <code>SKILL.md</code> 워크플로, MCP 서버 연동 생태계가 가장 성숙합니다.</li>
+<li><strong>비용 감각:</strong> 무료 티어가 막혀 있어 개인은 최소 <strong>Claude Pro(월 $20, 약 26,540원 · 연간 월 $17)</strong>부터 시작해야 합니다. 집중 개발이 잦다면 Pro 대비 5배 한도와 월 $100 API 크레딧이 묶인 <strong>Max(월 $100)</strong>, 혹은 5시간 제한이 풀리고 주간 10배를 주는 <strong>Ultra(월 $200)</strong> 구간으로 올라갑니다.</li>
+<li><strong>주의할 제약:</strong> 웹 채팅·Claude in Chrome·Claude Code가 <strong>5시간 롤링 및 주간 사용량 풀을 그대로 공유</strong>합니다. API 종량제(Claude Opus 5.5 입력 $4/출력 $20 · Fable 5.2 입력 $8/출력 $40)로 넘기면 한도 잠금은 피할 수 있지만 긴 루프에서 요금이 빠르게 불어납니다.</li>
+</ul>
+<h3 id="2-openai-codex-cli-apache-20--gpt-63-astra-탑재">2. OpenAI Codex CLI (Apache-2.0 · GPT-6.3 Astra 탑재)</h3>
+<p>ChatGPT 계정 로그인만으로 로컬 셸에 빠르게 붙고, <code>codex exec</code> 명령으로 CI 보안 점검·PR 리뷰까지 한 번에 엮기 좋은 OpenAI의 오픈소스 CLI입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 2026년 12월 11일 공개된 <strong>GPT-6.3 Astra</strong>가 Terminal-Bench 4.1에서 **67.3%~68.2%**를 기록하며 Claude Opus 5.5(65.8%)를 앞섰고, Plus·Pro·Business 구간의 Astra 사용량도 기존 6.2 대비 3배로 늘었습니다. 비대화형 명령 <code>codex exec</code>와 24시간 <strong>Persistent Mode(베타)</strong>로 야간 마이그레이션 루프도 돌릴 수 있습니다.</li>
+<li><strong>비용 감각:</strong> ChatGPT Free($0)와 Go($8)에서도 로컬 기본 작업(<code>GPT-6 Luna</code> 등)은 열리지만, 실제 CLI·IDE·GitHub 연동과 GPT-6.3 Astra를 쓰려면 <strong>ChatGPT Plus(월 $20 · 약 26,540원)</strong>가 사실상 출발점입니다. 상시 백그라운드 루프는 5시간 제한을 넘기는 <strong>Pro($100·$200·$500)</strong> 등급이 안정적입니다.</li>
+<li><strong>주의할 제약:</strong> ChatGPT 웹과 Work 할당량을 공유하며, 직접 API 키를 연결해 GPT-6.3 Astra를 돌리면 27.2만 토큰 이하에서 입력 $8·출력 $40, 초과 시 입력 $16·출력 $60의 장문 할증이 걸립니다. 상세 토큰 요율은 <a href="/specnote/posts/2026-llm-api-pricing-comparison/">2026 LLM API 비교</a>를 참고하세요.</li>
+</ul>
+
+<h3 id="3-google-antigravity-cli-agy--gemini-cli">3. Google Antigravity CLI (<code>agy</code>) · Gemini CLI</h3>
+<p>Google은 2026년 6월 18일 자로 개인·소비자 티어의 구형 <code>Gemini CLI</code> 지원을 종료하고, 데스크톱·에디터·SDK와 동일한 멀티에이전트 엔진을 공유하는 <strong>Antigravity CLI(<code>agy</code>)</strong>를 공식 후속작으로 내세웠습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 무료 계정($0)에서도 터미널 설치 후 기본 에이전트와 무제한 명령을 체험할 수 있고, <code>agy -p</code> 헤드리스 실행과 서브에이전트 오케스트레이션을 네이티브로 지원합니다. <strong>모델군별 쿼터 분리</strong> 덕분에 Gemini 한도가 소진돼도 구독에 포함된 보조 모델 풀로 작업을 이어갈 수 있습니다.</li>
+<li><strong>비용 감각:</strong> 개인 주력 구간인 <strong>Google AI Pro(미국 $19.99 / 한국 공식가 월 29,000원)</strong>는 무료 대비 약 4배 용량의 5시간·주간 풀과 1M 컨텍스트, 월 $10 크레딧을 줍니다. 상위 <strong>Ultra 5x($99.99 · $40 크레딧)</strong>와 <strong>Ultra 20x($199.99 · $100 크레딧)</strong>는 <strong>AI Credit Overages</strong>를 켜 두면 한도 도달 시 크레딧으로 끊김 없이 넘어갑니다.</li>
+<li><strong>주의할 제약:</strong> 구형 오픈소스 <code>Gemini CLI</code>는 이제 개인 Google 로그인 대신 <code>GEMINI_API_KEY</code>(Gemini 4 Hydrogen 입력 $1.50/출력 $7.50, Neon $3/$15, Carbon $4/$20) 또는 기업용 Vertex AI·Gemini Code Assist($30/석 또는 종량제) 전용입니다. 또한 Antigravity는 파일 탐색·도구 호출 비중이 큰 작업일수록 Work-Based 한도가 예상보다 빨리 차감됩니다.</li>
+</ul>
+<h3 id="4-opencode-anomalycoopencode--mit-오픈소스">4. OpenCode (<code>anomalyco/opencode</code> · MIT 오픈소스)</h3>
+<p>특정 빅테크 구독 한도에 갇히지 않고 <strong>원하는 API 키·로컬 LLM·자체 요금제를 자유롭게 바꿔 끼우는</strong> MIT 라이선스 터미널·데스크톱 하네스입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <code>Models.dev</code> 기반으로 200개 이상의 모델 공급자를 연결하며, 로컬 환경에서 Ollama나 LM Studio 모델을 붙여 코드 유출 없는 오프라인 코딩 루프를 짤 수 있습니다. 읽기 전용 분석(<code>plan</code>)과 실제 수정(<code>build</code>) 모드 분리, <code>/undo</code> 즉시 롤백, <code>opencode mcp list</code> 관리 기능이 깔끔합니다.</li>
+<li><strong>비용 감각:</strong> 오픈소스 CLI 자체는 <strong>0원</strong>이며 보유한 OpenAI·Anthropic·Google API 키(BYOK)나 로컬 GPU 자원을 그대로 씁니다. 별도 API 키 발급이 번거로운 사용자를 위해 오픈웨이트 모델 중심의 <strong>OpenCode Go(월 $10) · Go Plus(월 $40)</strong>와 선불 Console 크레딧도 운영하며, Google AI Ultra 파일럿 연동도 지원합니다.</li>
+<li><strong>주의할 제약:</strong> 자체 프론티어 모델이 없으므로 성능은 연결한 LLM에 좌우됩니다. 또한 <code>AGENTS.md</code>와 기존 <code>.claude/skills</code>(<code>SKILL.md</code>), <code>CLAUDE.md</code> 폴백을 폭넓게 읽지만, 구독형 정액제(Pro $20) 계정을 편법 연결하는 대신 정식 API나 로컬 모델을 써야 계정 정지 위험이 없습니다. 로컬 GPU 구성은 <a href="/specnote/posts/2026-local-llm-ollama-setup-guide/">2026 로컬 LLM 구성 완벽 가이드</a>를 참고하세요.</li>
+</ul>
+<h2 id="3-개발자-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발자 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>터미널 코딩 CLI는 <strong>“한 달에 에이전트 루프를 몇 시간 돌리는지, 사내 보안상 API 비학습 계약이 필요한지, 이미 결제한 AI 구독이 무엇인지”</strong>에 따라 최적 선택이 완전히 갈립니다.</p>
+<ol>
+<li><strong>복잡한 아키텍처 개편·레거시 디버깅 비중이 높은 시니어·풀스택 개발자 → Claude Code (Pro $20 또는 Max $100)</strong>
+긴 코드베이스에서 구조를 잃지 않는 안정성과 <code>CLAUDE.md</code>·MCP 생태계 완성도가 가장 높습니다. 하루 2시간 이상 연속 리팩토링을 돌린다면 Pro 한도가 금방 막히므로 Max($100)나 API 병행이 현실적입니다.</li>
+<li><strong>이미 ChatGPT Plus($20)를 쓰고 있고 GitHub PR·CI 자동화까지 묶으려는 개발자 → OpenAI Codex CLI</strong>
+GPT-6.3 Astra의 3배 한도 상향과 <code>codex exec</code> CI 파이프라인 통합 덕분에 추가 구독 없이 즉각 ROI가 나옵니다. 야간 대량 마이그레이션이 잦은 팀만 Pro($100~$200)나 Business($20~$25/인)로 올리면 됩니다.</li>
+<li><strong>무료로 CLI 에이전트를 먼저 검증하거나 한국 원화 결제(29,000원)로 IDE·터미널을 통합하려는 1인 개발자 → Antigravity CLI (<code>agy</code>)</strong>
+초기 비용 0원으로 시작해 작업량이 늘 때만 Google AI Pro(월 29,000원)로 올리고, 모델군별 분리 쿼터와 AI Credit Overages로 작업 중단을 줄일 수 있습니다.</li>
+<li><strong>사내 대외비 코드가 로컬 PC 밖으로 나가면 안 되거나 멀티 모델을 실험하는 보안·인프라 엔지니어 → OpenCode + 로컬 Ollama</strong>
+MIT 오픈소스 하네스에 로컬 Qwen·DeepSeek 모델을 연결하면 네트워크 외부 전송 없이도 <code>plan</code>/<code>build</code> 모드와 <code>/undo</code> 롤백을 모두 쓸 수 있습니다.</li>
+<li><strong>대시보드·UI 컴포넌트를 눈으로 보면서 빠르게 고쳐야 하는 프론트엔드·비전공 빌더 → IDE형 AI 에이전트 유지</strong>
+터미널 Diff 로그만으로 CSS 레이아웃과 반응형 UI를 검수하는 것은 비효율적입니다. 이 영역은 CLI보다 Cursor·Windsurf 같은 시각적 IDE 에이전트가 훨씬 빠릅니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-코딩-cli를-결제하지-마세요">이럴 땐 유료 코딩 CLI를 결제하지 마세요</h3>
+<ul>
+<li><strong>하루 30분 미만으로 단발성 함수 작성이나 에러 해석만 물어보는 경우:</strong> 월 $20~$100 유료 CLI 대신 <strong>Antigravity CLI 무료 티어($0)</strong>나 <strong>Codex CLI 무료 계정</strong>, 혹은 OpenCode에 저가 모델 API($1~$5 충전)를 물려 쓰는 편이 훨씬 저렴합니다.</li>
+<li><strong>이미 Cursor·Windsurf 유료 구독을 유지하면서 파일 1~2개 단위 UI 작업만 하는 경우:</strong> IDE 내부 에이전트와 터미널 CLI를 동시에 유료 결제하면 컨텍스트 관리만 이중으로 번거로워집니다.</li>
+<li><strong>정액제($20) 구독 한도를 초과할 것 같아 비공식 OAuth 우회 플러그인으로 타사 오픈소스 CLI에 로그인하려는 경우:</strong> 약관 위반으로 계정이 일시 정지되거나 차단될 수 있으므로, 다중 모델 CLI가 목적이라면 정식 API 키 또는 OpenCode Go($10)를 사용해야 합니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</h2>
+<h3 id="월간-터미널-개발-워크로드-월-20회-멀티파일-리팩토링--일-30회-테스트디버깅-실비용-비교">월간 터미널 개발 워크로드 (월 20회 멀티파일 리팩토링 + 일 30회 테스트·디버깅) 실비용 비교</h3>
+<p>1인 개발자 또는 5인 개발팀이 한 달 동안 <strong>10개 이상 파일이 얽힌 기능 개편 20회</strong>와 <strong>평일 매일 테스트·버그 수정 루프 30회(월 약 600턴)</strong>를 터미널 CLI로 소화할 때의 예상 월 실비용입니다. <em>(※ 2026년 12월 중순 기준 환율 약 1,327원/달러 적용, VAT 및 해외결제 수수료 별도)</em></p>
+<table><thead><tr><th style="text-align:left">선택 조합</th><th style="text-align:left">워크로드 수용 · 한도 방어력</th><th style="text-align:left">1인 월 예상 실비용</th><th style="text-align:left">5인 팀 월 예상 실비용</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Claude Code</strong><br/>(Pro / Max / Team)</td><td style="text-align:left">정밀 리팩토링 <strong>최적</strong><br/>Pro는 주 2~3회 5h 한도 도달</td><td style="text-align:left">Pro <strong>$20 (약 26,500원)</strong><br/>여유 운용 Max <strong>$100 (약 13.3만)</strong></td><td style="text-align:left">Team Standard (연간 $20~25)<br/>5인 $100~125 (<strong>약 13.3~16.6만 원</strong>)</td></tr><tr><td style="text-align:left"><strong>OpenAI Codex CLI</strong><br/>(Plus / Business)</td><td style="text-align:left">GPT-6.3 Astra 3배 한도 <strong>여유</strong><br/>CI 자동화(<code>codex exec</code>) 강점</td><td style="text-align:left">Plus <strong>$20 (약 26,500원)</strong><br/>(야간 Persistent 시 Pro $100)</td><td style="text-align:left">Business (연간 $20/인)<br/>5인 $100 (<strong>약 132,700원</strong>)</td></tr><tr><td style="text-align:left"><strong>Antigravity CLI (<code>agy</code>)</strong><br/>(AI Pro / Ultra 5x)</td><td style="text-align:left">Pro 4배 풀 + <strong>크레딧 초과 이월</strong><br/>모델군 분리로 중단 최소화</td><td style="text-align:left">AI Pro <strong>29,000원</strong> (한국 정가)<br/>고빈도 Ultra 5x <strong>$99.99 (약 13.3만)</strong></td><td style="text-align:left">Google Cloud / Code Assist<br/>5인 $150 (<strong>약 199,100원</strong> · $30/석)</td></tr><tr><td style="text-align:left"><strong>OpenCode + API</strong><br/>(Sonnet 5.5 / Gemini Neon · 캐싱 적용)</td><td style="text-align:left">정액 한도 잠금 <strong>전무</strong><br/>캐시 미적중 시 비용 변동 주의</td><td style="text-align:left">API 종량제 실사용 기준<br/><strong>약 $12~$35 (약 1.6~4.6만 원)</strong></td><td style="text-align:left">공용 API 키 한도 설정 시<br/>5인 <strong>약 $60~$150 (약 8~20만 원)</strong></td></tr></tbody></table>
+<p>표에서 보듯 <strong>1인 개발자가 월 3만 원 안팎</strong>으로 가장 예측 가능하게 돌리는 조합은 <strong>Codex CLI(Plus $20)</strong> 또는 <strong>Antigravity CLI(AI Pro 29,000원)</strong>이며, 작업량이 불규칙해 정액제 한도가 아깝다면 <strong>OpenCode에 Sonnet 5.5($2/$10, 캐시 읽기 $0.10) 또는 Gemini 4 Neon($3/$15) API</strong>를 물려 쓰는 방식이 실비용을 크게 낮춥니다.</p>
+<h3 id="한도-낭비를-절반으로-줄이는-agentsmd-및-세션-분리-before--after">한도 낭비를 절반으로 줄이는 <code>AGENTS.md</code> 및 세션 분리 Before / After</h3>
+<p>터미널 CLI에 프로젝트 구조와 테스트 명령을 알려 주지 않으면 에이전트가 매번 <code>node_modules</code>나 빌드 산출물까지 뒤지며 수만 토큰을 허비합니다. 루트에 표준 <strong><code>AGENTS.md</code></strong>(또는 <code>CLAUDE.md</code>)를 두고 검증 명령을 고정하면 턴당 토큰 소모를 40~60% 줄일 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E6EDF3">[Before — 규칙 파일 없이 모호하게 전체 수정을 시켜 5시간 한도가 30분 만에 소진되는 사례]</span></span>
+<span class="line"><span style="color:#E6EDF3">프롬프트: &quot;이 프로젝트 결제 버그 찾아서 고치고 전체 빌드랑 테스트 다 통과시켜 줘.&quot;</span></span>
+<span class="line"><span style="color:#E6EDF3">→ 결과: 에이전트가 dist/, .git/, lockfile까지 불필요하게 탐색하고 전체 E2E 테스트를</span></span>
+<span class="line"><span style="color:#E6EDF3">        반복 실행하며 15만 토큰 이상을 낭비</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">[After — 프로젝트 루트 AGENTS.md 고정 + 범위 지정 프롬프트]</span></span>
+<span class="line"><span style="color:#79C0FF;font-weight:bold"># AGENTS.md (Claude Code는 CLAUDE.md 또는 @AGENTS.md 임포트 활용)</span></span>
+<span class="line"><span style="color:#FFA657">-</span><span style="color:#E6EDF3"> Stack: TypeScript 5, Astro 7, Vitest</span></span>
+<span class="line"><span style="color:#FFA657">-</span><span style="color:#E6EDF3"> Ignore paths: dist/, node_modules/, .astro/, coverage/</span></span>
+<span class="line"><span style="color:#FFA657">-</span><span style="color:#E6EDF3"> Verify command: 수정 직후 </span><span style="color:#79C0FF">`npm run typecheck`</span><span style="color:#E6EDF3">와 관련 단일 테스트(</span><span style="color:#79C0FF">`npx vitest run &lt;file&gt;`</span><span style="color:#E6EDF3">)만 먼저 실행</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">프롬프트: &quot;src/lib/billing.ts의 부가세 반올림 오차만 수정해.</span></span>
+<span class="line"><span style="color:#E6EDF3">          AGENTS.md의 단일 테스트 명령으로 통과 확인 후 git diff 요약만 보여 줘.&quot;</span></span></code></pre>
+<p>MCP 서버까지 연결해 DB나 브라우저 테스트를 붙일 때는 <a href="/specnote/posts/2026-mcp-server-beginner-guide/">MCP(Model Context Protocol)란?</a> 가이드처럼 꼭 필요한 읽기·실행 도구만 최소 권한으로 등록해야 컨텍스트 비대화를 막을 수 있습니다.</p>
+<h3 id="실무에서-가장-자주-막히는-트러블슈팅-3가지">실무에서 가장 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>구형 <code>gemini</code> CLI를 업데이트했는데 개인 Google 계정 로그인이 계속 거부될 때:</strong> 2026년 6월 18일 이후 소비자 계정의 구형 Gemini CLI 서비스가 종료됐기 때문입니다. 개인 무료·AI Pro·Ultra 구독자라면 <code>Antigravity CLI(agy)</code>를 설치해 Google 계정으로 로그인하고, 기존 Gemini CLI 스크립트를 유지해야 할 때만 Google AI Studio에서 발급한 <code>GEMINI_API_KEY</code> 환경변수를 지정하세요.</li>
+<li><strong>Claude Code나 Codex CLI에서 몇 번 질문하지 않았는데 바로 한도 제한 메시지가 뜰 때:</strong> 웹 브라우저 창에서 돌리던 긴 리서치·문서 요약 대화와 같은 5시간 롤링 풀을 썼거나, 한 터미널 세션에서 <code>/clear</code> 없이 여러 기능을 연달아 작업했기 때문입니다. 기능 단위가 바뀔 때마다 <code>/clear</code>(또는 새 세션)로 컨텍스트 누적을 끊고, 단순 파일 검색은 하위 모델(<code>Haiku 5.5</code> · <code>GPT-6.2 Sol</code>)로 낮춰 호출하세요.</li>
+<li><strong>OpenCode에서 <code>CLAUDE.md</code>나 MCP 서버 설정이 바로 읽히지 않을 때:</strong> OpenCode는 프로젝트 루트의 <code>AGENTS.md</code>를 최우선으로 읽고 <code>CLAUDE.md</code>를 폴백으로 참조합니다. 팀원 간 Claude Code·Codex·OpenCode를 섞어 쓴다면 공통 규칙은 <code>AGENTS.md</code> 한 곳에 모으고 <code>CLAUDE.md</code>에서는 <code>@AGENTS.md</code>를 참조하게 통일한 뒤, 터미널에서 <code>opencode mcp list</code>로 서버 연결 상태를 점검하세요.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 14일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://code.claude.com/docs" target="_blank" rel="noopener noreferrer">Claude Code 공식 문서 (code.claude.com/docs)</a></li>
+<li><a href="https://claude.com/pricing" target="_blank" rel="noopener noreferrer">Anthropic Claude 공식 요금제 및 모델 안내 (claude.com/pricing)</a></li>
+<li><a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">OpenAI Codex CLI 공식 GitHub 저장소 (github.com/openai/codex)</a></li>
+<li><a href="https://openai.com/chatgpt/pricing" target="_blank" rel="noopener noreferrer">OpenAI 공식 요금제 및 구독 플랜 안내 (openai.com/chatgpt/pricing)</a></li>
+<li><a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">Google Antigravity 공식 사이트 및 CLI 안내 (antigravity.google)</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google Gemini Developer API 공식 가격표 (ai.google.dev/gemini-api/docs/pricing)</a></li>
+<li><a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode 공식 사이트 및 오픈소스 저장소 (opencode.ai)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Claude 무료 플랜($0)이나 Google AI Plus(월 7,500원)만으로도 Claude Code와 Antigravity CLI를 제한 없이 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 두 경우 모두 터미널 에이전트 주력 사용에는 큰 제한이 있습니다. Claude Code는 무료 플랜에서 로그인할 수 없어 최소 Claude Pro(월 $20) 이상이 필요하며, Antigravity CLI(agy)는 무료 계정에서도 실행되지만 주간 에이전트 한도와 기본 모델로 묶여 있어 본격적인 5시간 롤링 할당량을 쓰려면 Google AI Pro(월 29,000원) 이상으로 올려야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. 예전처럼 npm으로 설치한 구형 Gemini CLI에 개인 Google AI Pro 계정으로 바로 로그인해 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. Google은 2026년 6월 18일 부로 구형 Gemini CLI의 무료·개인·Google AI Pro/Ultra 계정 지원을 종료하고 개인 개발자를 Antigravity CLI(agy)로 이관했습니다. 기존 오픈소스 Gemini CLI를 계속 쓰려면 Google AI Studio의 유료·무료 GEMINI_API_KEY를 직접 연결하거나 Vertex AI·Gemini Code Assist 기업 계정을 연동해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Claude Code와 OpenAI Codex CLI를 쓰면 웹 브라우저에서 쓰는 채팅 한도까지 같이 줄어드나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">네, 두 서비스 모두 터미널 CLI와 웹·데스크톱 앱이 동일한 사용량 풀을 공유합니다. Claude Code에서 대규모 코드베이스를 탐색하면 웹 Claude 및 Claude in Chrome의 5시간·주간 한도가 함께 차감되며, Codex CLI 역시 ChatGPT 웹과 Work 할당량을 공유하므로 장시간 루프는 /clear 세션 정리나 별도 API 키 분리로 방어해야 합니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%BD%94%EB%94%A9CLI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI코딩CLI</a><a href="/specnote/tags/ClaudeCode/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#ClaudeCode</a><a href="/specnote/tags/CodexCLI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#CodexCLI</a><a href="/specnote/tags/AntigravityCLI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AntigravityCLI</a><a href="/specnote/tags/OpenCode/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#OpenCode</a><a href="/specnote/tags/%ED%84%B0%EB%AF%B8%EB%84%90%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#터미널에이전트</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-터미널-코딩-cli-동작-원리-왜-챗봇보다-한도가-빨리-닳는가" data-toc-link="1-터미널-코딩-cli-동작-원리-왜-챗봇보다-한도가-빨리-닳는가" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 터미널 코딩 CLI 동작 원리: 왜 챗봇보다 한도가 빨리 닳는가</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-코딩-cli-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-코딩-cli-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 코딩 CLI 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-claude-code-anthropic-공식-터미널-에이전트" data-toc-link="1-claude-code-anthropic-공식-터미널-에이전트" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. Claude Code (Anthropic 공식 터미널 에이전트)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-openai-codex-cli-apache-20--gpt-63-astra-탑재" data-toc-link="2-openai-codex-cli-apache-20--gpt-63-astra-탑재" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. OpenAI Codex CLI (Apache-2.0 · GPT-6.3 Astra 탑재)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-google-antigravity-cli-agy--gemini-cli" data-toc-link="3-google-antigravity-cli-agy--gemini-cli" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Google Antigravity CLI (agy) · Gemini CLI</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-opencode-anomalycoopencode--mit-오픈소스" data-toc-link="4-opencode-anomalycoopencode--mit-오픈소스" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. OpenCode (anomalyco/opencode · MIT 오픈소스)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발자-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발자-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발자 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-코딩-cli를-결제하지-마세요" data-toc-link="이럴-땐-유료-코딩-cli를-결제하지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 코딩 CLI를 결제하지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-link="4-월간-실비용-시뮬레이션과-실전-세팅--트러블슈팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 실전 세팅 · 트러블슈팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월간-터미널-개발-워크로드-월-20회-멀티파일-리팩토링--일-30회-테스트디버깅-실비용-비교" data-toc-link="월간-터미널-개발-워크로드-월-20회-멀티파일-리팩토링--일-30회-테스트디버깅-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월간 터미널 개발 워크로드 (월 20회 멀티파일 리팩토링 + 일 30회 테스트·디버깅) 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#한도-낭비를-절반으로-줄이는-agentsmd-및-세션-분리-before--after" data-toc-link="한도-낭비를-절반으로-줄이는-agentsmd-및-세션-분리-before--after" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">한도 낭비를 절반으로 줄이는 AGENTS.md 및 세션 분리 Before / After</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-link="실무에서-가장-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무에서 가장 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vibe-coding-pitfalls-and-prompts/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vibe-coding-pitfalls-and-prompts.svg" alt="AI 바이브 코딩 컨텍스트 오염 원리와 실전 디버깅 프롬프트 7종 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">6분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vibe-coding-pitfalls-and-prompts/">AI 바이브 코딩 에러 무한 루프 탈출법: 컨텍스트 오염 원리·Git 복구·실전 프롬프트 7종</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">바이브 코딩 중반부에 AI가 갑자기 코드를 망가뜨리는 이유(컨텍스트 오염·어텐션 분산 원리)부터 나쁜 vs 좋은 지시 비교, Git 10초 복구 명령, 배포 전 보안 점검 프롬프트 7종까지 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-25T00:00:00.000Z">2026년 11월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#바이브코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI프롬프트</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-coding-tools-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/ai-coding-tools-2026.svg" alt="2026년 AI 코딩 툴 4종 동작 원리와 개발 시나리오별 성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">8분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-coding-tools-guide/">2026 AI 코딩 툴 심층 비교: 원리·모델별 Cursor·Windsurf·Claude Code·Copilot</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">인라인 자동완성(FIM), RAG 멀티파일 편집, 자율 터미널 루프의 동작 원리 차이부터 Cursor, Windsurf, Claude Code, GitHub Copilot의 모델·한도·작업별 승자와 CLAUDE.md 세팅법까지 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-24T00:00:00.000Z">2026년 11월 24일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코딩</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Cursor</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-code-review-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-code-review-tools-comparison.svg" alt="2026년 12월 CodeRabbit, GitHub Copilot Code Review, Greptile, Qodo 요금제·아키텍처 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-code-review-tools-comparison/">2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-19T00:00:00.000Z">2026년 12월 19일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코드리뷰</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#CodeRabbit</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>
