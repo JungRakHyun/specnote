@@ -286,5 +286,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-vector-database-rag-comparison",
+    "title": "2026 벡터 DB·RAG 인프라 비교: Pinecone·Supabase·Qdrant·Weaviate",
+    "category": "dev-coding",
+    "tags": ["벡터DB", "RAG", "Pinecone", "Supabase", "pgvector", "Qdrant", "Weaviate"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

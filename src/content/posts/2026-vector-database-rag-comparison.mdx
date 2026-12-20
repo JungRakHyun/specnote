@@ -1,0 +1,196 @@
+---
+title: "2026 벡터 DB·RAG 인프라 비교: Pinecone·Supabase·Qdrant·Weaviate"
+description: "2026년 12월 기준 Pinecone, Supabase pgvector 0.8, Qdrant v1.20, Weaviate v1.41의 HNSW 메모리 원리, 양자화 압축, 무료 한도, 월간 RAG 실비용을 비교했습니다."
+pubDate: 2026-12-20
+updatedDate: 2026-12-20
+category: "dev-coding"
+tags: ["벡터DB","RAG","Pinecone","Supabase","pgvector","Qdrant","Weaviate"]
+cover: "/images/covers/2026-vector-database-rag-comparison.svg"
+coverAlt: "2026년 12월 Pinecone, Supabase pgvector, Qdrant, Weaviate 요금제·성능 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "1536차원 float32 벡터 100만 개의 순수 크기는 6.14GB이지만 HNSW 인덱스와 메타데이터까지 얹으면 RAM이 10~12GB 이상 필요해, 무료·저가 DB가 한계에 부딪히는 첫 관문이 됩니다."
+  - "쿼리량 변동이 크고 운영 인력이 없다면 Pinecone(Builder $20·Standard 최소 $50)이나 저장 차원 비례 과금인 Weaviate Flex(최소 $45)가 유리하고, 고트래픽 하이브리드 검색 단가는 TurboQuant 기반 Qdrant Cloud(월 $55~70~)가 낮습니다."
+  - "이미 PostgreSQL을 쓰는 팀은 Supabase Pro($25)에서 pgvector 0.8의 halfvec과 Iterative Scan만으로 100만 건 전후를 방어할 수 있지만, 수천만 건 이상에서는 컴퓨트 RAM 증설 비용이 전용 벡터 DB를 역전합니다."
+faqs:
+  - question: "Supabase Pro(월 $25) 플랜만 결제하면 추가 컴퓨트 업그레이드 없이 1536차원 벡터 100만 개를 HNSW 인덱스로 빠르게 검색할 수 있나요?"
+    answer: "아니요, 불가능합니다. Pro 플랜에 포함된 기본 Micro 컴퓨트(1GB RAM)로는 1536차원 float32 벡터 100만 개의 HNSW 인덱스(약 10GB 이상)를 메모리에 올릴 수 없어 디스크 스왑이 발생하고 지연 시간이 급증하므로, halfvec 압축이나 Large(8GB RAM, 월 $110) 이상 컴퓨트 증설이 필요합니다."
+  - question: "Weaviate Cloud의 무료 플랜은 예전처럼 14일이 지나면 클러스터와 데이터가 무조건 삭제되나요?"
+    answer: "아니요, 14일 고정 만료 정책은 폐지되어 현재는 영구 무료(Free Tier)로 전환되었습니다. 최대 10만 오브젝트와 1GB 메모리, 10GB 디스크를 기한 없이 쓸 수 있으며, 다만 7일 연속 비활성 시 일시 중지되고 30일 동안 완전히 접속하지 않으면 삭제됩니다."
+  - question: "Pinecone Serverless는 조회(Query) 트래픽이 적다면 저장 용량이 100GB여도 월 $50 미만으로 청구되나요?"
+    answer: "아니요, Standard 플랜은 실제 사용량이 $50보다 적어도 월 $50의 최소 약정 금액이 청구됩니다. 게다가 100GB 스토리지 요금만 약 $33/월이 먼저 잡히며, 월 $50 미만 소규모 운영은 10GB 한도의 정액제 Builder($20/월) 또는 2GB 무료 Starter($0) 구간에서만 가능합니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+1536차원 `float32` 임베딩 벡터 100만 개의 순수 데이터 크기는 약 6.14GB에 불과하지만, HNSW 그래프 인덱스와 원문 메타데이터를 얹는 순간 실제 필요한 RAM은 10~12GB를 훌쩍 넘습니다. 이 메모리 구조를 모른 채 무료 플랜이나 기본 DB 인스턴스로 RAG 서비스를 열었다가, 데이터가 수십만 건을 넘자마자 쿼리 지연이 3초를 넘기거나 컴퓨트 요금이 한 달에 수십만 원씩 뛰는 사례가 잦습니다.
+
+이 글에서는 **2026년 12월 20일 기준 Pinecone, Supabase(pgvector 0.8), Qdrant(v1.20), Weaviate(v1.41) 공식 요금표와 기술 문서**를 교차 검증해 HNSW·양자화 압축 원리, 최신 과금 구조, 워크로드별 월간 실비용 계산 공식과 최적화 설정까지 정리했습니다.
+
+## 1. 원리부터 짚기: 벡터 DB 비용은 왜 RAM과 양자화에서 갈리나
+
+관계형 DB가 정확한 문자열 일치와 B-Tree 인덱스를 디스크 위에서 읽는다면, RAG용 벡터 DB는 수천 차원의 좌표를 거리 계산(Cosine·Dot Product)으로 탐색해야 하므로 **인덱스가 메모리에 얼마나 올라가느냐**가 속도와 요금을 동시에 결정합니다.
+
+- **HNSW 인메모리 그래프와 스왑 절벽:** 현재 주류인 HNSW(Hierarchical Navigable Small World)는 벡터들을 다층 근접 그래프로 연결해 밀리초 단위로 유사 문서를 찾습니다. 문제는 그래프 탐색 중 무작위 메모리 접근이 계속 일어나기 때문에, 인덱스 크기가 가용 RAM을 초과해 디스크 I/O가 섞이는 순간 QPS(초당 처리량)가 10분의 1 이하로 곤두박질칩니다.
+- **양자화(Quantization) 압축의 3단계:** 메모리 벽을 넘기 위해 2026년형 벡터 DB는 정밀도를 단계적으로 낮춰 압축합니다. `float32`(4바이트)를 `float16`(halfvec)으로 줄이면 메모리가 50% 절감되고, 8-bit/4-bit 스칼라·회전 양자화(Qdrant TurboQuant · Weaviate RQ)는 4~8배를 아낍니다. 극단적으로 각 차원을 1비트(0/1)로 누르는 <strong>Binary Quantization(BQ)</strong>은 메모리를 32분의 1로 줄인 뒤, 상위 후보 100개만 원본 벡터로 다시 점수 매기는 2단계 리랭킹(Rescoring)으로 정확도를 98~99% 선까지 복구합니다.
+- **하이브리드 검색(Dense + BM25)과 필터링 함정:** 고유명사·에러 코드·법령 조항 번호는 의미 기반 Dense 벡터만으로 검색이 잘 빗나갑니다. 그래서 키워드 점수(BM25·Sparse)를 섞고 `WHERE` 조건으로 부서·권한을 거르는데, 필터 조건이 까다로울수록 일반 HNSW는 결과 개수가 모자라는 과다 필터링(Over-filtering)이 발생해 `Iterative Scan`이나 `ACORN` 같은 그래프 우회 탐색 알고리즘 지원 여부가 중요해집니다.
+
+<Callout type="warning" title="2026년 12월 벡터 DB 생태계 주요 변동 4가지">
+  <strong>1) Pinecone 서버리스 완전 전환 및 네임스페이스 단위 과금:</strong> 구형 포드(Pod) 요금제는 레거시 계정 전용으로 축소됐고, 신규 계정은 월 $20 정액 <strong>Builder</strong>와 최소 $50 약정 <strong>Standard</strong>(1M Read Units $16 · 1M Write Units $4 · 스토리지 약 $0.33/GB) 체계로 통합됐습니다. Read Units는 전체 인덱스가 아니라 조회한 네임스페이스 크기(1GB당 1 RU, 최소 0.25 RU)에 비례해 차감됩니다.<br />
+  <strong>2) Supabase pgvector 0.8.x의 Iterative Scan과 확장 제약:</strong> <code>pgvector 0.8</code> 도입으로 <code>hnsw.iterative_scan</code>과 <code>halfvec</code>(최대 4,000차원)이 기본 지원돼 <code>WHERE</code> 필터링 손실이 크게 줄었습니다. 다만 Supabase 관리형 환경은 Timescale의 디스크 기반 확장(<code>pgvectorscale</code>/DiskANN)을 공식 문서상 기본 제공하지 않으므로 대규모 데이터는 RAM 관리가 핵심입니다.<br />
+  <strong>3) Qdrant v1.20(2026년 10월) BM25·TurboQuant 도입:</strong> v1.19~v1.20을 거치며 별도 Sparse 벡터 모델 없이 페이로드 텍스트에 직접 BM25 점수를 매기는 기능과 4·8·16비트 <strong>TurboQuant</strong>(<code>turbo4</code>·<code>turbo8</code>·<code>turbo16</code>)가 추가돼 같은 2GB RAM 노드에 담는 벡터 수가 4~8배 늘었습니다.<br />
+  <strong>4) Weaviate v1.41(2026년 11~12월)과 영구 무료 전환:</strong> 기존 14일 만료 Sandbox를 없애고 10만 오브젝트·1GB RAM 영구 무료 티어를 열었습니다. 또한 v1.38에서 디스크 기반 <strong>HFresh</strong> 인덱스와 내장 <strong>MCP 서버</strong>(<code>/v1/mcp</code>)가 정식(GA) 출시됐고, v1.40~1.41에서 4-bit 회전 양자화(RQ)와 다중 팀 격리용 Namespaces(Preview)가 붙었습니다.
+</Callout>
+
+## 2. 2026년 12월 벡터 DB 4종 정밀 비교
+
+네 플랫폼의 최신 엔진 버전, 과금 기준, 무료 한도, 하이브리드·양자화 지원, 실무 제약을 5개 항목으로 정리했습니다. *(※ 2026년 12월 18일 서울외국환중개 매매기준율 1,349.90원/달러 기준)*
+
+| 서비스 (최신 버전) | 과금 기준 · 구조 | 유료 시작 가격 (USD) | 무료 티어 한도 · 유지 조건 | 핵심 강점 · 주의할 제약 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pinecone**<br />(Serverless · Sparse V3) | **RU · WU · 스토리지**<br />네임스페이스 크기 연동 | Builder **$20/월** (10GB)<br />Standard **$50/월~** (최소)<br />*(1M RU $16 · 1M WU $4)* | Starter **$0** (2GB · 5인덱스)<br />월 **1M RU · 2M WU**<br />*(단일 리전 제한)* | **인프라 운영 0 (Zero-ops)**<br />BM25/SPLADE · Assistant 통합<br />**큰 네임스페이스 스캔 시 RU 급증** |
+| **Supabase**<br />(`pgvector` 0.8.x) | **인스턴스 RAM · 디스크**<br />Postgres 컴퓨트 시간제 | Pro **$25/월** (8GB 디스크)<br />*($10 크레딧으로 Micro 포함)*<br />Small $15 · Large **$110** | Free **$0** (500MB DB)<br />Nano ≤0.5GB RAM<br />**1주 미사용 시 자동 중지** | **SQL 조인 · RLS 권한 통합**<br />`halfvec` 4,000차원 · Iterative Scan<br />**RAM 초과 시 디스크 스왑 급락** |
+| **Qdrant Cloud**<br />(엔진 v1.20 · Apache-2.0) | **클러스터 RAM · vCPU · 디스크**<br />쿼리 수 무제한 시간제 | Standard 시간당 종량제<br />2GB RAM / 1 vCPU 기준<br />**약 $55 ~ $70/월** | Free **$0 영구** (1노드)<br />1GB RAM · 0.5 vCPU · 4GB<br />**1주 비활성 중지 · 4주 삭제** | **Rust 초고속 + TurboQuant**<br />페이로드 직접 BM25 · ACORN<br />**고가용성 Multi-AZ 시 비용 상승** |
+| **Weaviate Cloud**<br />(엔진 v1.41 · BSD-3) | **저장 벡터 차원 수 + 스토리지**<br />(1M 차원당 $0.00465~) | Flex **$45/월 최소**<br />(99.5% HA · 7일 백업)<br />Premium **$400/월~** (연간) | Free **$0 영구** (10만 건)<br />1GB RAM · 10GB 디스크<br />**7일 비활성 중지 · 30일 삭제** | **HFresh 디스크 인덱스 · 내장 MCP**<br />4-bit RQ · Query Agent 통합<br />**고차원(3072) 다수 저장 시 비쌈** |
+
+### 1. Pinecone (운영 공수 제로 · 서버리스 스케일)
+
+인프라 노드 크기나 샤드 분할을 직접 신경 쓰지 않고 API 키 하나로 수억 건까지 확장할 수 있는 대표 서버리스 벡터 DB입니다. 문서 파싱부터 청킹·리랭킹까지 한 번에 묶은 Pinecone Assistant와 자체 임베딩·Sparse V3(BM25/SPLADE) 모델까지 호스팅해 줍니다.
+
+- **핵심 강점:** 트래픽이 0일 때는 컴퓨트 서버를 띄워 둘 필요가 없고, 2026년 들어 `pinecone-sparse-english-v0`와 MaxScore 기반 희소 인덱스(Sparse V3)가 고도화돼 Dense+Sparse 하이브리드 검색 속도가 빠릅니다. Enterprise(월 $500~)에서는 AWS·GCP·Azure 고객 계정 내부 VPC에 직접 띄우는 BYOC(Bring Your Own Cloud)도 지원합니다.
+- **비용 감각:** 입문용 Builder($20/월, 약 2.7만 원)는 10GB까지 초과 요금 걱정 없이 막아 주며, 상용 Standard($50/월 최소 약정, 약 6.7만 원)는 스토리지 GB당 약 $0.33, 100만 쓰기 유닛(WU)당 $4, 100만 읽기 유닛(RU)당 $16가 적용됩니다. 기본 이그레스(Egress) 100GB 초과분은 GB당 $0.10입니다.
+- **주의할 제약:** RU가 <strong>조회 대상 네임스페이스 용량(1GB당 1 RU)</strong>에 비례하므로, 20GB짜리 단일 네임스페이스에 모든 문서를 몰아넣고 필터 없이 쿼리를 날리면 호출 1건당 RU가 20배로 뜁니다.
+
+### 2. Supabase pgvector (기존 SQL·권한 통합 · 초기 개발 최적화)
+
+별도 벡터 DB를 추가하지 않고 기존 PostgreSQL 데이터베이스 안에 `pgvector 0.8` 확장을 켜서 유저 테이블, 권한(Row-Level Security), 문서 원문과 임베딩을 한 트랜잭션으로 묶는 방식입니다.
+
+- **핵심 강점:** 애플리케이션 DB와 벡터가 분리되지 않아 데이터 삭제·수정 시 동기화 누락이 발생하지 않습니다. `halfvec` 타입을 쓰면 `vector`(최대 2,000차원)의 한계를 넘어 3,072차원 임베딩 모델까지 인덱싱(최대 4,000차원)할 수 있고, `pgvector 0.8`의 반복 스캔 덕분에 좁은 `WHERE` 조건에서도 상위 K개 결과가 텅 비는 문제를 막습니다.
+- **비용 감각:** Pro 플랜(월 $25, 약 3.4만 원)에는 $10 컴퓨트 크레딧이 들어 있어 Micro(1GB RAM)가 추가 비용 없이 포함됩니다. 다만 벡터 인덱스가 2GB를 넘기면 Small($15)·Medium(4GB RAM, $60)·Large(8GB RAM, $110)로 컴퓨트를 올려야 하며, 8GB 초과 디스크는 GB당 $0.125/월입니다.
+- **주의할 제약:** 원문 문서 파싱으로 청크 수가 수백만 개를 돌파하면 HNSW 인덱스 유지를 위한 RAM 증설 비용이 가파르게 올라갑니다. 앞단 파싱에서 불필요한 표지·중복 청크를 걸러내는 전략은 [2026 한국어 AI 문서 파싱·OCR 비교](/posts/2026-ai-document-parsing-ocr-comparison/)를 먼저 적용해 두는 편이 유리합니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Qdrant (초고속 Rust · 쿼리 수 무제한 · 고밀도 필터링)
+
+C++이나 Python 래퍼가 아닌 Rust로 바닥부터 설계돼 메모리 오버헤드가 낮고, 메타데이터 필터 조건이 붙은 벡터 검색에서 성능 저하가 가장 적은 전용 엔진입니다.
+
+- **핵심 강점:** 2026년 10월 나온 v1.20에서 페이로드 텍스트에 직접 BM25 점수를 매기는 기능과 소스 코드 식별자 분리 토크나이저가 들어가 별도 Sparse 벡터 생성 파이프라인을 걷어낼 수 있게 됐습니다. v1.19~1.20의 4·8·16비트 **TurboQuant**와 `mmap` 기반 디스크 오프로딩, 다중 테넌트 승격(Tiered Multitenancy)까지 Apache-2.0 오픈소스 본체와 클라우드가 기능 차이 없이 동일합니다.
+- **비용 감각:** 쿼리 횟수나 읽기 유닛(RU) 과금이 전혀 없고 순수 클러스터 자원(RAM·vCPU·디스크) 시간제로만 청구됩니다. 2GB RAM·1 vCPU 단일 노드 기준 월 약 $55~$70(약 7.4만~9.4만 원) 선이며, 1GB RAM 무료 클러스터도 기한 제한 없이 유지됩니다.
+- **주의할 제약:** 클라우드 콘솔 계산기로 리전과 디스크를 직접 정해야 하고, 99.5% 가용성 확보나 Multi-AZ 복제를 켜면 노드 자원이 배수로 늘어나 초기 100만 건 미만 소규모 트래픽에서는 Pinecone Builder($20)보다 기본료가 높습니다.
+
+### 4. Weaviate (차원 수 기반 과금 · 디스크 HFresh · 내장 MCP)
+
+객체 스키마와 벡터를 함께 저장하며 하이브리드 검색(BM25F + Vector)과 에이전트 연동 기능을 가장 빠르게 제품화하고 있는 벡터 DB입니다.
+
+- **핵심 강점:** 2026년 v1.38에서 정식 출시된 **HFresh** 인덱스는 수억~수십억 건 규모에서도 중심점(Centroid)만 RAM에 두고 본체 포스팅은 디스크 LSM 스토어에 보관해 메모리 비용을 크게 낮춥니다. 같은 버전에서 `/v1/mcp` 서버 엔드포인트가 GA로 열려 Claude Code나 Cursor 같은 IDE 에이전트가 별도 글루 코드 없이 스키마 조회와 검색을 수행하며, v1.40의 4-bit 회전 양자화(RQ)와 v1.41의 Namespaces 격리까지 갖췄습니다.
+- **비용 감각:** Flex 플랜(월 $45 최소, 약 6.1만 원)은 99.5% SLA 고가용성과 7일 백업을 기본 포함하고, 저장된 **100만 벡터 차원당 $0.00465/월**(스토리지 $0.12/GiB, 백업 $0.03036/GiB)씩 올라갑니다. 쿼리 횟수 과금은 따로 없지만, 내장 Weaviate Query Agent는 월 1,000건 무료 후 $30(4,000건) 플랜이 별도입니다.
+- **주의할 제약:** 저장된 **총 차원 수**에 비례해 청구되므로 384차원 대신 3,072차원 임베딩 모델을 그대로 넣으면 같은 문서 수에서도 차원 요금이 정확히 8배로 불어납니다.
+
+## 3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+벡터 DB 선택은 <strong>“현재 보유한 백엔드 스택, 테넌트(고객사) 분리 구조, 그리고 월간 쿼리량 대 데이터 크기 비율”</strong>로 갈립니다.
+
+1. **초기 MVP · 기존 Supabase/PostgreSQL 풀스택 팀 (문서 100만 청크 이하) → Supabase `pgvector 0.8`**
+   사용자 인증(RLS)과 문서 메타데이터 조인을 SQL 한 번으로 끝낼 수 있어 백엔드 코드량이 절반 이하로 줄어듭니다. `halfvec(1536)`만 써도 Medium~Large 인스턴스에서 수십만~100만 건을 무리 없이 소화합니다.
+2. **인프라 관리 인력 없이 스파이크성 AI 에이전트 트래픽을 받는 스타트업 → Pinecone (Builder 또는 Standard)**
+   네임스페이스를 고객사·프로젝트 ID 단위로 잘게 쪼갤 수 있다면 쿼리당 0.25~1 RU만 쓰므로, 서버 용량 산정이나 인덱스 리빌딩 없이 안정적으로 확장할 수 있습니다.
+3. **고빈도 사내 검색·코드 검색·실시간 필터링이 잦은 서비스 → Qdrant Cloud 또는 셀프호스팅**
+   유저가 검색창에 타자를 칠 때마다 쿼리가 쏟아져도 추가 RU 요금이 붙지 않으며, Rust 엔진과 TurboQuant 덕분에 같은 RAM 비용 대비 처리량(QPS)이 가장 높습니다.
+4. **대용량 멀티테넌트 SaaS · MCP 기반 에이전트 연동·디스크 절감 중시 → Weaviate Cloud (Flex)**
+   테넌트가 수백 개로 늘어도 HFresh 디스크 인덱스와 4-bit RQ로 메모리 폭발을 막을 수 있고, Query Agent나 `/v1/mcp` 서버를 곧바로 물려 개발 일정을 당길 수 있습니다.
+5. **보안상 외부 클라우드 반출이 금지된 폐쇄망 · 극한 비용 절감 → Docker 기반 Qdrant OSS (또는 로컬 Ollama 임베딩 조합)**
+   Apache-2.0 라이선스 제한 없이 사내 서버에 컨테이너 한 줄로 띄울 수 있으며, 로컬 LLM과 임베딩 서버 구성은 [2026 로컬 LLM 구성 완벽 가이드](/posts/2026-local-llm-ollama-setup-guide/)를 참고해 완전한 온프레미스 RAG를 구축할 수 있습니다.
+
+### 이럴 땐 전용 벡터 DB를 도입하지 마세요
+
+- **사내 문서나 FAQ가 1만 청크(약 50MB) 미만인 경우:** 1만 개 수준은 HNSW 그래프나 전용 클라우드 없이도 PostgreSQL 순차 스캔 또는 파일 기반 SQLite(`sqlite-vec`)만으로 20ms 이내에 끝납니다. 월 $45~$50 최소 약정 비용을 낼 이유가 없습니다.
+- **“원문 파싱과 청킹이 엉성해서 RAG 답변이 틀린다”며 벡터 DB만 바꾸려는 경우:** 표 헤더가 찢어지거나 다단 문장 순서가 뒤섞인 청크는 어떤 벡터 DB에 넣어도 오답을 내놓습니다. DB 교체보다 파서·청킹 전략과 [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)의 프롬프트 캐싱·리랭커 조합을 먼저 점검해야 합니다.
+- **대부분의 조회가 정확한 키워드·상품 코드·날짜 필터이고 시맨틱 검색 비중이 10% 미만인 경우:** 의미 유사도보다 정확한 조건 검색이 주력이라면 Elasticsearch/OpenSearch나 Postgres 전문 검색(`tsvector` + BM25)이 훨씬 싸고 정확합니다.
+
+## 4. 메모리 계산 공식과 월간 실비용 시뮬레이션 · 세팅
+
+### 내 RAG 데이터는 RAM을 얼마나 먹을까? (직접 계산 공식)
+
+OpenAI·Cohere 등에서 흔히 쓰는 **1536차원 `float32` 벡터** 1개의 크기는 `1536 × 4 bytes = 6,144 bytes(약 6KB)`입니다. 100만 개를 쌓으면 순수 벡터만 **약 6.14GB**이며, 여기에 HNSW 그래프 링크(보통 `m=16` 기준 약 1.3~1.6배)와 메타데이터·OS 여유분을 더하면 **원본 기준 약 10~12GB RAM**이 필요합니다.
+
+반면 `halfvec`(`float16`, 2바이트)을 쓰면 벡터 본체가 **3.07GB**, 4-bit 양자화는 **768MB**, 1-bit Binary Quantization은 <strong>192MB(32분의 1)</strong>까지 줄어듭니다.
+
+### 시나리오별 월간 실비용 비교 (100만 건 vs 1,000만 건)
+
+모든 시나리오는 <strong>1536차원 임베딩 + 메타데이터 포함(원본 인덱스 약 8~10GB / 100만 건 기준)</strong>을 가정한 월간 예상 청구액입니다. *(※ 2026년 12월 18일 매매기준율 1,349.90원/달러 기준, VAT·별도 임베딩 API 비용 제외)*
+
+| 서비스 (적용 구성) | 시나리오 A: 100만 벡터 · 월 100만 쿼리 | 시나리오 B: 1,000만 벡터 · 월 500만 쿼리 | 비용 급등 트리거 · 절감 포인트 |
+| :--- | :--- | :--- | :--- |
+| **Pinecone**<br />(Standard 최소 $50) | 파티션(1GB NS) 조회 기준:<br />1M RU($16) + 8GB($2.6) → **최소 $50/월** (약 6.7만 원) | 파티션 1GB 조회: 5M RU($80) + 80GB($26.4) ≈ **$107/월**<br />**단일 80GB NS 전체 스캔 시 수천 달러 급등** | **네임스페이스 분리 여부가 생명**<br />10GB 이내 소형은 Builder $20 정액 |
+| **Supabase**<br />(Pro $25 + 컴퓨트) | `halfvec` 압축 시 Medium(4GB, $60) 또는 Large(8GB, $110)<br />순증 합계 **약 $75~$125/월** (약 10.1~16.9만 원) | HNSW 인메모리 유지 시 2XL~4XL(32~64GB RAM) 필요<br />**약 $435~$985/월** (약 59~133만 원) | **1,000만 건↑은 HNSW RAM 한계**<br />BQ 2단계 리랭킹 없인 비용 폭증 |
+| **Qdrant Cloud**<br />(Standard 시간제) | `turbo8`/BQ 적용 시 2~4GB RAM 노드 1대<br />**약 $55~$110/월** (약 7.4~14.8만 원) | `turbo4`/BQ + 디스크 `mmap` 활용 시 8~16GB RAM 노드<br />**약 $220~$420/월** (약 30~57만 원) | **월 쿼리 100만→5,000만 늘어도 0원 추가**<br />Multi-AZ 고가용성 구성 시 2~3배 |
+| **Weaviate Cloud**<br />(Flex 최소 $45) | 1,536M 차원($7.14) + 스토리지·백업<br />최소 약정 **$45/월** (약 6.1만 원) | 15,360M 차원($71.42) + 80GB 스토리지($9.6+)<br />**약 $85~$150/월*** (약 11.5~20.2만 원) | **3,072차원 사용 시 차원 요금 2배**<br />*복제본(HA)·메모리 프로파일 따라 가산 |
+
+표에서 드러나듯 **100만 건 이하 초기 프로덕션**에서는 <strong>Weaviate Flex($45)나 Pinecone Standard($50)</strong>가 예산 예측과 운영 부담 면에서 가장 깔끔합니다. 반면 **쿼리량이 수천만 건으로 치솟거나 1,000만 벡터를 넘기는 구간**에서는 Supabase의 단순 `vector` HNSW가 RAM 비용 때문에 급격히 불리해지며, <strong>Qdrant Cloud(TurboQuant + 쿼리 무제한)나 Weaviate HFresh·4-bit RQ</strong>로 넘어가야 월 비용을 50% 이상 방어할 수 있습니다.
+
+### Supabase pgvector RAM 절감 및 필터 누락 해결 Before / After
+
+`pgvector`에서 가장 흔한 실수는 기본 `vector(1536)`을 그대로 인덱싱해 RAM을 2배로 낭비하고, `WHERE` 필터 조건 때문에 결과 10개 중 2개만 반환되는 현상을 방치하는 것입니다.
+
+```sql
+-- [Before — float32 그대로 저장 + 일반 HNSW (RAM 2배 소모 · 필터링 시 결과 누락)]
+CREATE TABLE docs_bad (
+  id bigserial PRIMARY KEY,
+  tenant_id int,
+  embedding vector(1536)
+);
+CREATE INDEX ON docs_bad USING hnsw (embedding vector_cosine_ops);
+
+-- [After — pgvector 0.8 halfvec(50% 절감) + Binary Quantization + Iterative Scan]
+CREATE TABLE docs_opt (
+  id bigserial PRIMARY KEY,
+  tenant_id int,
+  embedding halfvec(1536)
+);
+
+-- 1) 1비트 양자화 인덱스(메모리 1/32)로 1차 후보군을 초고속 추출
+CREATE INDEX docs_bq_idx ON docs_opt
+USING hnsw ((binary_quantize(embedding)::bit(1536)) bit_hamming_ops);
+
+-- 2) 필터 조건(WHERE tenant_id = 42) 누락 방지를 위한 반복 스캔 활성화
+SET hnsw.iterative_scan = relaxed_order;
+
+-- 3) 1차 50개를 비트로 추린 뒤 halfvec 원거리로 최종 5개 정밀 리랭킹
+WITH candidates AS (
+  SELECT id, embedding
+  FROM docs_opt
+  WHERE tenant_id = 42
+  ORDER BY binary_quantize(embedding)::bit(1536) <~> binary_quantize($1::halfvec)::bit(1536)
+  LIMIT 50
+)
+SELECT id
+FROM candidates
+ORDER BY embedding <=> $1::halfvec
+LIMIT 5;
+```
+
+### 실무 도입 시 자주 막히는 트러블슈팅 3가지
+
+1. **Supabase에서 `pgvector` HNSW 인덱스 생성 중 타임아웃이나 메모리 부족 에러가 날 때:**
+   대시보드 SQL 에디터는 기본 문장 타임아웃이 짧아 수십만 행 인덱싱 중 끊깁니다. `SET maintenance_work_mem = '512MB';`와 `SET statement_timeout = 0;`을 세션에 먼저 선언한 뒤 `CREATE INDEX CONCURRENTLY`로 생성하고, 반드시 `halfvec` 타입부터 적용하세요.
+2. **Pinecone Serverless에서 테스트 때는 0원이었는데 실서비스 직후 Read Units 요금이 폭등했을 때:**
+   모든 사용자 문서를 `default` 단일 네임스페이스에 밀어 넣고 `filter: { user_id }`로 걸러 내면, Pinecone은 네임스페이스 전체 크기를 기준으로 RU를 계산합니다. 고객·팀·문서군 단위로 `namespace`를 분리해 조회 범위를 1GB 이하로 쪼개야 쿼리당 0.25~1 RU 수준으로 내려옵니다.
+3. **시맨틱 검색을 붙였는데 고객이 정확한 모델명(`RTX 5090`)이나 사규 조항(`제14조 2항`)을 물으면 엉뚱한 문서를 가져올 때:**
+   Dense 임베딩만으로는 고유 문자열 매칭력이 떨어집니다. Qdrant v1.20의 페이로드 직접 BM25 스코어링, Weaviate의 `hybrid(alpha=0.5)` 검색, Pinecone의 Sparse V3 인덱스를 반드시 병행하고, 최종 상위 20개 결과를 리랭커(Reranker)로 한 번 더 정렬해 LLM에 넘기세요.
+
+*(확인 기준 날짜: 2026년 12월 20일)*
+
+## 참고 출처
+
+- [Pinecone 공식 요금제 및 서버리스 RU/WU 가이드 (pinecone.io/pricing)](https://www.pinecone.io/pricing/)
+- [Pinecone 서버리스 비용 산정 공식 문서 (docs.pinecone.io)](https://docs.pinecone.io/guides/organizations/understand-cost)
+- [Supabase 공식 요금제 및 컴퓨트 애드온 안내 (supabase.com/pricing)](https://supabase.com/pricing)
+- [Supabase pgvector · HNSW · halfvec 공식 문서 (supabase.com/docs)](https://supabase.com/docs/guides/ai/vector-indexes/hnsw-indexes)
+- [Qdrant Cloud 공식 요금제 및 티어 안내 (qdrant.tech/pricing)](https://qdrant.tech/pricing/)
+- [Qdrant 공식 엔진 릴리스 및 변경 로그 (github.com/qdrant/qdrant/releases)](https://github.com/qdrant/qdrant/releases)
+- [Weaviate Cloud 공식 요금제 · Flex 계산기 (weaviate.io/pricing)](https://weaviate.io/pricing)
+- [Weaviate 공식 릴리스 노트 · v1.41까지 전체 이력 (docs.weaviate.io)](https://docs.weaviate.io/weaviate/release-notes)
