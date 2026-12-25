@@ -1,0 +1,194 @@
+---
+title: "2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone"
+description: "2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다."
+pubDate: 2026-12-25
+updatedDate: 2026-12-25
+category: "dev-coding"
+tags: ["LLM옵저버빌리티","LLMEval","LangSmith","Langfuse","Braintrust","Helicone","OpenTelemetry"]
+cover: "/images/covers/2026-llm-observability-eval-comparison.svg"
+coverAlt: "2026년 12월 LangSmith, Langfuse v4, Braintrust, Helicone 아키텍처·과금·평가 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "똑같은 에이전트 호출 10만 건을 기록해도 과금 단위가 트레이스(LangSmith)·유닛(Langfuse)·데이터 용량 GB(Braintrust)·요청 수(Helicone)로 달라 월 청구액이 5배 이상 벌어집니다."
+  - "Langfuse v4는 2026년 11월 v3 레거시 종료와 함께 ClickHouse 와이드 테이블·OTLP 네이티브 수집으로 전환됐고, LangSmith는 좌석비($39/인)에 14일 초과 장기 보관(+$2.50/1천 건) 과금이 별도로 붙습니다."
+  - "프롬프트·에이전트 팀 협업과 셀프호스팅은 Langfuse, CI/CD 회귀 평가(Eval) 게이트는 Braintrust, 코드 수정 없이 캐싱·비용 추적만 빠르게 붙이려면 Helicone AI Gateway가 유리합니다."
+faqs:
+  - question: "LangSmith Plus(월 $39/좌석) 구독만으로 개발자 5명 팀의 에이전트 트레이스 10만 건을 180일 동안 보관할 수 있나요?"
+    answer: "아니요, 불가능합니다. Plus 플랜은 좌석당 월 $39(5명 $195)에 조직 전체 기본 1만 트레이스(14일 보관)만 포함되므로, 나머지 9만 건 초과 요금(1천 건당 $5.00, 약 $450)과 180일 장기 보관 추가 요금(1천 건당 +$2.50, 약 $225)이 더해져 월 청구액이 약 $870까지 뜁니다."
+  - question: "Langfuse 오픈소스(MIT)를 사내 서버에 셀프호스팅하면 클라우드 Pro 플랜(월 $199)의 기능도 추가 비용 없이 쓸 수 있나요?"
+    answer: "네, 핵심 기능 대부분은 무료로 쓸 수 있습니다. 트레이싱, 프롬프트 관리, 데이터셋, LLM-as-a-Judge 평가, 플레이그라운드는 MIT 라이선스 본체에 포함돼 무료로 구축 가능하지만, ClickHouse·PostgreSQL·Redis·S3를 직접 운영해야 하며 기업용 SSO·SCIM·감사 로그는 별도 엔터프라이즈 라이선스가 필요합니다."
+  - question: "Helicone AI Gateway를 통해 OpenAI나 Anthropic 모델을 호출하면 API 토큰 요금에 중개 수수료가 붙나요?"
+    answer: "아니요, 토큰 요금 마크업은 0%입니다. 모델 호출 토큰 비용은 공급사 원가 그대로(결제 대행 수수료 별도) 통과 과금되며, Helicone에는 플랜 구독료(Pro 월 $79 기본 1만 요청 포함)와 초과 요청·저장 용량 기반의 플랫폼 사용료만 별도로 청구됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+멀티스텝 AI 에이전트 1건을 실행하면 내부적으로 검색(RAG), 도구 호출, 리랭킹, 최종 답변까지 8~15개의 하위 스팬(Span)이 꼬리를 물고 생성됩니다. 이 구조를 모른 채 무료 티어나 월 30달러대 관측 도구를 붙였다가, 프로덕션 트래픽이 열리자마자 트레이스 수·장기 보관·페이로드 GB 초과 과금으로 <strong>한 달 청구액이 수십만 원에서 백만 원대까지 치솟는 사례</strong>가 잦습니다.
+
+이 글에서는 **2026년 12월 25일 기준 LangSmith, Langfuse v4, Braintrust, Helicone 공식 요금표와 기술 문서**를 교차 검증해 수집 아키텍처 원리, 과금 단위 함정, 사용자 유형별 선택 기준, 월간 실비용 계산과 샘플링 설정 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 기존 APM과 다른 LLM 옵저버빌리티 구조
+
+Datadog이나 Sentry 같은 기존 서버 APM은 HTTP 상태 코드 `200 OK`와 응답 지연(ms)만 확인하면 제 역할을 다합니다. 반면 LLM 서비스는 응답이 0.8초 만에 `200 OK`로 떨어져도 <strong>사실과 다른 환각(Hallucination)을 내뱉거나, 컨텍스트 캐시를 태우지 못해 토큰 비용을 3배씩 낭비</strong>하기 때문에 완전히 다른 계측 구조가 필요합니다.
+
+- **트레이스(Trace) · 스팬(Span) · 유닛(Unit)의 계층:** 사용자 질문 1건의 시작부터 끝까지가 1개의 트레이스이고, 그 안의 임베딩·벡터 검색·프롬프트 조합·LLM 추론 한 단계 한 단계가 스팬(Langfuse에서는 Observation)입니다. LangSmith는 **트레이스 건수**, Langfuse는 **유닛 합계(트레이스 + 스팬 + 점수)**, Braintrust는 <strong>처리 데이터 용량(GB)</strong>으로 청구하므로, 스팬이 10개 달린 에이전트나 RAG 원문이 20KB씩 실리는 앱에서는 과금 체감이 극단적으로 달라집니다.
+- **SDK/OpenTelemetry 수집 vs 리버스 프록시(AI Gateway):** LangSmith·Langfuse·Braintrust는 애플리케이션 코드나 OpenTelemetry(OTel) `gen_ai.*` 시맨틱 컨벤션으로 텔레메트리를 비동기 전송해 에이전트 내부 루프까지 세밀하게 추적합니다. 반대로 Helicone은 OpenAI·Anthropic 요청의 Base URL만 엣지 프록시로 돌리는 방식이라 코드 수정이 거의 없지만, LLM 호출 바깥의 벡터 DB 검색 단계까지 묶으려면 별도 로깅 헤더를 붙여야 합니다.
+- **온라인·오프라인 평가(Eval) 루프:** 좋은 관측 도구는 로그 저장에서 멈추지 않고, 프로덕션 실패 케이스를 클릭 한 번으로 회귀 테스트 데이터셋에 편입한 뒤 GitHub Actions 배포 게이트에서 LLM-as-a-Judge와 코드 기반 스코어러로 품질 하락을 차단합니다.
+
+<Callout type="warning" title="2026년 하반기 LLM 옵저버빌리티 생태계 4대 핵심 변화">
+  <strong>1) Langfuse v4 전환 및 v3 클라우드 공식 종료 (2026년 11월 16일):</strong> Langfuse 클라우드는 2026년 11월 16일 구형 v3 배치 수집 엔드포인트를 종료하고, 조인(Join) 없는 와이드 불변 테이블 기반 <strong>ClickHouse v4 + OTLP 네이티브 수집</strong>(<code>x-langfuse-ingestion-version: 4</code>)으로 일원화됐습니다. Python v5·JS v6 SDK는 OTel 스팬 프로세서 위에서 동작하며, 프롬프트와 함께 에이전트 <strong>스킬(Skill) 버전 관리</strong>(Beta)도 붙었습니다.<br />
+  <strong>2) LangSmith OTel 통합과 장기 보관(Extended Retention) 과금 함정:</strong> 엔드투엔드 OTLP(<code>/otel</code>) 수집과 <code>evaluate(ctx)</code> 샌드박스 평가, 주간 약 1,000건 샘플링 기반 Insights Agent가 고도화됐습니다. 다만 기본 14일 보관을 넘기는 180~400일 장기 보관에는 1천 트레이스당 <strong>+$2.50</strong>(기본 $5.00 + 연장 $2.50 = $7.50)이 추가되며, 자동 평가 규칙을 잘못 걸면 트레이스가 의도치 않게 장기 보관 티어로 넘어갑니다.<br />
+  <strong>3) Braintrust Brainstore(Nitro)와 Loop 크레딧 체계:</strong> 자체 AI 전용 DB인 <strong>Brainstore</strong>가 깊은 에이전트 트리와 전문 검색을 수초 안에 처리하며, 실패 트레이스를 데이터셋과 스코어러로 자동 변환해 주는 AI 어시스턴트 <strong>Loop</strong>가 핵심 무기입니다. 전 플랜 좌석(Seat) 제한이 없는 대신, Loop와 내장 AI 기능은 월간 크레딧(Starter 10 · Pro 100)을 소모합니다.<br />
+  <strong>4) Helicone AI Gateway 0% 마크업과 Pro 기본 1만 건 주의:</strong> Cloudflare Workers 엣지 프록시를 통과하는 모델 토큰 비용은 0% 마크업으로 원가 통과 과금됩니다. 단, <strong>Pro(월 $79) 플랜도 기본 포함 요청은 Free(Hobby)와 동일한 월 1만 건</strong>이며 초과분부터 사용량 종량제가 붙는다는 점을 계산기에 미리 반영해야 합니다.
+</Callout>
+
+## 2. 2026년 12월 LLM 옵저버빌리티 4종 정밀 비교
+
+네 플랫폼의 2026년 12월 기준 수집 아키텍처, 과금 단위, 유료 시작 요금, 무료 한도, 핵심 강점과 제약을 5개 항목으로 정리했습니다. *(※ 2026년 12월 24일 서울외국환중개 매매기준율 약 1,337원/달러 기준 환산)*
+
+| 서비스 (최신 기반) | 수집 구조 · DB 엔진 | 과금 기준 · 유료 시작가 (USD) | 무료 티어 한도 · 보관 기간 | 핵심 강점 · 주의할 제약 |
+| :--- | :--- | :--- | :--- | :--- |
+| **LangSmith**<br />(LangChain · OTLP) | 전용 SDK + **OTel `/otel`**<br />BYOC · Enterprise 자체 호스팅 | **좌석 + 트레이스(LSU)**<br />Plus **$39/좌석/월** (1만 건)<br />*(초과 $5.00 · 장기 +$2.50/1천)* | Developer **$0** (1좌석)<br />월 **5,000 트레이스**<br />보관 **14일** | **LangGraph 에이전트 디버깅 최강**<br />Insights Agent · OTel 평가 연동<br />**좌석비 누적 + 14일 초과 시 단가 급등** |
+| **Langfuse v4**<br />(MIT 오픈소스) | **OTLP 네이티브** (Python v5·JS v6)<br />**ClickHouse 와이드 테이블** + S3 | **플랜 + 유닛(트레이스·스팬·점수)**<br />Core **$29/월** (10만 유닛 · 무제한 인원)<br />Pro **$199/월** (3년 보관 · 초과 $8/10만~) | Hobby **$0** (최대 2명)<br />월 **5만 유닛**<br />보관 **30일** | **좌석 무제한 · 프롬프트/스킬 버전 관리**<br />MIT 무료 셀프호스팅(Docker·Helm)<br />**스팬 많은 에이전트는 유닛 폭증 주의** |
+| **Braintrust**<br />(Eval 퍼스트) | SDK + **OTel `gen_ai.*`**<br />자체 **Brainstore** (Nitro 엔진) | **처리 데이터(GB) + 스코어 수**<br />Pro **$249/월** (5GB · 5만 스코어)<br />*(초과 $3/GB · $1.50/1천 스코어)* | Starter **$0** (인원 무제한)<br />월 **1GB**(약 100만 스팬) · 1만 스코어<br />로그 **14일** (실험 365일) | **CI/CD 회귀 Eval 게이트 · Loop 자동화**<br />좌석 제한 전 구간 없음 · 30일(최대 180일)<br />**유료 진입가($249) 높고 긴 RAG 본문 시 GB↑** |
+| **Helicone**<br />(Apache-2.0) | **Cloudflare 엣지 프록시**<br />AI Gateway (0% 마크업) | **플랜 + 요청 수·스토리지**<br />Pro **$79/월** (무제한 좌석 · 기본 1만 건)<br />Team **$799/월** (SOC2 · HIPAA) | Hobby **$0** (1좌석 · 1조직)<br />월 **1만 요청** · 1GB<br />보관 **7일** (분당 10로그) | **Base URL 1줄 교체 · 프롬프트 캐싱**<br />HQL 쿼리 · Apache-2.0 셀프호스팅<br />**Pro도 1만 건 초과 시 종량 과금 시작** |
+
+### 1. LangSmith (LangGraph 에이전트 디버깅 표준 · 좌석·보관 단가 주의)
+
+LangChain과 LangGraph로 에이전트를 짠 팀이라면 별도 어댑터 없이 상태 전이와 도구 호출 스레드를 가장 직관적으로 뜯어볼 수 있는 도구입니다. 2026년 들어 엔드투엔드 OpenTelemetry 수집과 OTel 기반 실험 평가까지 열어 생태계 폐쇄성을 상당 부분 낮췄습니다.
+
+- **핵심 강점:** 다중 턴 에이전트 스레드 추적, `evaluate(ctx)` 기반 Python/JS 온라인 평가, 주간 자동 샘플링으로 실패 패턴을 뽑아주는 Insights Agent 완성도가 높습니다.
+- **비용 감각:** Developer($0, 1인·5,000트레이스) 다음 단계인 Plus는 <strong>좌석당 월 $39(약 5.2만 원)</strong>에 조직 전체 10,000트레이스만 기본 제공합니다. 추가 베이스 트레이스는 1천 건당 $5.00(약 6,700원), 180일 확장 보관 트레이스는 1천 건당 $7.50(약 1만 원)입니다.
+- **주의할 제약:** 개발자 10명이 접속하면 트레이스를 1건도 초과하지 않아도 기본 좌석료만 월 $390(약 52만 원)이 나갑니다. 또한 Docker·Kubernetes 셀프호스팅이나 VPC 내부 데이터 플레인(BYOC)은 연간 계약 기반 Enterprise 플랜에서만 열립니다.
+
+### 2. Langfuse v4 (오픈소스 표준 · 좌석 무제한 · 프롬프트·트레이싱 균형)
+
+2026년 11월 v4 아키텍처 전환을 끝내며 프로덕션 대시보드 로딩 속도와 OTel 호환성을 대폭 끌어올린 오픈소스 기반 옵저버빌리티 플랫폼입니다. MIT 라이선스로 코어 기능을 통째로 공개해 클라우드와 사내 구축 사이의 이동성이 가장 좋습니다.
+
+- **핵심 강점:** Core(월 $29, 약 3.9만 원)부터 사용자 수 제한이 아예 없으며, 프롬프트 버전 관리·컴파일(`prompt.compile()`)과 에이전트 스킬 버전 연결, 데이터셋·LLM-as-a-Judge 평가, MCP 서버 연동까지 한 화면에 묶여 있습니다.
+- **비용 감각:** 클라우드 Hobby($0)는 월 5만 유닛·30일 보관을 제공하며, Core($29)는 10만 유닛·90일 보관, Pro($199, 약 26.6만 원)는 3년 장기 보관과 SOC 2·ISO 27001·HIPAA 지원 리전을 엽니다. 초과 유닛은 10만 건당 $8(약 1.07만 원)에서 5,000만 건 이상 구간 $6까지 내려갑니다.
+- **주의할 제약:** 트레이스 1건 안에 LLM 호출, RAG 검색, 파싱, 스코어가 10개 달리면 **1트레이스 = 11유닛**으로 계산됩니다. 직접 셀프호스팅할 때도 ClickHouse·PostgreSQL·Redis/Valkey·S3 4종 인프라를 유지·마이그레이션할 DevOps 공수가 필요합니다. 앞단 RAG 문서 크기 관리가 고민이라면 [2026 벡터 DB·RAG 인프라 비교](/posts/2026-vector-database-rag-comparison/)의 청킹 전략을 먼저 확인하는 편이 좋습니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Braintrust (평가·CI/CD 품질 게이트 중심 · 고성능 Brainstore)
+
+로그를 그저 쌓아 두기보다 “프롬프트나 모델을 바꿨을 때 기존 정답률이 떨어지지 않는가”를 배포 파이프라인에서 자동으로 검증하는 데 초점을 맞춘 평가(Eval) 특화 플랫폼입니다. 자체 설계한 **Brainstore** 스토리지 덕분에 수백만 개의 중첩 스팬을 빠르게 조회합니다.
+
+- **핵심 강점:** 프로덕션 장애 트레이스를 1클릭으로 테스트 데이터셋으로 넘기고 **Loop**가 자동으로 스코어러 코드까지 제안해 줍니다. GitHub Actions와 `bt` CLI를 물려 PR마다 정확도 회귀를 차단하는 CI/CD 품질 게이트 구성이 4종 중 가장 매끄럽습니다.
+- **비용 감각:** 전 플랜 인원·프로젝트 수 무제한이며, Starter($0)만으로도 월 1GB(스팬 크기 기준 대략 100만 개 내외)와 1만 스코어를 제공합니다. Pro는 <strong>월 $249(약 33.3만 원)</strong>에 5GB·5만 스코어·30일 로그 보관을 포함하고, 초과는 GB당 $3(약 4,000원), 스코어 1천 건당 $1.50입니다. 초기 스타트업(시리즈 A 이하·투자금 $10만 이상)은 Pro 6~12개월 무료 프로그램 신청도 가능합니다.
+- **주의할 제약:** 유료 첫 구간이 월 $249로 초기 팀에 부담이 크고, 시스템 프롬프트나 RAG 검색 청크(20~50KB)를 매 요청 통째로 로깅하면 1GB 무료 한도가 순식간에 찹니다.
+
+### 4. Helicone (프록시 기반 즉시 도입 · 캐싱·비용 제어 특화)
+
+SDK 계측 코드를 비즈니스 로직 곳곳에 심기 부담스러울 때, API 엔드포인트 주소 한 줄만 갈아 끼워 토큰 비용, 지연 시간, 에러율, 폴백(Fallback) 라우팅을 한 번에 잡는 엣지 프록시형 도구입니다.
+
+- **핵심 강점:** Cloudflare Workers V8 아이솔레이트 위에서 동작해 프록시 왕복 지연이 매우 짧고, Model Registry v2와 AI Gateway를 통해 0% 마크업 멀티 프로바이더 폴백·요청 캐싱·HQL(Helicone Query Language) 분석을 바로 쓸 수 있습니다. Apache-2.0 오픈소스 본체로 Docker 셀프호스팅도 열려 있습니다.
+- **비용 감각:** Hobby($0)는 1인·월 1만 요청·7일 보관, Pro는 월 $79(약 10.6만 원)에 무제한 팀원·1개월 보관·분당 1,000로그 한도를 엽니다. SOC 2와 HIPAA가 필요한 Team은 월 $799(약 107만 원)입니다.
+- **주의할 제약:** Pro($79) 역시 기본 포함 요청이 월 1만 건으로 묶여 있어 10만~50만 건 트래픽이 발생하면 대시보드 종량제 단가가 더해집니다. 또한 엣지 프록시 구조상 LLM 호출 앞뒤의 사내 DB 조회나 로컬 전처리 스팬까지 하나의 트리로 묶는 에이전트 트레이싱은 SDK 기반 3종보다 번거롭습니다. AI 코드 리뷰 자동화까지 CI에 묶는 흐름은 [2026 AI 코드 리뷰 툴 비교](/posts/2026-ai-code-review-tools-comparison/)와 함께 설계하면 효과적입니다.
+
+## 3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+옵저버빌리티 툴은 <strong>“팀원 수, 트레이스당 평균 스팬 개수, 그리고 주력이 디버깅인지 회귀 평가인지”</strong>에 따라 비용 효율이 완전히 갈립니다.
+
+1. **인원은 5~20명인데 초기 예산이 적은 스타트업 · 프롬프트 관리 병행 → Langfuse Cloud (Core $29)**
+   좌석 비용이 0원이고 90일 보관에 OTLP 네이티브·프롬프트 버전 관리까지 모두 열려 있어, 월 10만~50만 유닛 규모에서 가성비가 가장 뛰어납니다.
+2. **금융·의료·사내 보안 규정상 데이터를 외부 SaaS로 못 내보내는 조직 → Langfuse Self-Hosted (MIT)**
+   ClickHouse와 S3를 사내 VPC에 띄울 인프라 인력이 있다면, 상용 라이선스 없이도 수천만 유닛을 자체 비용만으로 무제한 수집할 수 있습니다.
+3. **프롬프트·모델 교체가 잦고 CI/CD 품질 회귀 차단이 1순위인 AI 제품팀 → Braintrust (Starter → Pro)**
+   GitHub PR 단계에서 `Eval()` 스코어가 떨어지면 병합을 막고, 운영 오답을 Loop로 즉시 테스트셋화하는 워크플로가 가장 탄탄합니다.
+4. **LangGraph 기반 복잡 에이전트를 빠르게 디버깅하는 소수 정예 팀(1~3명) → LangSmith (Plus)**
+   접속 계정이 적다면 좌석비 부담이 크지 않고, LangGraph 그래프 노드 상태와 스레드 궤적을 가장 적은 설정으로 들여다볼 수 있습니다.
+5. **기존 코드 수정 없이 API 비용 집계·프롬프트 캐싱·모델 폴백만 당장 필요한 팀 → Helicone (AI Gateway)**
+   SDK 심기나 OTel 파이프라인 구축에 시간을 쓰지 않고 Base URL 교체만으로 당일 오후부터 비용 누수와 장애를 막을 수 있습니다.
+
+### 이럴 땐 유료 옵저버빌리티 도입을 보류하세요
+
+- **OpenAI·Anthropic 단발 호출만 월 5,000건 미만인 사내 툴·MVP:** 아직 에이전트 루프나 회귀 테스트셋이 없는 단계라면 각 공급사 대시보드의 사용량 로그나 Helicone Hobby($0)·Langfuse Hobby($0) 무료 티어만으로 충분합니다.
+- **이미 사내 Datadog·Grafana Tempo를 운영 중인데 단순 토큰 비용만 보고 싶은 경우:** 기존 OTel 컬렉터가 이미 구축돼 있다면 새 SaaS를 결제하기 전에 `gen_ai.usage.input_tokens` 속성을 기존 대시보드에 태워 보고, 프롬프트 플레이그라운드와 Eval이 꼭 필요할 때만 전용 도구를 붙이세요.
+- **LLM API 프롬프트 캐싱·모델 단가 자체를 아직 최적화하지 않은 상태:** [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)에서 확인하듯 입력 토큰 캐싱만 켜도 API 비용이 50~90% 줄어듭니다. 관측 비용 계산 전에 모델 라우팅과 캐싱부터 손보는 편이 절감 폭이 훨씬 큽니다.
+
+## 4. 월간 실비용 시뮬레이션과 샘플링 · 트러블슈팅 세팅
+
+### 시나리오별 월간 실비용 계산 (소형 5인 팀 vs 성장기 15인 팀)
+
+트레이스 1건에 평균 <strong>5개 스팬(트레이스 1 + 검색·LLM·스코어 등 하위 4개 = Langfuse 기준 6유닛)</strong>이 발생하고, 1건당 입출력 JSON 페이로드가 <strong>약 12KB</strong>라고 가정한 월간 예상 청구액입니다. *(※ 2026년 12월 24일 기준 약 1,337원/달러, Helicone Pro 초과분·세금 별도)*
+
+| 플랫폼 (적용 조건) | 시나리오 A: 개발자 5명 · 월 2만 트레이스 (약 10만 스팬 · 240MB) | 시나리오 B: 개발자 15명 · 월 20만 트레이스 (약 100만 스팬 · 2.4GB) | 비용 폭등 트리거 · 절감 핵심 |
+| :--- | :--- | :--- | :--- |
+| **LangSmith**<br />(Plus · 기본 14일 보관) | 좌석 5명($195) + 초과 1만 건($50)<br />**약 $245/월** (약 32.8만 원) | 좌석 15명($585) + 초과 19만 건($950)<br />**약 $1,535/월** (약 205만 원)<br />*(180일 보관 시 +$475 추가)* | **좌석비 × 인원 + 장기 보관(+$2.50/1천 건)**<br />엔지니어 전체 계정 대신 뷰어 최소화 필수 |
+| **Langfuse Cloud**<br />(Core $29 · 무제한 인원) | 월 12만 유닛(기본 10만 + 2만 초과)<br />$29 + $8 ≈ **$37/월** (약 4.9만 원) | 월 120만 유닛(기본 10만 + 110만 초과)<br />$29 + $72 + $14 ≈ **$115/월** (약 15.4만 원)<br />*(3년 보관은 Pro $199 기본료 적용)* | **트레이스당 스팬 수(유닛 합계)**<br />불필요한 저가치 헬스체크·단순 파싱 스팬 샘플링 |
+| **Braintrust**<br />(Starter / Pro · 1만~5만 스코어) | 240MB(1GB 이내) · 인원 무제한<br />**Starter $0/월** (로그 14일 보관) | 2.4GB(5GB 이내) · 로그 30일 보관<br />**Pro $249/월** (약 33.3만 원) | **긴 RAG 원문·이미지(Base64) 로깅 시 GB 급증**<br />무료 Starter에서도 스팬 100만 건 전후 소화 |
+| **Helicone**<br />(Pro $79 · 무제한 인원) | 2만 요청 (기본 1만 + 초과 1만)<br />**$79/월 + 1만 건 종량 과금** | 20만 요청 (기본 1만 + 초과 19만)<br />**$79/월 + 19만 건 종량 과금** | **요청 건수 + 대용량 프롬프트 스토리지**<br />캐시 히트 시 원가 절감 + 로컬 셀프호스팅 가능 |
+
+표에서 확인되듯 **개발자 5~15명 규모의 일반 서비스**라면 <strong>Langfuse Cloud(Core) 또는 Braintrust(Starter → Pro)</strong>가 LangSmith 대비 월 비용을 60~90% 가까이 낮춰 줍니다. 특히 LangSmith는 팀원 수와 장기 보관(180일)이 겹치는 순간 비용 곡선이 가파르게 꺾이므로, LangGraph를 쓰더라도 OTel 내보내기로 Langfuse나 Braintrust를 병행하는 팀이 많습니다.
+
+### OpenTelemetry 100% 로깅 비용 폭탄을 막는 Before / After 설정
+
+실무에서 가장 흔한 과금 사고는 개발 환경 디버그 설정 그대로 프로덕션에서 모든 정상 요청과 30KB짜리 RAG 청크 원문을 100% 전송하는 실수입니다. 아래처럼 **정상 요청은 10%만 샘플링(Head Sampling)하고 에러 트레이스·긴 페이로드만 컷오프**하면 관측 비용을 즉시 80% 이상 줄일 수 있습니다.
+
+```python
+# [Before — 모든 요청 100% 전송 + 거대 RAG 원문 그대로 로깅]
+# 월 20만 요청 시 Langfuse 유닛/Braintrust GB 한도 즉시 초과
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+provider = TracerProvider()
+provider.add_span_processor(
+    BatchSpanProcessor(OTLPSpanExporter(endpoint="https://cloud.langfuse.com/api/public/otel/v1/traces"))
+)
+
+# [After — OTel 10% 비율 샘플링 + Langfuse v4 헤더 + 긴 RAG 컨텍스트 트렁케이션]
+import os
+from opentelemetry.sdk.trace import TracerProvider, SpanProcessor
+from opentelemetry.sdk.trace.sampling import TraceIdRatioBasedSampler
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+class TruncateRagAttributeProcessor(SpanProcessor):
+    def on_end(self, span):
+        # 2,000자 초과 RAG 원문 메타데이터를 잘라 Braintrust GB / 네트워크 부하 절감
+        if span.attributes and "rag.context" in span.attributes:
+            val = str(span.attributes["rag.context"])
+            if len(val) > 2000:
+                span._attributes = {**span.attributes, "rag.context": val[:2000] + "...[truncated]"}
+
+sampler = TraceIdRatioBasedSampler(0.10)  # 전체 정상 트래픽 10%만 샘플링
+provider = TracerProvider(sampler=sampler)
+provider.add_span_processor(TruncateRagAttributeProcessor())
+
+otlp_exporter = OTLPSpanExporter(
+    endpoint="https://cloud.langfuse.com/api/public/otel/v1/traces",
+    headers={
+        "Authorization": f"Basic {os.environ['LANGFUSE_OTEL_AUTH']}",
+        "x-langfuse-ingestion-version": "4",  # v4 와이드 테이블 실시간 인제스트 헤더
+    },
+)
+provider.add_span_processor(BatchSpanProcessor(otlp_exporter))
+```
+
+### 실무 도입 시 자주 막히는 트러블슈팅 3가지
+
+1. **Langfuse 셀프호스팅을 v3에서 v4로 올린 뒤 대시보드 마이그레이션이 실패할 때:**
+   v4는 조인 없는 와이드 불변 테이블을 생성하기 때문에 ClickHouse 계정에 `GRANT DROP VIEW` 등 뷰 교체 권한과 신규 컬럼 마이그레이션이 먼저 반영돼야 합니다. 서버 이미지 버전과 클라이언트 SDK(`langfuse` Python v5 / JS v6)를 반드시 짝맞춰 올리고, OTel 요청에 `x-langfuse-ingestion-version: 4` 헤더가 붙는지 확인하세요.
+2. **LangSmith에서 트레이스 수가 예상보다 적은데 청구 금액이 2배로 나왔을 때:**
+   프로젝트 설정의 Automation Rules나 Online Evaluator가 켜져 있으면, 해당 규칙을 탄 트레이스가 14일 기본 보관 티어가 아니라 **180일 장기 보관(Extended Retention) 티어**로 자동 승격돼 1천 건당 $5.00 대신 $7.50이 청구됩니다. 감사 목적 트레이스 외에는 샘플링 비율을 5~10%로 낮추거나 규칙 적용 대상을 필터링하세요.
+3. **OpenTelemetry를 붙였는데 토큰 수(`input_tokens`)와 예상 비용($)이 0으로 찍힐 때:**
+   프레임워크마다 토큰 키 이름이 달라 발생하는 문제입니다. Langfuse·Braintrust·LangSmith 모두 OTel 공식 **GenAI 시맨틱 컨벤션**(`gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.request.model`)을 우선 파싱하므로, 커스텀 래퍼를 쓴다면 스팬 속성을 표준 `gen_ai.*` 키로 매핑해야 모델별 비용 계산기가 정상 작동합니다.
+
+*(확인 기준 날짜: 2026년 12월 25일)*
+
+## 참고 출처
+
+- [LangChain · LangSmith 공식 요금제 및 플랜 안내 (langchain.com/pricing)](https://www.langchain.com/pricing)
+- [LangSmith 공식 기술 문서 · 데이터 보관 및 OpenTelemetry 가이드 (docs.smith.langchain.com)](https://docs.smith.langchain.com)
+- [Langfuse 공식 요금제 및 유닛·보관 기간 안내 (langfuse.com/pricing)](https://langfuse.com/pricing)
+- [Langfuse 공식 문서 · v4 아키텍처 및 OpenTelemetry OTLP 연동 (langfuse.com/docs)](https://langfuse.com/docs)
+- [Braintrust 공식 요금제 및 처리 데이터·Loop 크레딧 안내 (braintrust.dev/pricing)](https://www.braintrust.dev/pricing)
+- [Braintrust 공식 문서 · Brainstore · OpenTelemetry · Eval 가이드 (braintrust.dev/docs)](https://www.braintrust.dev/docs)
+- [Helicone 공식 요금제 및 요청 한도 안내 (helicone.ai/pricing)](https://www.helicone.ai/pricing)
+- [Helicone 공식 문서 · AI Gateway 및 Model Registry v2 가이드 (docs.helicone.ai)](https://docs.helicone.ai)

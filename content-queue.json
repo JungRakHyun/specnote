@@ -295,5 +295,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-llm-observability-eval-comparison",
+    "title": "2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone",
+    "category": "dev-coding",
+    "tags": ["LLM옵저버빌리티", "LLMEval", "LangSmith", "Langfuse", "Braintrust", "Helicone", "OpenTelemetry"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]
