@@ -304,5 +304,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-web-scraping-rag-tools-comparison",
+    "title": "2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina",
+    "category": "dev-coding",
+    "tags": ["AI웹스크래핑", "Firecrawl", "Crawl4AI", "Browserbase", "JinaReader", "RAG", "MCP"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

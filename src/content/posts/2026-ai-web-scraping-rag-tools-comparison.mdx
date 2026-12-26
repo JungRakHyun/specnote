@@ -1,0 +1,192 @@
+---
+title: "2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina"
+description: "2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다."
+pubDate: 2026-12-26
+updatedDate: 2026-12-26
+category: "dev-coding"
+tags: ["AI웹스크래핑","Firecrawl","Crawl4AI","Browserbase","JinaReader","RAG","MCP"]
+cover: "/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg"
+coverAlt: "2026년 12월 Firecrawl v2, Crawl4AI v0.9, Browserbase, Jina Reader 아키텍처·과금·한도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "기본 마크다운 수집은 페이지당 1크레딧($0.001 수준)처럼 보이지만, JSON 구조화 추출(+4크레딧), 스텔스 프록시(2~5배), Jina OCR(40배) 옵션을 켜는 순간 실비용이 최대 40배까지 뜁니다."
+  - "Crawl4AI는 v0.9.6 기준 Apache-2.0 셀프호스팅과 클라우드 Starter($10/1만 크레딧)를 모두 제공하며, Browserbase는 Stagehand v4 기반 100시간·1GB 프록시($20/월)로 로그인·클릭 에이전트 작업에 특화됐습니다."
+  - "정적·문서 사이트 빠른 RAG 수집은 Jina Reader나 Firecrawl v2, 비용 절감과 사내 보안은 Crawl4AI Docker, 다단계 웹 조작 자동화는 Browserbase로 용도를 분리해야 과금 누수를 막을 수 있습니다."
+faqs:
+  - question: "Jina Reader(r.jina.ai)는 API 키 없이 무료로 상용 RAG 서비스 백엔드에 바로 연결해 써도 되나요?"
+    answer: "아니요, 상용 프로덕션에는 그대로 쓰기 어렵습니다. 키 없는 공용 게이트웨이는 분당 20요청(20 RPM)으로 강하게 제한되고, 무료 API 키에 기본 지급되는 1,000만 토큰도 비상업적(CC-BY-NC) 용도 조건이 붙어 있어 상용 트래픽은 $50(10억 토큰) 이상 유료 토큰 팩을 충전해야 합니다."
+  - question: "Crawl4AI 오픈소스를 Docker로 사내 서버에 띄우면 프록시나 봇 차단 우회 비용까지 전부 0원으로 해결되나요?"
+    answer: "아니요, 소프트웨어 라이선스(Apache-2.0)와 크롤링 엔진 비용만 0원입니다. Cloudflare나 Akamai 같은 고급 봇 방어망이 걸린 사이트를 대규모로 긁으려면 외부 주거용(Residential) 프록시 구매 비용과 Chromium을 돌릴 서버 CPU·RAM 인프라 비용을 직접 부담해야 합니다."
+  - question: "Firecrawl로 403 차단이나 429 제한에 걸려 실패한 페이지도 월간 크레딧에서 차감되나요?"
+    answer: "아니요, 대상 사이트의 401·403·429 차단이나 결과가 비어 있는 요청은 크레딧이 청구되지 않습니다. 다만 페이지가 존재하지 않거나 서버 오류를 반환하는 404·500 응답은 본문이 반환된 것으로 간주해 1크레딧이 정상 차감되므로 사전에 /map으로 유효 URL을 거르는 편이 유리합니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+AI 에이전트와 RAG 파이프라인을 구축할 때 기본 웹 스크래핑 단가표만 보고 "1페이지당 1크레딧이면 월 10만 페이지도 몇만 원이면 되겠네"라고 계산했다가 청구서를 보고 당황하는 경우가 잦습니다. 구조화 JSON 추출, 스텔스 프록시, OCR 옵션을 켜는 순간 <strong>페이지당 차감 단위가 3배에서 최대 40배까지 불어나기 때문</strong>입니다.
+
+이 글에서는 **2026년 12월 26일 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader 공식 요금표와 기술 문서**를 교차 검증해 렌더링 원리, 과금 배수 함정, 용도별 선택 기준, 월간 실비용과 비용 절감 설정 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 기존 크롤러와 다른 AI 웹 스크래핑 구조
+
+과거 BeautifulSoup이나 Scrapy로 HTML을 긁을 때는 CSS 선택자를 수작업으로 지정해 특정 표만 떼어 왔습니다. 반면 AI 웹 스크래핑 도구는 사이트마다 레이아웃이 달라도 LLM 컨텍스트 창에 바로 넣을 수 있게 <strong>동적 DOM 렌더링, 노이즈 제거, 마크다운·JSON 증류</strong>를 한 번에 처리합니다.
+
+- **정적 HTTP Fetch vs 헤드리스 브라우저 렌더링:** `curl` 기반 수집은 속도가 밀리초 단위로 빠르고 비용이 싸지만, React·Next.js 같은 클라이언트 렌더링(SPA) 페이지에서는 빈 껍데기만 가져옵니다. 따라서 Playwright·Chromium 기반 원격 브라우저를 띄워 JS 실행과 스크롤을 마친 뒤 DOM을 추출해야 하며, 이 브라우저 유지 시간과 메모리가 서비스 단가를 결정합니다.
+- **마크다운 증류(Distillation)와 토큰 절감:** 내비게이션 메뉴, 광고 스크립트, 푸터가 섞인 원본 HTML을 그대로 임베딩하면 토큰 비용이 5~10배 낭비됩니다. 최신 AI 스크래퍼는 Readability 휴리스틱과 소형 추출 모델(예: ReaderLM-v2)로 본문만 남긴 마크다운을 생성해 [2026 벡터 DB·RAG 인프라 비교](/posts/2026-vector-database-rag-comparison/)에서 다룬 청킹 품질과 RAM 효율을 동시에 높입니다.
+- **읽기 전용 추출 vs 상태 유지(Stateful) 브라우저 조작:** 공개 문서를 긁어오는 작업은 Stateless 요청 한 번으로 끝나지만, 로그인 후 대시보드 버튼을 누르거나 장바구니·결제 폼을 이동해야 하는 작업은 쿠키와 세션을 물고 가는 원격 브라우저 인프라가 필요합니다.
+
+<Callout type="warning" title="2026년 12월 AI 웹 스크래핑 생태계 4대 핵심 변화">
+  <strong>1) Firecrawl v2 엔드포인트 통합과 Interact 과금:</strong> v2 체계에서 <code>/scrape</code>, <code>/crawl</code>, <code>/map</code>, <code>/search</code>, <code>/interact</code>, <code>/monitor</code>가 단일 크레딧 풀로 통합됐습니다. 기본 스크래핑은 1크레딧이지만 JSON·질문 추출이나 스텔스 프록시 추가 시 페이지당 <strong>+4크레딧(총 5크레딧)</strong>이 붙으며, <code>/interact</code> 브라우저 세션은 코드 전용 분당 2크레딧·프롬프트 사용 시 <strong>분당 7크레딧</strong>이 차감됩니다.<br />
+  <strong>2) Crawl4AI v0.9.x 보안 기본값 강화와 클라우드 정착:</strong> 2026년 중반 v0.9.0부터 셀프호스팅 Docker 서버가 보안 기본(Secure-by-Default)으로 바뀌어 <code>CRAWL4AI_API_TOKEN</code> 인증과 훅 비활성화가 적용됐고, v0.9.6에서 TLS 인증서 조회 SSRF와 세션 간 쿠키 격리 패치까지 완료됐습니다. 관리형 Crawl4AI Cloud(Starter 월 $10·1만 크레딧)와 네이티브 MCP 서버도 정식 제공됩니다.<br />
+  <strong>3) Browserbase와 Stagehand v4 · 자체 Fetch/Search 확장:</strong> Browserbase는 자연어 기반 오픈소스 브라우저 자동화 SDK인 <strong>Stagehand v4</strong>(<code>act</code>·<code>extract</code>·<code>observe</code>)와 공식 MCP 서버를 전면에 내세웠습니다. Developer(월 $20) 기준 100 브라우저 시간(초과 $0.12/시간)과 1GB 프록시 대역폭(초과 $12/GB)을 제공하며, 에이전트 실행·Search·Fetch 호출이 플랜에 포함됩니다.<br />
+  <strong>4) Jina Reader 토큰 풀 모델과 3배·40배 배수 옵션:</strong> <code>r.jina.ai</code>는 월 구독 대신 <strong>$50(10억 토큰 · 500 RPM)</strong>, <strong>$500(110억 토큰 · 5,000 RPM)</strong> 선불 토큰 풀을 사용합니다. 단, <code>x-engine: readerlm-v2</code> 헤더를 켜면 출력 토큰의 <strong>3배</strong>, <code>X-Respond-With: jina-ocr-v1</code>을 켜면 <strong>40배</strong>가 차감되므로 기본 옵션과 혼동하면 안 됩니다.
+</Callout>
+
+## 2. 2026년 12월 AI 웹 스크래핑 4종 정밀 비교
+
+네 도구의 2026년 12월 기준 수집 구조, 유료 시작 요금, 무료 한도와 동시성 제한, 강점·제약을 5개 항목으로 정리했습니다. *(※ 2026년 12월 24일 서울외국환중개 매매기준율 1,338.20원/달러 기준 환산)*
+
+| 서비스 (최신 기반) | 수집 방식 · 라이선스 | 유료 시작 가격 (USD) | 무료 한도 · 동시성/속도 | 핵심 강점 · 주의할 제약 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Firecrawl v2**<br />(AGPL-3.0 코어) | API · SDK · MCP<br />**Markdown / JSON** 중심 | Hobby **$19/월** (15,000크레딧)<br />Standard **$99/월** (100,000크레딧)<br />*(연간 결제 시 $16 · $83/월)* | Free **$0** (월 1,000크레딧)<br />동시 브라우저 **2개**<br />*(Hobby 5 · Standard 25개)* | **`/map`·`/crawl`·`/search` 원스톱**<br />401·403·429 실패 시 크레딧 미차감<br />**JSON·스텔스 추가 시 5크레딧/페이지** |
+| **Crawl4AI v0.9**<br />(Apache-2.0 OSS) | Python · Docker · MCP<br />자체 호스팅 또는 클라우드 | **OSS $0** (자체 서버)<br />Cloud Starter **$10/월** (10,000크레딧)<br />Builder **$99/월** (125,000크레딧) | Cloud Free **$0** (1,000크레딧)<br />**10 RPM · 동시 2개**<br />*(Starter 120 RPM · 동시 10개)* | **Apache-2.0 완전 무료 셀프호스팅**<br />`PruningContentFilter` 등 정교한 제어<br />**고난도 봇 방어 시 프록시 직접 구축** |
+| **Browserbase**<br />(Stagehand v4) | 원격 클라우드 브라우저<br />Playwright · **MCP** 연동 | Developer **$20/월** (100시간 · 1GB)<br />Startup **$99/월** (500시간 · 5GB)<br />*(초과 $0.12~$0.10/hr · $12~$10/GB)* | Free **$0** (1브라우저 시간)<br />동시 **3개** · 세션 최대 **15분**<br />*(에이전트 3회 · $5 토큰 포함)* | **로그인·다단계 클릭 · 세션 녹화**<br />자동 캡차 해결 · 스텔스(유료 플랜)<br />**단순 RAG 대량 수집 시 프록시비 급증** |
+| **Jina Reader**<br />(`r.jina.ai` · `s.jina.ai`) | URL 접두사 · HTTP API<br />**토큰 풀 종량제** | **선불 토큰 팩 (구독 없음)**<br />Standard **$50** (10억 토큰)<br />Premium **$500** (110억 토큰) | 무인증 **20 RPM** ($0)<br />무료 API 키 **1,000만 토큰**<br />**500 RPM** (비상업 CC-BY-NC) | **코드 1줄 즉시 마크다운 변환**<br />실패 요청 0원 · `X-Token-Budget` 제어<br />**OCR(40배)·ReaderLM(3배) 배수 주의** |
+
+### 1. Firecrawl (문서 사이트 통째 수집 · RAG 파이프라인 표준)
+
+URL 하나만 넘기면 하위 링크를 자동으로 찾아내 사이트 전체를 마크다운이나 JSON으로 변환해 주는 API 중심 서비스입니다. `/map`으로 사이트맵과 URL 목록을 먼저 뽑고, `/crawl`이나 `/scrape`로 본문만 골라 담는 흐름이 가장 깔끔합니다.
+
+- **핵심 강점:** [2026 MCP 입문 가이드](/posts/2026-mcp-server-beginner-guide/)처럼 Claude Code나 Cursor에 `firecrawl-mcp-server`를 물려 실시간 문서 참조를 붙이기가 가장 쉽고, 401·403·429 차단 실패분은 크레딧에서 차감하지 않습니다.
+- **비용 감각:** Hobby(월 $19, 약 2.5만 원)에 15,000크레딧, Standard(월 $99, 약 13.2만 원)에 100,000크레딧이 들어 있으며, 동시 브라우저 수가 각각 5개와 25개로 넉넉합니다. AGPL-3.0 오픈소스 본체와 경량 `firecrawl-local` 바이너리도 공개돼 있습니다.
+- **주의할 제약:** 기본 마크다운 스크래핑은 1크레딧이지만, 스키마 기반 JSON 추출(+4크레딧)이나 고급 스텔스 프록시(+4크레딧)를 겹쳐 쓰면 페이지당 소모량이 5크레딧 이상으로 급증합니다.
+
+### 2. Crawl4AI (Python·Docker 무료 셀프호스팅 · 가성비 1순위)
+
+Apache-2.0 라이선스로 완전 공개된 Python 비동기 크롤러로, AWS EC2나 사내 서버에 직접 컨테이너를 띄워 라이선스 비용 없이 대량 크롤링을 돌리는 데 최적화돼 있습니다. 서버 관리가 번거로운 팀을 위해 미국·유럽·싱가포르 리전을 지원하는 Crawl4AI Cloud도 운영합니다.
+
+- **핵심 강점:** `BrowserConfig`와 `CrawlerRunConfig`로 프록시 로테이션, JS 초기화 스크립트, LLM 없는 휴리스틱 필터(`PruningContentFilter` · `BM25ContentFilter`)를 세밀하게 짤 수 있고, v0.9.6 기준 SSE·`stdio` 기반 MCP 서버 연동이 매끄럽습니다.
+- **비용 감각:** 자체 호스팅은 소프트웨어 비용 $0이며, 관리형 클라우드 역시 Starter 월 $10(약 1.3만 원)에 10,000크레딧(초과 약 $1/1,000크레딧), Builder 월 $99(약 13.2만 원)에 125,000크레딧으로 진입 문턱이 낮습니다.
+- **주의할 제약:** 자체 호스팅 시 Chromium 프로세스가 대당 300~500MB RAM을 점유하므로 20~50개 병렬 처리를 하려면 서버 메모리 증설과 외부 주거용 프록시 계약을 따로 챙겨야 합니다. 또한 관리형 클라우드에서 브라우저 렌더링·고난도 봇 우회 시 기본 대비 2~4배 크레딧이 차감됩니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Browserbase (원격 브라우저 인프라 · 로그인·클릭 에이전트 전용)
+
+단순 문서 수집기가 아니라 AI 에이전트가 실제 사용자처럼 웹 브라우저를 열고 로그인, 버튼 클릭, 폼 입력, 파일 다운로드를 수행하도록 설계된 클라우드 브라우저 인프라입니다. 자체 오픈소스 프레임워크인 Stagehand v4의 `act`, `extract`, `observe` 메서드와 매끄럽게 맞물립니다.
+
+- **핵심 강점:** 세션 녹화·DOM 리플레이 디버깅, 자동 캡차 해결(Developer 이상), 최대 6시간 장기 세션 유지, 글로벌 멀티 리전 지원으로 [2026 AI 자율 에이전트 비교](/posts/2026-ai-computer-use-agents-comparison/)에서 다룬 웹 조작 에이전트의 백엔드로 쓰기 좋습니다.
+- **비용 감각:** Developer(월 $20, 약 2.7만 원)는 100 브라우저 시간(초과 $0.12/시간)·동시 25브라우저·프록시 1GB를, Startup(월 $99, 약 13.2만 원)은 500 브라우저 시간(초과 $0.10/시간)·동시 100브라우저·프록시 5GB를 제공합니다.
+- **주의할 제약:** 프록시 초과 대역폭 단가가 **GB당 $10~$12**로 꽤 비쌉니다. 이미지·광고·동영상을 차단하지 않은 채 브라우저로 일반 웹페이지 1만 건을 띄우면 HTML 외 에셋 트래픽만으로 수십 GB가 빠져나가 수십만 원이 추가 청구될 수 있습니다.
+
+### 4. Jina Reader (URL 앞 1줄 붙이기 · 초저가 경량 읽기 게이트웨이)
+
+크롤러 서버나 SDK 세팅 없이 조회할 URL 앞에 `https://r.jina.ai/`만 붙이면 즉시 깨끗한 마크다운을 스트리밍해 주는 초경량 API입니다. 월 구독 고정비 없이 선불 토큰을 사 두고 검색(`s.jina.ai`)·임베딩·리랭커와 같은 잔액 풀을 공유합니다.
+
+- **핵심 강점:** 출력 마크다운 토큰 수만큼만 과금되므로 텍스트 밀도가 높은 기술 문서·블로그 수집 단가가 매우 낮습니다. $50(약 6.7만 원)에 10억 토큰(100만 토큰당 $0.050)이 충전되며, 만료 압박 없이 소진한 만큼만 씁니다.
+- **비용 감각:** 평균 3,000토큰짜리 웹페이지 10만 건을 기본 모드로 읽으면 약 3억 토큰(약 $15, 약 2만 원) 수준으로 4종 중 가장 저렴합니다. 실패한 요청은 토큰을 깎지 않습니다.
+- **주의할 제약:** 로그인 세션 유지나 다단계 버튼 클릭 같은 인터랙션이 불가능하고, 강력한 봇 방어가 걸린 쇼핑몰·금융 사이트 통과율은 Firecrawl 스텔스 모드나 Browserbase보다 떨어집니다. 이미지 PDF나 복잡한 표에 `jina-ocr-v1`을 쓰면 **토큰 40배**가 청구되므로 대용량 문서 OCR은 [2026 한국어 AI 문서 파싱·OCR 비교](/posts/2026-ai-document-parsing-ocr-comparison/)의 전용 파서를 따로 붙이는 편이 낫습니다.
+
+## 3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+AI 웹 수집 도구는 <strong>“대상 사이트가 정적 문서인지 로그인·조작이 필요한 동적 앱인지, 그리고 월간 페이지 규모가 몇 만 건인지”</strong>에 따라 정답이 갈립니다.
+
+1. **초기 MVP · 에이전트에 웹 검색·문서 읽기만 즉시 붙이려는 1인 개발자 → Jina Reader (`r.jina.ai`)**
+   가입 직후 무료 API 키(1,000만 토큰 · 500 RPM)로 테스트한 뒤 상용 전환 시 $50 토큰 팩만 결제하면 월 고정비 없이 가장 싸게 운영할 수 있습니다.
+2. **사내 RAG 지식베이스 구축 · 기술 문서·정책 사이트 통째 크롤링 팀 → Firecrawl v2 (Hobby/Standard)**
+   `/map`과 `/crawl` 조합으로 사이트 전체 구조를 누락 없이 긁어오고, Claude Code·Cursor용 MCP 서버까지 당일 연결할 수 있어 개발 공수가 가장 적습니다.
+3. **데이터 반출이 금지된 사내망 · 월 50만 페이지 이상 대량 수집으로 API 비용을 줄이려는 팀 → Crawl4AI v0.9 (자체 호스팅)**
+   Apache-2.0 Docker 컨테이너에 `PruningContentFilter`를 얹어 자체 VM에서 돌리면 크롤링 플랫폼 마진을 0원으로 없앨 수 있습니다.
+4. **로그인 · 다단계 폼 입력 · 예약·모니터링 등 웹 브라우저 조작이 필수인 AI 에이전트 → Browserbase + Stagehand v4**
+   실패 원인 리플레이와 6시간 장기 세션, 캡차 자동 처리까지 플랫폼이 책임지므로 Playwright 인프라 유지보수 인력을 따로 둘 필요가 없습니다.
+5. **로컬 LLM 파이프라인에서 소형 프록시·검색 API를 빠르게 묶고 싶은 Python 팀 → Crawl4AI Cloud (Starter $10)**
+   월 $10(1만 크레딧 · 동시 10개)로 Firecrawl Hobby($19)보다 낮은 시작 가격에 관리형 렌더링과 프록시 로테이션을 쓸 수 있습니다.
+
+### 이럴 땐 유료 AI 스크래핑 API를 쓰지 마세요
+
+- **대상 사이트가 공식 REST/GraphQL API나 RSS 피드, `sitemap.xml` + 마크다운 원본(`/llms.txt`)을 제공하는 경우:** 요즘 기술 문서와 SaaS 블로그 상당수가 AI 친화적인 `llms.txt`나 순수 `.md` 엔드포인트를 직접 열어 둡니다. 이런 사이트에 유료 브라우저 크롤러를 태우는 것은 불필요한 비용과 지연을 자초하는 셈입니다.
+- **월 1,000건 미만의 정형 HTML 페이지(공고·뉴스)만 긁는 사내 배치:** 레이아웃이 고정된 사이트 몇 곳만 주기적으로 긁는다면 Python `httpx` + `trafilatura`(또는 `BeautifulSoup`) 스크립트 30줄로 0원에 해결됩니다.
+- **스캔 PDF·한국어 복잡한 다단 보고서 추출이 주력인 경우:** 웹 스크래퍼의 OCR 옵션(Jina `jina-ocr-v1` 40배 등)을 돌리는 대신 Upstage Document Parse나 Mistral OCR 같은 전용 문서 파서로 넘기는 편이 표 정확도와 비용 모두 유리합니다.
+
+## 4. 월간 실비용 시뮬레이션과 비용 절감 · 트러블슈팅 세팅
+
+### 시나리오별 월간 실비용 비교 (RAG 대량 수집 vs 브라우저 에이전트 조작)
+
+두 가지 대표 워크로드에 대해 **2026년 12월 24일 환율(1,338.20원/달러)** 기준으로 월간 예상 청구액을 계산했습니다. 시나리오 A는 <strong>월 5만 페이지 RAG 수집(일반 문서 4만 건 + 스텔스·JSON 1만 건, 페이지당 평균 출력 3,000토큰)</strong>, 시나리오 B는 <strong>로그인·클릭이 포함된 동적 웹 에이전트 월 300 브라우저 시간(프록시 8GB 사용)</strong> 가정입니다.
+
+| 도구 (적용 플랜) | 시나리오 A: RAG 월 5만 페이지 (일반 4만 + 스텔스·JSON 1만) | 시나리오 B: 동적 웹 조작 월 300시간 · 프록시 8GB | 비용 급등 트리거 · 절감 핵심 |
+| :--- | :--- | :--- | :--- |
+| **Firecrawl v2**<br />(Standard / Scale) | 4만×1cr + 1만×5cr = 9만 크레딧<br />**Standard $99/월** (약 13.2만 원) | `/interact` 프롬프트(분당 7cr) 기준<br />300시간 = 12.6만 크레딧+**$99~$399/월** | **JSON·스텔스 +4크레딧 중첩**<br />`/map`으로 URL 사전 필터링 필수 |
+| **Crawl4AI**<br />(Cloud / OSS) | Cloud 4만×1cr + 1만×3cr = 7만 크레딧<br />**Builder $99/월** (약 13.2만 원)<br />*(OSS 자체 호스팅 시 라이선스 $0)* | Cloud는 정적·단발 수집 중심<br />**OSS Playwright 자체 구축 권장**<br />*(VM + 외부 프록시 실비)* | **브라우저·스텔스 2~4배 배수**<br />CSS/휴리스틱 필터로 LLM 추출 대체 |
+| **Browserbase**<br />(Developer / Startup) | 약 120시간 + 에셋 포함 50~75GB<br />프록시 초과분 때문에 **비효율적($500+)**<br />*(단순 RAG 수집용 부적합)* | **Startup $99/월** (500시간·5GB)<br />+ 초과 프록시 3GB($30)<br />**총 약 $129/월** (약 17.3만 원) | **이미지·폰트·동영상 대역폭($10~$12/GB)**<br />불필요한 정적 리소스 요청 차단 필수 |
+| **Jina Reader**<br />(`r.jina.ai` 1B 풀) | 4만×3k + 1만×3k×3(`readerlm-v2`)<br />= 2.1억 토큰 → **월 환산 약 $10.50** (약 1.4만 원)<br />*(단, $50 선불 결제 · 고급 스텔스 제외)* | **구현 불가 (읽기 전용 API)**<br />로그인 세션 유지·버튼 클릭 미지원 | **`jina-ocr-v1` 사용 시 토큰 40배**<br />`X-Target-Selector`로 본문만 추출 |
+
+수치에서 드러나듯 <strong>단순 공개 웹 문서 RAG 수집(시나리오 A)</strong>은 Jina Reader(약 $10.50/월 환산)나 Crawl4AI OSS($0), 사이트 전체 구조화까지 필요하다면 Firecrawl Standard($99)가 비용과 개발 공수 면에서 뚜렷하게 유리합니다. 반대로 Browserbase를 단순 크롤링에 쓰면 대역폭 초과 요금 때문에 비용이 폭발하지만, <strong>로그인과 다단계 클릭(시나리오 B)</strong> 영역으로 넘어오면 Startup($99) + 프록시 3GB($30) 조합인 **약 $129/월**로 가장 예측 가능하게 동작합니다.
+
+### 토큰·대역폭 70% 아끼는 Before / After 실전 세팅
+
+실무에서 가장 빈번한 과금 낭비는 페이지 전체(상단 메뉴·댓글·사이드바·광고 이미지)를 그대로 마크다운으로 변환하거나 원격 브라우저에서 이미지·폰트를 다 내려받는 실수입니다. 아래처럼 **본문 선택자 지정 + 토큰 상한선(`X-Token-Budget`) + Crawl4AI 휴리스틱 프루닝 필터**를 걸면 출력 토큰과 대역폭을 즉시 60~80% 줄일 수 있습니다.
+
+```python
+# [Before — 전체 페이지 무제한 변환 + 무거운 LLM 추출기 매번 호출]
+# 내비게이션·광고·댓글까지 토큰으로 환산돼 Jina/LLM 비용이 3~5배 낭비됨
+import requests
+
+res = requests.get(
+    "https://r.jina.ai/https://docs.example.com/guide",
+    headers={
+        "Authorization": f"Bearer {JINA_API_KEY}",
+        "x-engine": "readerlm-v2",  # 주의: 전체 페이지에 3배 토큰 배수 적용
+    },
+)
+
+# [After — 본문 CSS 선택자 격리 + 토큰 예산 상한 + Crawl4AI 무료 휴리스틱 필터]
+# 1) Jina Reader 호출 시 불필요한 영역을 서버 측에서 먼저 제거하고 예산 상한 지정
+res_opt = requests.get(
+    "https://r.jina.ai/https://docs.example.com/guide",
+    headers={
+        "Authorization": f"Bearer {JINA_API_KEY}",
+        "X-Target-Selector": "main, article",
+        "X-Remove-Selector": "nav, footer, .sidebar, .ads",
+        "X-Token-Budget": "4000",  # 4,000토큰 초과 시 409 차단으로 폭주 방지
+    },
+)
+
+# 2) Crawl4AI v0.9 자체 호스팅: LLM 호출 없이 PruningContentFilter로 노이즈 제거
+from crawl4ai import AsyncWebCrawler, CrawlerRunConfig, CacheMode
+from crawl4ai.content_filter_strategy import PruningContentFilter
+from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
+
+md_gen = DefaultMarkdownGenerator(
+    content_filter=PruningContentFilter(threshold=0.48, threshold_type="dynamic")
+)
+run_cfg = CrawlerRunConfig(
+    cache_mode=CacheMode.ENABLED,  # 중복 URL 재수집 방지
+    excluded_tags=["nav", "footer", "aside"],
+    markdown_generator=md_gen,
+)
+```
+
+### 실무 도입 시 자주 막히는 트러블슈팅 3가지
+
+1. **Crawl4AI를 v0.9.x로 올린 뒤 사내 Docker API 호출이 `401 Unauthorized`로 막힐 때:**
+   v0.9.0부터 보안 기본(Secure-by-Default) 정책이 적용돼 API 토큰 없이 컨테이너 포트를 열어둘 수 없습니다. 컨테이너 환경변수에 `CRAWL4AI_API_TOKEN`을 명시적으로 주입하고 클라이언트 헤더 `Authorization: Bearer <token>`을 맞춰야 하며, 내부망 IP를 찌르는 SSRF 차단 정책 때문에 로컬 목업 서버 테스트 시 허용 목록 설정이 필요합니다.
+2. **Jina Reader에서 `409 BudgetExceededError`가 발생하거나 토큰이 순식간에 닳을 때:**
+   `X-Token-Budget`은 Jina 서버가 페이지를 렌더링·파싱한 뒤 응답 토큰이 예산을 넘기면 409를 반환하는 안전장치입니다. 409가 잦다면 `X-Target-Selector: article`과 `X-Remove-Selector`를 함께 걸어 메뉴와 댓글 DOM을 먼저 잘라내야 하며, 일반 HTML 문서에 `x-engine: readerlm-v2`(3배)나 `jina-ocr-v1`(40배) 헤더가 실수로 남아 있지 않은지 점검하세요.
+3. **Browserbase에서 브라우저 시간보다 프록시 GB 요금이 더 많이 나올 때:**
+   프록시 초과 단가가 GB당 $10~$12이므로 Playwright의 `page.route("**/*", ...)` 인터셉터에서 `image`, `media`, `font`, `stylesheet` 리소스 유형과 분석 스크립트 도메인을 `route.abort()`로 막아야 합니다. 이 설정 하나만 걸어도 페이지당 네트워크 전송량이 평균 3MB에서 300KB 이하로 떨어져 프록시 비용이 80% 이상 절감됩니다.
+
+*(확인 기준 날짜: 2026년 12월 26일)*
+
+## 참고 출처
+
+- [Firecrawl 공식 요금제 및 크레딧·동시성 가이드 (firecrawl.dev/pricing)](https://www.firecrawl.dev/pricing)
+- [Firecrawl 공식 기술 문서 · v2 API 및 MCP 서버 안내 (docs.firecrawl.dev)](https://docs.firecrawl.dev)
+- [Crawl4AI 공식 홈페이지 및 Cloud 요금제 안내 (crawl4ai.com)](https://crawl4ai.com)
+- [Crawl4AI 공식 GitHub 저장소 · v0.9 릴리스 및 보안 업데이트 (github.com/unclecode/crawl4ai)](https://github.com/unclecode/crawl4ai)
+- [Browserbase 공식 요금제 및 브라우저 시간·프록시 안내 (browserbase.com/pricing)](https://www.browserbase.com/pricing)
+- [Browserbase · Stagehand v4 공식 문서 및 MCP 가이드 (docs.browserbase.com)](https://docs.browserbase.com)
+- [Jina AI Reader 공식 문서 · r.jina.ai 요금 및 헤더 규격 (jina.ai/reader)](https://jina.ai/reader)
