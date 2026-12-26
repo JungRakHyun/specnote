@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg"><meta property="article:published_time" content="2026-12-26T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-26T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina","description":"2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg"],"datePublished":"2026-12-26T00:00:00.000Z","dateModified":"2026-12-26T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/"},"keywords":"AI웹스크래핑, Firecrawl, Crawl4AI, Browserbase, JinaReader, RAG, MCP"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Jina Reader(r.jina.ai)는 API 키 없이 무료로 상용 RAG 서비스 백엔드에 바로 연결해 써도 되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 상용 프로덕션에는 그대로 쓰기 어렵습니다. 키 없는 공용 게이트웨이는 분당 20요청(20 RPM)으로 강하게 제한되고, 무료 API 키에 기본 지급되는 1,000만 토큰도 비상업적(CC-BY-NC) 용도 조건이 붙어 있어 상용 트래픽은 $50(10억 토큰) 이상 유료 토큰 팩을 충전해야 합니다."}},{"@type":"Question","name":"Crawl4AI 오픈소스를 Docker로 사내 서버에 띄우면 프록시나 봇 차단 우회 비용까지 전부 0원으로 해결되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 소프트웨어 라이선스(Apache-2.0)와 크롤링 엔진 비용만 0원입니다. Cloudflare나 Akamai 같은 고급 봇 방어망이 걸린 사이트를 대규모로 긁으려면 외부 주거용(Residential) 프록시 구매 비용과 Chromium을 돌릴 서버 CPU·RAM 인프라 비용을 직접 부담해야 합니다."}},{"@type":"Question","name":"Firecrawl로 403 차단이나 429 제한에 걸려 실패한 페이지도 월간 크레딧에서 차감되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 대상 사이트의 401·403·429 차단이나 결과가 비어 있는 요청은 크레딧이 청구되지 않습니다. 다만 페이지가 존재하지 않거나 서버 오류를 반환하는 404·500 응답은 본문이 반환된 것으로 간주해 1크레딧이 정상 차감되므로 사전에 /map으로 유효 URL을 거르는 편이 유리합니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-26T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 26일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 26일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 18분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg" alt="2026년 12월 Firecrawl v2, Crawl4AI v0.9, Browserbase, Jina Reader 아키텍처·과금·한도 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>기본 마크다운 수집은 페이지당 1크레딧($0.001 수준)처럼 보이지만, JSON 구조화 추출(+4크레딧), 스텔스 프록시(2~5배), Jina OCR(40배) 옵션을 켜는 순간 실비용이 최대 40배까지 뜁니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Crawl4AI는 v0.9.6 기준 Apache-2.0 셀프호스팅과 클라우드 Starter($10/1만 크레딧)를 모두 제공하며, Browserbase는 Stagehand v4 기반 100시간·1GB 프록시($20/월)로 로그인·클릭 에이전트 작업에 특화됐습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>정적·문서 사이트 빠른 RAG 수집은 Jina Reader나 Firecrawl v2, 비용 절감과 사내 보안은 Crawl4AI Docker, 다단계 웹 조작 자동화는 Browserbase로 용도를 분리해야 과금 누수를 막을 수 있습니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-기존-크롤러와-다른-ai-웹-스크래핑-구조" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 기존 크롤러와 다른 AI 웹 스크래핑 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-웹-스크래핑-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 웹 스크래핑 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-firecrawl-문서-사이트-통째-수집--rag-파이프라인-표준" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. Firecrawl (문서 사이트 통째 수집 · RAG 파이프라인 표준)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-crawl4ai-pythondocker-무료-셀프호스팅--가성비-1순위" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Crawl4AI (Python·Docker 무료 셀프호스팅 · 가성비 1순위)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-browserbase-원격-브라우저-인프라--로그인클릭-에이전트-전용" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Browserbase (원격 브라우저 인프라 · 로그인·클릭 에이전트 전용)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-jina-reader-url-앞-1줄-붙이기--초저가-경량-읽기-게이트웨이" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Jina Reader (URL 앞 1줄 붙이기 · 초저가 경량 읽기 게이트웨이)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-ai-스크래핑-api를-쓰지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 AI 스크래핑 API를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-비용-절감--트러블슈팅-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 비용 절감 · 트러블슈팅 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#시나리오별-월간-실비용-비교-rag-대량-수집-vs-브라우저-에이전트-조작" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">시나리오별 월간 실비용 비교 (RAG 대량 수집 vs 브라우저 에이전트 조작)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#토큰대역폭-70-아끼는-before--after-실전-세팅" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">토큰·대역폭 70% 아끼는 Before / After 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>AI 에이전트와 RAG 파이프라인을 구축할 때 기본 웹 스크래핑 단가표만 보고 “1페이지당 1크레딧이면 월 10만 페이지도 몇만 원이면 되겠네”라고 계산했다가 청구서를 보고 당황하는 경우가 잦습니다. 구조화 JSON 추출, 스텔스 프록시, OCR 옵션을 켜는 순간 <strong>페이지당 차감 단위가 3배에서 최대 40배까지 불어나기 때문</strong>입니다.</p>
+<p>이 글에서는 <strong>2026년 12월 26일 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader 공식 요금표와 기술 문서</strong>를 교차 검증해 렌더링 원리, 과금 배수 함정, 용도별 선택 기준, 월간 실비용과 비용 절감 설정 코드까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-기존-크롤러와-다른-ai-웹-스크래핑-구조">1. 원리부터 짚기: 기존 크롤러와 다른 AI 웹 스크래핑 구조</h2>
+<p>과거 BeautifulSoup이나 Scrapy로 HTML을 긁을 때는 CSS 선택자를 수작업으로 지정해 특정 표만 떼어 왔습니다. 반면 AI 웹 스크래핑 도구는 사이트마다 레이아웃이 달라도 LLM 컨텍스트 창에 바로 넣을 수 있게 <strong>동적 DOM 렌더링, 노이즈 제거, 마크다운·JSON 증류</strong>를 한 번에 처리합니다.</p>
+<ul>
+<li><strong>정적 HTTP Fetch vs 헤드리스 브라우저 렌더링:</strong> <code>curl</code> 기반 수집은 속도가 밀리초 단위로 빠르고 비용이 싸지만, React·Next.js 같은 클라이언트 렌더링(SPA) 페이지에서는 빈 껍데기만 가져옵니다. 따라서 Playwright·Chromium 기반 원격 브라우저를 띄워 JS 실행과 스크롤을 마친 뒤 DOM을 추출해야 하며, 이 브라우저 유지 시간과 메모리가 서비스 단가를 결정합니다.</li>
+<li><strong>마크다운 증류(Distillation)와 토큰 절감:</strong> 내비게이션 메뉴, 광고 스크립트, 푸터가 섞인 원본 HTML을 그대로 임베딩하면 토큰 비용이 5~10배 낭비됩니다. 최신 AI 스크래퍼는 Readability 휴리스틱과 소형 추출 모델(예: ReaderLM-v2)로 본문만 남긴 마크다운을 생성해 <a href="/specnote/posts/2026-vector-database-rag-comparison/">2026 벡터 DB·RAG 인프라 비교</a>에서 다룬 청킹 품질과 RAM 효율을 동시에 높입니다.</li>
+<li><strong>읽기 전용 추출 vs 상태 유지(Stateful) 브라우저 조작:</strong> 공개 문서를 긁어오는 작업은 Stateless 요청 한 번으로 끝나지만, 로그인 후 대시보드 버튼을 누르거나 장바구니·결제 폼을 이동해야 하는 작업은 쿠키와 세션을 물고 가는 원격 브라우저 인프라가 필요합니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 AI 웹 스크래핑 생태계 4대 핵심 변화</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) Firecrawl v2 엔드포인트 통합과 Interact 과금:</strong> v2 체계에서 <code>/scrape</code>, <code>/crawl</code>, <code>/map</code>, <code>/search</code>, <code>/interact</code>, <code>/monitor</code>가 단일 크레딧 풀로 통합됐습니다. 기본 스크래핑은 1크레딧이지만 JSON·질문 추출이나 스텔스 프록시 추가 시 페이지당 <strong>+4크레딧(총 5크레딧)</strong>이 붙으며, <code>/interact</code> 브라우저 세션은 코드 전용 분당 2크레딧·프롬프트 사용 시 <strong>분당 7크레딧</strong>이 차감됩니다.<br/>
+<strong>2) Crawl4AI v0.9.x 보안 기본값 강화와 클라우드 정착:</strong> 2026년 중반 v0.9.0부터 셀프호스팅 Docker 서버가 보안 기본(Secure-by-Default)으로 바뀌어 <code>CRAWL4AI_API_TOKEN</code> 인증과 훅 비활성화가 적용됐고, v0.9.6에서 TLS 인증서 조회 SSRF와 세션 간 쿠키 격리 패치까지 완료됐습니다. 관리형 Crawl4AI Cloud(Starter 월 $10·1만 크레딧)와 네이티브 MCP 서버도 정식 제공됩니다.<br/>
+<strong>3) Browserbase와 Stagehand v4 · 자체 Fetch/Search 확장:</strong> Browserbase는 자연어 기반 오픈소스 브라우저 자동화 SDK인 <strong>Stagehand v4</strong>(<code>act</code>·<code>extract</code>·<code>observe</code>)와 공식 MCP 서버를 전면에 내세웠습니다. Developer(월 $20) 기준 100 브라우저 시간(초과 $0.12/시간)과 1GB 프록시 대역폭(초과 $12/GB)을 제공하며, 에이전트 실행·Search·Fetch 호출이 플랜에 포함됩니다.<br/>
+<strong>4) Jina Reader 토큰 풀 모델과 3배·40배 배수 옵션:</strong> <code>r.jina.ai</code>는 월 구독 대신 <strong>$50(10억 토큰 · 500 RPM)</strong>, <strong>$500(110억 토큰 · 5,000 RPM)</strong> 선불 토큰 풀을 사용합니다. 단, <code>x-engine: readerlm-v2</code> 헤더를 켜면 출력 토큰의 <strong>3배</strong>, <code>X-Respond-With: jina-ocr-v1</code>을 켜면 <strong>40배</strong>가 차감되므로 기본 옵션과 혼동하면 안 됩니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-웹-스크래핑-4종-정밀-비교">2. 2026년 12월 AI 웹 스크래핑 4종 정밀 비교</h2>
+<p>네 도구의 2026년 12월 기준 수집 구조, 유료 시작 요금, 무료 한도와 동시성 제한, 강점·제약을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 24일 서울외국환중개 매매기준율 1,338.20원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">서비스 (최신 기반)</th><th style="text-align:left">수집 방식 · 라이선스</th><th style="text-align:left">유료 시작 가격 (USD)</th><th style="text-align:left">무료 한도 · 동시성/속도</th><th style="text-align:left">핵심 강점 · 주의할 제약</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Firecrawl v2</strong><br/>(AGPL-3.0 코어)</td><td style="text-align:left">API · SDK · MCP<br/><strong>Markdown / JSON</strong> 중심</td><td style="text-align:left">Hobby <strong>$19/월</strong> (15,000크레딧)<br/>Standard <strong>$99/월</strong> (100,000크레딧)<br/><em>(연간 결제 시 $16 · $83/월)</em></td><td style="text-align:left">Free <strong>$0</strong> (월 1,000크레딧)<br/>동시 브라우저 <strong>2개</strong><br/><em>(Hobby 5 · Standard 25개)</em></td><td style="text-align:left"><strong><code>/map</code>·<code>/crawl</code>·<code>/search</code> 원스톱</strong><br/>401·403·429 실패 시 크레딧 미차감<br/><strong>JSON·스텔스 추가 시 5크레딧/페이지</strong></td></tr><tr><td style="text-align:left"><strong>Crawl4AI v0.9</strong><br/>(Apache-2.0 OSS)</td><td style="text-align:left">Python · Docker · MCP<br/>자체 호스팅 또는 클라우드</td><td style="text-align:left"><strong>OSS $0</strong> (자체 서버)<br/>Cloud Starter <strong>$10/월</strong> (10,000크레딧)<br/>Builder <strong>$99/월</strong> (125,000크레딧)</td><td style="text-align:left">Cloud Free <strong>$0</strong> (1,000크레딧)<br/><strong>10 RPM · 동시 2개</strong><br/><em>(Starter 120 RPM · 동시 10개)</em></td><td style="text-align:left"><strong>Apache-2.0 완전 무료 셀프호스팅</strong><br/><code>PruningContentFilter</code> 등 정교한 제어<br/><strong>고난도 봇 방어 시 프록시 직접 구축</strong></td></tr><tr><td style="text-align:left"><strong>Browserbase</strong><br/>(Stagehand v4)</td><td style="text-align:left">원격 클라우드 브라우저<br/>Playwright · <strong>MCP</strong> 연동</td><td style="text-align:left">Developer <strong>$20/월</strong> (100시간 · 1GB)<br/>Startup <strong>$99/월</strong> (500시간 · 5GB)<br/><em>(초과 $0.12~$0.10/hr · $12~$10/GB)</em></td><td style="text-align:left">Free <strong>$0</strong> (1브라우저 시간)<br/>동시 <strong>3개</strong> · 세션 최대 <strong>15분</strong><br/><em>(에이전트 3회 · $5 토큰 포함)</em></td><td style="text-align:left"><strong>로그인·다단계 클릭 · 세션 녹화</strong><br/>자동 캡차 해결 · 스텔스(유료 플랜)<br/><strong>단순 RAG 대량 수집 시 프록시비 급증</strong></td></tr><tr><td style="text-align:left"><strong>Jina Reader</strong><br/>(<code>r.jina.ai</code> · <code>s.jina.ai</code>)</td><td style="text-align:left">URL 접두사 · HTTP API<br/><strong>토큰 풀 종량제</strong></td><td style="text-align:left"><strong>선불 토큰 팩 (구독 없음)</strong><br/>Standard <strong>$50</strong> (10억 토큰)<br/>Premium <strong>$500</strong> (110억 토큰)</td><td style="text-align:left">무인증 <strong>20 RPM</strong> ($0)<br/>무료 API 키 <strong>1,000만 토큰</strong><br/><strong>500 RPM</strong> (비상업 CC-BY-NC)</td><td style="text-align:left"><strong>코드 1줄 즉시 마크다운 변환</strong><br/>실패 요청 0원 · <code>X-Token-Budget</code> 제어<br/><strong>OCR(40배)·ReaderLM(3배) 배수 주의</strong></td></tr></tbody></table>
+<h3 id="1-firecrawl-문서-사이트-통째-수집--rag-파이프라인-표준">1. Firecrawl (문서 사이트 통째 수집 · RAG 파이프라인 표준)</h3>
+<p>URL 하나만 넘기면 하위 링크를 자동으로 찾아내 사이트 전체를 마크다운이나 JSON으로 변환해 주는 API 중심 서비스입니다. <code>/map</code>으로 사이트맵과 URL 목록을 먼저 뽑고, <code>/crawl</code>이나 <code>/scrape</code>로 본문만 골라 담는 흐름이 가장 깔끔합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <a href="/specnote/posts/2026-mcp-server-beginner-guide/">2026 MCP 입문 가이드</a>처럼 Claude Code나 Cursor에 <code>firecrawl-mcp-server</code>를 물려 실시간 문서 참조를 붙이기가 가장 쉽고, 401·403·429 차단 실패분은 크레딧에서 차감하지 않습니다.</li>
+<li><strong>비용 감각:</strong> Hobby(월 $19, 약 2.5만 원)에 15,000크레딧, Standard(월 $99, 약 13.2만 원)에 100,000크레딧이 들어 있으며, 동시 브라우저 수가 각각 5개와 25개로 넉넉합니다. AGPL-3.0 오픈소스 본체와 경량 <code>firecrawl-local</code> 바이너리도 공개돼 있습니다.</li>
+<li><strong>주의할 제약:</strong> 기본 마크다운 스크래핑은 1크레딧이지만, 스키마 기반 JSON 추출(+4크레딧)이나 고급 스텔스 프록시(+4크레딧)를 겹쳐 쓰면 페이지당 소모량이 5크레딧 이상으로 급증합니다.</li>
+</ul>
+<h3 id="2-crawl4ai-pythondocker-무료-셀프호스팅--가성비-1순위">2. Crawl4AI (Python·Docker 무료 셀프호스팅 · 가성비 1순위)</h3>
+<p>Apache-2.0 라이선스로 완전 공개된 Python 비동기 크롤러로, AWS EC2나 사내 서버에 직접 컨테이너를 띄워 라이선스 비용 없이 대량 크롤링을 돌리는 데 최적화돼 있습니다. 서버 관리가 번거로운 팀을 위해 미국·유럽·싱가포르 리전을 지원하는 Crawl4AI Cloud도 운영합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <code>BrowserConfig</code>와 <code>CrawlerRunConfig</code>로 프록시 로테이션, JS 초기화 스크립트, LLM 없는 휴리스틱 필터(<code>PruningContentFilter</code> · <code>BM25ContentFilter</code>)를 세밀하게 짤 수 있고, v0.9.6 기준 SSE·<code>stdio</code> 기반 MCP 서버 연동이 매끄럽습니다.</li>
+<li><strong>비용 감각:</strong> 자체 호스팅은 소프트웨어 비용 $0이며, 관리형 클라우드 역시 Starter 월 $10(약 1.3만 원)에 10,000크레딧(초과 약 $1/1,000크레딧), Builder 월 $99(약 13.2만 원)에 125,000크레딧으로 진입 문턱이 낮습니다.</li>
+<li><strong>주의할 제약:</strong> 자체 호스팅 시 Chromium 프로세스가 대당 300~500MB RAM을 점유하므로 20~50개 병렬 처리를 하려면 서버 메모리 증설과 외부 주거용 프록시 계약을 따로 챙겨야 합니다. 또한 관리형 클라우드에서 브라우저 렌더링·고난도 봇 우회 시 기본 대비 2~4배 크레딧이 차감됩니다.</li>
+</ul>
+
+<h3 id="3-browserbase-원격-브라우저-인프라--로그인클릭-에이전트-전용">3. Browserbase (원격 브라우저 인프라 · 로그인·클릭 에이전트 전용)</h3>
+<p>단순 문서 수집기가 아니라 AI 에이전트가 실제 사용자처럼 웹 브라우저를 열고 로그인, 버튼 클릭, 폼 입력, 파일 다운로드를 수행하도록 설계된 클라우드 브라우저 인프라입니다. 자체 오픈소스 프레임워크인 Stagehand v4의 <code>act</code>, <code>extract</code>, <code>observe</code> 메서드와 매끄럽게 맞물립니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 세션 녹화·DOM 리플레이 디버깅, 자동 캡차 해결(Developer 이상), 최대 6시간 장기 세션 유지, 글로벌 멀티 리전 지원으로 <a href="/specnote/posts/2026-ai-computer-use-agents-comparison/">2026 AI 자율 에이전트 비교</a>에서 다룬 웹 조작 에이전트의 백엔드로 쓰기 좋습니다.</li>
+<li><strong>비용 감각:</strong> Developer(월 $20, 약 2.7만 원)는 100 브라우저 시간(초과 $0.12/시간)·동시 25브라우저·프록시 1GB를, Startup(월 $99, 약 13.2만 원)은 500 브라우저 시간(초과 $0.10/시간)·동시 100브라우저·프록시 5GB를 제공합니다.</li>
+<li><strong>주의할 제약:</strong> 프록시 초과 대역폭 단가가 <strong>GB당 $10~$12</strong>로 꽤 비쌉니다. 이미지·광고·동영상을 차단하지 않은 채 브라우저로 일반 웹페이지 1만 건을 띄우면 HTML 외 에셋 트래픽만으로 수십 GB가 빠져나가 수십만 원이 추가 청구될 수 있습니다.</li>
+</ul>
+<h3 id="4-jina-reader-url-앞-1줄-붙이기--초저가-경량-읽기-게이트웨이">4. Jina Reader (URL 앞 1줄 붙이기 · 초저가 경량 읽기 게이트웨이)</h3>
+<p>크롤러 서버나 SDK 세팅 없이 조회할 URL 앞에 <code>https://r.jina.ai/</code>만 붙이면 즉시 깨끗한 마크다운을 스트리밍해 주는 초경량 API입니다. 월 구독 고정비 없이 선불 토큰을 사 두고 검색(<code>s.jina.ai</code>)·임베딩·리랭커와 같은 잔액 풀을 공유합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 출력 마크다운 토큰 수만큼만 과금되므로 텍스트 밀도가 높은 기술 문서·블로그 수집 단가가 매우 낮습니다. $50(약 6.7만 원)에 10억 토큰(100만 토큰당 $0.050)이 충전되며, 만료 압박 없이 소진한 만큼만 씁니다.</li>
+<li><strong>비용 감각:</strong> 평균 3,000토큰짜리 웹페이지 10만 건을 기본 모드로 읽으면 약 3억 토큰(약 $15, 약 2만 원) 수준으로 4종 중 가장 저렴합니다. 실패한 요청은 토큰을 깎지 않습니다.</li>
+<li><strong>주의할 제약:</strong> 로그인 세션 유지나 다단계 버튼 클릭 같은 인터랙션이 불가능하고, 강력한 봇 방어가 걸린 쇼핑몰·금융 사이트 통과율은 Firecrawl 스텔스 모드나 Browserbase보다 떨어집니다. 이미지 PDF나 복잡한 표에 <code>jina-ocr-v1</code>을 쓰면 <strong>토큰 40배</strong>가 청구되므로 대용량 문서 OCR은 <a href="/specnote/posts/2026-ai-document-parsing-ocr-comparison/">2026 한국어 AI 문서 파싱·OCR 비교</a>의 전용 파서를 따로 붙이는 편이 낫습니다.</li>
+</ul>
+<h2 id="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>AI 웹 수집 도구는 <strong>“대상 사이트가 정적 문서인지 로그인·조작이 필요한 동적 앱인지, 그리고 월간 페이지 규모가 몇 만 건인지”</strong>에 따라 정답이 갈립니다.</p>
+<ol>
+<li><strong>초기 MVP · 에이전트에 웹 검색·문서 읽기만 즉시 붙이려는 1인 개발자 → Jina Reader (<code>r.jina.ai</code>)</strong>
+가입 직후 무료 API 키(1,000만 토큰 · 500 RPM)로 테스트한 뒤 상용 전환 시 $50 토큰 팩만 결제하면 월 고정비 없이 가장 싸게 운영할 수 있습니다.</li>
+<li><strong>사내 RAG 지식베이스 구축 · 기술 문서·정책 사이트 통째 크롤링 팀 → Firecrawl v2 (Hobby/Standard)</strong>
+<code>/map</code>과 <code>/crawl</code> 조합으로 사이트 전체 구조를 누락 없이 긁어오고, Claude Code·Cursor용 MCP 서버까지 당일 연결할 수 있어 개발 공수가 가장 적습니다.</li>
+<li><strong>데이터 반출이 금지된 사내망 · 월 50만 페이지 이상 대량 수집으로 API 비용을 줄이려는 팀 → Crawl4AI v0.9 (자체 호스팅)</strong>
+Apache-2.0 Docker 컨테이너에 <code>PruningContentFilter</code>를 얹어 자체 VM에서 돌리면 크롤링 플랫폼 마진을 0원으로 없앨 수 있습니다.</li>
+<li><strong>로그인 · 다단계 폼 입력 · 예약·모니터링 등 웹 브라우저 조작이 필수인 AI 에이전트 → Browserbase + Stagehand v4</strong>
+실패 원인 리플레이와 6시간 장기 세션, 캡차 자동 처리까지 플랫폼이 책임지므로 Playwright 인프라 유지보수 인력을 따로 둘 필요가 없습니다.</li>
+<li><strong>로컬 LLM 파이프라인에서 소형 프록시·검색 API를 빠르게 묶고 싶은 Python 팀 → Crawl4AI Cloud (Starter $10)</strong>
+월 $10(1만 크레딧 · 동시 10개)로 Firecrawl Hobby($19)보다 낮은 시작 가격에 관리형 렌더링과 프록시 로테이션을 쓸 수 있습니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-ai-스크래핑-api를-쓰지-마세요">이럴 땐 유료 AI 스크래핑 API를 쓰지 마세요</h3>
+<ul>
+<li><strong>대상 사이트가 공식 REST/GraphQL API나 RSS 피드, <code>sitemap.xml</code> + 마크다운 원본(<code>/llms.txt</code>)을 제공하는 경우:</strong> 요즘 기술 문서와 SaaS 블로그 상당수가 AI 친화적인 <code>llms.txt</code>나 순수 <code>.md</code> 엔드포인트를 직접 열어 둡니다. 이런 사이트에 유료 브라우저 크롤러를 태우는 것은 불필요한 비용과 지연을 자초하는 셈입니다.</li>
+<li><strong>월 1,000건 미만의 정형 HTML 페이지(공고·뉴스)만 긁는 사내 배치:</strong> 레이아웃이 고정된 사이트 몇 곳만 주기적으로 긁는다면 Python <code>httpx</code> + <code>trafilatura</code>(또는 <code>BeautifulSoup</code>) 스크립트 30줄로 0원에 해결됩니다.</li>
+<li><strong>스캔 PDF·한국어 복잡한 다단 보고서 추출이 주력인 경우:</strong> 웹 스크래퍼의 OCR 옵션(Jina <code>jina-ocr-v1</code> 40배 등)을 돌리는 대신 Upstage Document Parse나 Mistral OCR 같은 전용 문서 파서로 넘기는 편이 표 정확도와 비용 모두 유리합니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-비용-절감--트러블슈팅-세팅">4. 월간 실비용 시뮬레이션과 비용 절감 · 트러블슈팅 세팅</h2>
+<h3 id="시나리오별-월간-실비용-비교-rag-대량-수집-vs-브라우저-에이전트-조작">시나리오별 월간 실비용 비교 (RAG 대량 수집 vs 브라우저 에이전트 조작)</h3>
+<p>두 가지 대표 워크로드에 대해 <strong>2026년 12월 24일 환율(1,338.20원/달러)</strong> 기준으로 월간 예상 청구액을 계산했습니다. 시나리오 A는 <strong>월 5만 페이지 RAG 수집(일반 문서 4만 건 + 스텔스·JSON 1만 건, 페이지당 평균 출력 3,000토큰)</strong>, 시나리오 B는 <strong>로그인·클릭이 포함된 동적 웹 에이전트 월 300 브라우저 시간(프록시 8GB 사용)</strong> 가정입니다.</p>
+<table><thead><tr><th style="text-align:left">도구 (적용 플랜)</th><th style="text-align:left">시나리오 A: RAG 월 5만 페이지 (일반 4만 + 스텔스·JSON 1만)</th><th style="text-align:left">시나리오 B: 동적 웹 조작 월 300시간 · 프록시 8GB</th><th style="text-align:left">비용 급등 트리거 · 절감 핵심</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Firecrawl v2</strong><br/>(Standard / Scale)</td><td style="text-align:left">4만×1cr + 1만×5cr = 9만 크레딧<br/><strong>Standard $99/월</strong> (약 13.2만 원)</td><td style="text-align:left"><code>/interact</code> 프롬프트(분당 7cr) 기준<br/>300시간 = 12.6만 크레딧+<strong>$99~$399/월</strong></td><td style="text-align:left"><strong>JSON·스텔스 +4크레딧 중첩</strong><br/><code>/map</code>으로 URL 사전 필터링 필수</td></tr><tr><td style="text-align:left"><strong>Crawl4AI</strong><br/>(Cloud / OSS)</td><td style="text-align:left">Cloud 4만×1cr + 1만×3cr = 7만 크레딧<br/><strong>Builder $99/월</strong> (약 13.2만 원)<br/><em>(OSS 자체 호스팅 시 라이선스 $0)</em></td><td style="text-align:left">Cloud는 정적·단발 수집 중심<br/><strong>OSS Playwright 자체 구축 권장</strong><br/><em>(VM + 외부 프록시 실비)</em></td><td style="text-align:left"><strong>브라우저·스텔스 2~4배 배수</strong><br/>CSS/휴리스틱 필터로 LLM 추출 대체</td></tr><tr><td style="text-align:left"><strong>Browserbase</strong><br/>(Developer / Startup)</td><td style="text-align:left">약 120시간 + 에셋 포함 50~75GB<br/>프록시 초과분 때문에 <strong>비효율적($500+)</strong><br/><em>(단순 RAG 수집용 부적합)</em></td><td style="text-align:left"><strong>Startup $99/월</strong> (500시간·5GB)<br/>+ 초과 프록시 3GB($30)<br/><strong>총 약 $129/월</strong> (약 17.3만 원)</td><td style="text-align:left"><strong>이미지·폰트·동영상 대역폭($10~$12/GB)</strong><br/>불필요한 정적 리소스 요청 차단 필수</td></tr><tr><td style="text-align:left"><strong>Jina Reader</strong><br/>(<code>r.jina.ai</code> 1B 풀)</td><td style="text-align:left">4만×3k + 1만×3k×3(<code>readerlm-v2</code>)<br/>= 2.1억 토큰 → <strong>월 환산 약 $10.50</strong> (약 1.4만 원)<br/><em>(단, $50 선불 결제 · 고급 스텔스 제외)</em></td><td style="text-align:left"><strong>구현 불가 (읽기 전용 API)</strong><br/>로그인 세션 유지·버튼 클릭 미지원</td><td style="text-align:left"><strong><code>jina-ocr-v1</code> 사용 시 토큰 40배</strong><br/><code>X-Target-Selector</code>로 본문만 추출</td></tr></tbody></table>
+<p>수치에서 드러나듯 <strong>단순 공개 웹 문서 RAG 수집(시나리오 A)</strong>은 Jina Reader(약 $10.50/월 환산)나 Crawl4AI OSS($0), 사이트 전체 구조화까지 필요하다면 Firecrawl Standard($99)가 비용과 개발 공수 면에서 뚜렷하게 유리합니다. 반대로 Browserbase를 단순 크롤링에 쓰면 대역폭 초과 요금 때문에 비용이 폭발하지만, <strong>로그인과 다단계 클릭(시나리오 B)</strong> 영역으로 넘어오면 Startup($99) + 프록시 3GB($30) 조합인 <strong>약 $129/월</strong>로 가장 예측 가능하게 동작합니다.</p>
+<h3 id="토큰대역폭-70-아끼는-before--after-실전-세팅">토큰·대역폭 70% 아끼는 Before / After 실전 세팅</h3>
+<p>실무에서 가장 빈번한 과금 낭비는 페이지 전체(상단 메뉴·댓글·사이드바·광고 이미지)를 그대로 마크다운으로 변환하거나 원격 브라우저에서 이미지·폰트를 다 내려받는 실수입니다. 아래처럼 <strong>본문 선택자 지정 + 토큰 상한선(<code>X-Token-Budget</code>) + Crawl4AI 휴리스틱 프루닝 필터</strong>를 걸면 출력 토큰과 대역폭을 즉시 60~80% 줄일 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="python"><code><span class="line"><span style="color:#8B949E"># [Before — 전체 페이지 무제한 변환 + 무거운 LLM 추출기 매번 호출]</span></span>
+<span class="line"><span style="color:#8B949E"># 내비게이션·광고·댓글까지 토큰으로 환산돼 Jina/LLM 비용이 3~5배 낭비됨</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> requests</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">res </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> requests.get(</span></span>
+<span class="line"><span style="color:#A5D6FF">    &quot;https://r.jina.ai/https://docs.example.com/guide&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    headers</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;Authorization&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#FF7B72">f</span><span style="color:#A5D6FF">&quot;Bearer </span><span style="color:#FF7B72">{</span><span style="color:#79C0FF">JINA_API_KEY</span><span style="color:#FF7B72">}</span><span style="color:#A5D6FF">&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;x-engine&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;readerlm-v2&quot;</span><span style="color:#E6EDF3">,  </span><span style="color:#8B949E"># 주의: 전체 페이지에 3배 토큰 배수 적용</span></span>
+<span class="line"><span style="color:#E6EDF3">    },</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># [After — 본문 CSS 선택자 격리 + 토큰 예산 상한 + Crawl4AI 무료 휴리스틱 필터]</span></span>
+<span class="line"><span style="color:#8B949E"># 1) Jina Reader 호출 시 불필요한 영역을 서버 측에서 먼저 제거하고 예산 상한 지정</span></span>
+<span class="line"><span style="color:#E6EDF3">res_opt </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> requests.get(</span></span>
+<span class="line"><span style="color:#A5D6FF">    &quot;https://r.jina.ai/https://docs.example.com/guide&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    headers</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;Authorization&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#FF7B72">f</span><span style="color:#A5D6FF">&quot;Bearer </span><span style="color:#FF7B72">{</span><span style="color:#79C0FF">JINA_API_KEY</span><span style="color:#FF7B72">}</span><span style="color:#A5D6FF">&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;X-Target-Selector&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;main, article&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;X-Remove-Selector&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;nav, footer, .sidebar, .ads&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;X-Token-Budget&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;4000&quot;</span><span style="color:#E6EDF3">,  </span><span style="color:#8B949E"># 4,000토큰 초과 시 409 차단으로 폭주 방지</span></span>
+<span class="line"><span style="color:#E6EDF3">    },</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># 2) Crawl4AI v0.9 자체 호스팅: LLM 호출 없이 PruningContentFilter로 노이즈 제거</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> crawl4ai </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> AsyncWebCrawler, CrawlerRunConfig, CacheMode</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> crawl4ai.content_filter_strategy </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> PruningContentFilter</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> crawl4ai.markdown_generation_strategy </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> DefaultMarkdownGenerator</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">md_gen </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> DefaultMarkdownGenerator(</span></span>
+<span class="line"><span style="color:#FFA657">    content_filter</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">PruningContentFilter(</span><span style="color:#FFA657">threshold</span><span style="color:#FF7B72">=</span><span style="color:#79C0FF">0.48</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">threshold_type</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;dynamic&quot;</span><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">run_cfg </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> CrawlerRunConfig(</span></span>
+<span class="line"><span style="color:#FFA657">    cache_mode</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">CacheMode.</span><span style="color:#79C0FF">ENABLED</span><span style="color:#E6EDF3">,  </span><span style="color:#8B949E"># 중복 URL 재수집 방지</span></span>
+<span class="line"><span style="color:#FFA657">    excluded_tags</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">[</span><span style="color:#A5D6FF">&quot;nav&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">&quot;footer&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">&quot;aside&quot;</span><span style="color:#E6EDF3">],</span></span>
+<span class="line"><span style="color:#FFA657">    markdown_generator</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">md_gen,</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span></code></pre>
+<h3 id="실무-도입-시-자주-막히는-트러블슈팅-3가지">실무 도입 시 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Crawl4AI를 v0.9.x로 올린 뒤 사내 Docker API 호출이 <code>401 Unauthorized</code>로 막힐 때:</strong>
+v0.9.0부터 보안 기본(Secure-by-Default) 정책이 적용돼 API 토큰 없이 컨테이너 포트를 열어둘 수 없습니다. 컨테이너 환경변수에 <code>CRAWL4AI_API_TOKEN</code>을 명시적으로 주입하고 클라이언트 헤더 <code>Authorization: Bearer &lt;token&gt;</code>을 맞춰야 하며, 내부망 IP를 찌르는 SSRF 차단 정책 때문에 로컬 목업 서버 테스트 시 허용 목록 설정이 필요합니다.</li>
+<li><strong>Jina Reader에서 <code>409 BudgetExceededError</code>가 발생하거나 토큰이 순식간에 닳을 때:</strong>
+<code>X-Token-Budget</code>은 Jina 서버가 페이지를 렌더링·파싱한 뒤 응답 토큰이 예산을 넘기면 409를 반환하는 안전장치입니다. 409가 잦다면 <code>X-Target-Selector: article</code>과 <code>X-Remove-Selector</code>를 함께 걸어 메뉴와 댓글 DOM을 먼저 잘라내야 하며, 일반 HTML 문서에 <code>x-engine: readerlm-v2</code>(3배)나 <code>jina-ocr-v1</code>(40배) 헤더가 실수로 남아 있지 않은지 점검하세요.</li>
+<li><strong>Browserbase에서 브라우저 시간보다 프록시 GB 요금이 더 많이 나올 때:</strong>
+프록시 초과 단가가 GB당 $10~$12이므로 Playwright의 <code>page.route(&quot;**/*&quot;, ...)</code> 인터셉터에서 <code>image</code>, <code>media</code>, <code>font</code>, <code>stylesheet</code> 리소스 유형과 분석 스크립트 도메인을 <code>route.abort()</code>로 막아야 합니다. 이 설정 하나만 걸어도 페이지당 네트워크 전송량이 평균 3MB에서 300KB 이하로 떨어져 프록시 비용이 80% 이상 절감됩니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 26일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://www.firecrawl.dev/pricing" target="_blank" rel="noopener noreferrer">Firecrawl 공식 요금제 및 크레딧·동시성 가이드 (firecrawl.dev/pricing)</a></li>
+<li><a href="https://docs.firecrawl.dev" target="_blank" rel="noopener noreferrer">Firecrawl 공식 기술 문서 · v2 API 및 MCP 서버 안내 (docs.firecrawl.dev)</a></li>
+<li><a href="https://crawl4ai.com" target="_blank" rel="noopener noreferrer">Crawl4AI 공식 홈페이지 및 Cloud 요금제 안내 (crawl4ai.com)</a></li>
+<li><a href="https://github.com/unclecode/crawl4ai" target="_blank" rel="noopener noreferrer">Crawl4AI 공식 GitHub 저장소 · v0.9 릴리스 및 보안 업데이트 (github.com/unclecode/crawl4ai)</a></li>
+<li><a href="https://www.browserbase.com/pricing" target="_blank" rel="noopener noreferrer">Browserbase 공식 요금제 및 브라우저 시간·프록시 안내 (browserbase.com/pricing)</a></li>
+<li><a href="https://docs.browserbase.com" target="_blank" rel="noopener noreferrer">Browserbase · Stagehand v4 공식 문서 및 MCP 가이드 (docs.browserbase.com)</a></li>
+<li><a href="https://jina.ai/reader" target="_blank" rel="noopener noreferrer">Jina AI Reader 공식 문서 · r.jina.ai 요금 및 헤더 규격 (jina.ai/reader)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Jina Reader(r.jina.ai)는 API 키 없이 무료로 상용 RAG 서비스 백엔드에 바로 연결해 써도 되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 상용 프로덕션에는 그대로 쓰기 어렵습니다. 키 없는 공용 게이트웨이는 분당 20요청(20 RPM)으로 강하게 제한되고, 무료 API 키에 기본 지급되는 1,000만 토큰도 비상업적(CC-BY-NC) 용도 조건이 붙어 있어 상용 트래픽은 $50(10억 토큰) 이상 유료 토큰 팩을 충전해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Crawl4AI 오픈소스를 Docker로 사내 서버에 띄우면 프록시나 봇 차단 우회 비용까지 전부 0원으로 해결되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 소프트웨어 라이선스(Apache-2.0)와 크롤링 엔진 비용만 0원입니다. Cloudflare나 Akamai 같은 고급 봇 방어망이 걸린 사이트를 대규모로 긁으려면 외부 주거용(Residential) 프록시 구매 비용과 Chromium을 돌릴 서버 CPU·RAM 인프라 비용을 직접 부담해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Firecrawl로 403 차단이나 429 제한에 걸려 실패한 페이지도 월간 크레딧에서 차감되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 대상 사이트의 401·403·429 차단이나 결과가 비어 있는 요청은 크레딧이 청구되지 않습니다. 다만 페이지가 존재하지 않거나 서버 오류를 반환하는 404·500 응답은 본문이 반환된 것으로 간주해 1크레딧이 정상 차감되므로 사전에 /map으로 유효 URL을 거르는 편이 유리합니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%9B%B9%EC%8A%A4%ED%81%AC%EB%9E%98%ED%95%91/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI웹스크래핑</a><a href="/specnote/tags/Firecrawl/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Firecrawl</a><a href="/specnote/tags/Crawl4AI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Crawl4AI</a><a href="/specnote/tags/Browserbase/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Browserbase</a><a href="/specnote/tags/JinaReader/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#JinaReader</a><a href="/specnote/tags/RAG/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#RAG</a><a href="/specnote/tags/MCP/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#MCP</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-기존-크롤러와-다른-ai-웹-스크래핑-구조" data-toc-link="1-원리부터-짚기-기존-크롤러와-다른-ai-웹-스크래핑-구조" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 기존 크롤러와 다른 AI 웹 스크래핑 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-웹-스크래핑-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-웹-스크래핑-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 웹 스크래핑 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-firecrawl-문서-사이트-통째-수집--rag-파이프라인-표준" data-toc-link="1-firecrawl-문서-사이트-통째-수집--rag-파이프라인-표준" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. Firecrawl (문서 사이트 통째 수집 · RAG 파이프라인 표준)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-crawl4ai-pythondocker-무료-셀프호스팅--가성비-1순위" data-toc-link="2-crawl4ai-pythondocker-무료-셀프호스팅--가성비-1순위" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Crawl4AI (Python·Docker 무료 셀프호스팅 · 가성비 1순위)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-browserbase-원격-브라우저-인프라--로그인클릭-에이전트-전용" data-toc-link="3-browserbase-원격-브라우저-인프라--로그인클릭-에이전트-전용" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Browserbase (원격 브라우저 인프라 · 로그인·클릭 에이전트 전용)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-jina-reader-url-앞-1줄-붙이기--초저가-경량-읽기-게이트웨이" data-toc-link="4-jina-reader-url-앞-1줄-붙이기--초저가-경량-읽기-게이트웨이" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Jina Reader (URL 앞 1줄 붙이기 · 초저가 경량 읽기 게이트웨이)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-ai-스크래핑-api를-쓰지-마세요" data-toc-link="이럴-땐-유료-ai-스크래핑-api를-쓰지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 AI 스크래핑 API를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-비용-절감--트러블슈팅-세팅" data-toc-link="4-월간-실비용-시뮬레이션과-비용-절감--트러블슈팅-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 비용 절감 · 트러블슈팅 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#시나리오별-월간-실비용-비교-rag-대량-수집-vs-브라우저-에이전트-조작" data-toc-link="시나리오별-월간-실비용-비교-rag-대량-수집-vs-브라우저-에이전트-조작" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">시나리오별 월간 실비용 비교 (RAG 대량 수집 vs 브라우저 에이전트 조작)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#토큰대역폭-70-아끼는-before--after-실전-세팅" data-toc-link="토큰대역폭-70-아끼는-before--after-실전-세팅" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">토큰·대역폭 70% 아끼는 Before / After 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-link="실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vector-database-rag-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vector-database-rag-comparison.svg" alt="2026년 12월 Pinecone, Supabase pgvector, Qdrant, Weaviate 요금제·성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">19분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vector-database-rag-comparison/">2026 벡터 DB·RAG 인프라 비교: Pinecone·Supabase·Qdrant·Weaviate</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Pinecone, Supabase pgvector 0.8, Qdrant v1.20, Weaviate v1.41의 HNSW 메모리 원리, 양자화 압축, 무료 한도, 월간 RAG 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-20T00:00:00.000Z">2026년 12월 20일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#벡터DB</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#RAG</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-document-parsing-ocr-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-document-parsing-ocr-comparison.svg" alt="2026년 12월 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR 요금·성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-document-parsing-ocr-comparison/">2026 한국어 AI 문서 파싱·OCR 비교: Upstage·Mistral·LlamaParse·CLOVA</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Upstage Document Parse, Mistral OCR 4.1, LlamaParse, CLOVA OCR의 HWP·표 파싱 정확도, 페이지당 단가, 무료 한도와 RAG 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-18T00:00:00.000Z">2026년 12월 18일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#문서파싱</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AIOCR</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-llm-observability-eval-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-llm-observability-eval-comparison.svg" alt="2026년 12월 LangSmith, Langfuse v4, Braintrust, Helicone 아키텍처·과금·평가 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-llm-observability-eval-comparison/">2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-25T00:00:00.000Z">2026년 12월 25일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#LLM옵저버빌리티</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#LLMEval</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

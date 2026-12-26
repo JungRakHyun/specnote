@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-llm-observability-eval-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-llm-observability-eval-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-observability-eval-comparison.svg"><meta property="article:published_time" content="2026-12-25T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-25T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-observability-eval-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone","description":"2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-llm-observability-eval-comparison.svg"],"datePublished":"2026-12-25T00:00:00.000Z","dateModified":"2026-12-25T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-llm-observability-eval-comparison/"},"keywords":"LLM옵저버빌리티, LLMEval, LangSmith, Langfuse, Braintrust, Helicone, OpenTelemetry"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone","item":"https://jungrakhyun.github.io/specnote/posts/2026-llm-observability-eval-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"LangSmith Plus(월 $39/좌석) 구독만으로 개발자 5명 팀의 에이전트 트레이스 10만 건을 180일 동안 보관할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 불가능합니다. Plus 플랜은 좌석당 월 $39(5명 $195)에 조직 전체 기본 1만 트레이스(14일 보관)만 포함되므로, 나머지 9만 건 초과 요금(1천 건당 $5.00, 약 $450)과 180일 장기 보관 추가 요금(1천 건당 +$2.50, 약 $225)이 더해져 월 청구액이 약 $870까지 뜁니다."}},{"@type":"Question","name":"Langfuse 오픈소스(MIT)를 사내 서버에 셀프호스팅하면 클라우드 Pro 플랜(월 $199)의 기능도 추가 비용 없이 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, 핵심 기능 대부분은 무료로 쓸 수 있습니다. 트레이싱, 프롬프트 관리, 데이터셋, LLM-as-a-Judge 평가, 플레이그라운드는 MIT 라이선스 본체에 포함돼 무료로 구축 가능하지만, ClickHouse·PostgreSQL·Redis·S3를 직접 운영해야 하며 기업용 SSO·SCIM·감사 로그는 별도 엔터프라이즈 라이선스가 필요합니다."}},{"@type":"Question","name":"Helicone AI Gateway를 통해 OpenAI나 Anthropic 모델을 호출하면 API 토큰 요금에 중개 수수료가 붙나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 토큰 요금 마크업은 0%입니다. 모델 호출 토큰 비용은 공급사 원가 그대로(결제 대행 수수료 별도) 통과 과금되며, Helicone에는 플랜 구독료(Pro 월 $79 기본 1만 요청 포함)와 초과 요청·저장 용량 기반의 플랫폼 사용료만 별도로 청구됩니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.Bw98Gad8.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-25T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 25일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 25일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 18분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 LLM 옵저버빌리티·평가 비교: LangSmith·Langfuse·Braintrust·Helicone</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 LangSmith, Langfuse v4, Braintrust, Helicone의 OpenTelemetry·프록시 원리, 과금 단위, 무료 한도와 월간 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-llm-observability-eval-comparison.svg" alt="2026년 12월 LangSmith, Langfuse v4, Braintrust, Helicone 아키텍처·과금·평가 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>똑같은 에이전트 호출 10만 건을 기록해도 과금 단위가 트레이스(LangSmith)·유닛(Langfuse)·데이터 용량 GB(Braintrust)·요청 수(Helicone)로 달라 월 청구액이 5배 이상 벌어집니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Langfuse v4는 2026년 11월 v3 레거시 종료와 함께 ClickHouse 와이드 테이블·OTLP 네이티브 수집으로 전환됐고, LangSmith는 좌석비($39/인)에 14일 초과 장기 보관(+$2.50/1천 건) 과금이 별도로 붙습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>프롬프트·에이전트 팀 협업과 셀프호스팅은 Langfuse, CI/CD 회귀 평가(Eval) 게이트는 Braintrust, 코드 수정 없이 캐싱·비용 추적만 빠르게 붙이려면 Helicone AI Gateway가 유리합니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-기존-apm과-다른-llm-옵저버빌리티-구조" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 기존 APM과 다른 LLM 옵저버빌리티 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-llm-옵저버빌리티-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 LLM 옵저버빌리티 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-langsmith-langgraph-에이전트-디버깅-표준--좌석보관-단가-주의" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. LangSmith (LangGraph 에이전트 디버깅 표준 · 좌석·보관 단가 주의)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-langfuse-v4-오픈소스-표준--좌석-무제한--프롬프트트레이싱-균형" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Langfuse v4 (오픈소스 표준 · 좌석 무제한 · 프롬프트·트레이싱 균형)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-braintrust-평가cicd-품질-게이트-중심--고성능-brainstore" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Braintrust (평가·CI/CD 품질 게이트 중심 · 고성능 Brainstore)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-helicone-프록시-기반-즉시-도입--캐싱비용-제어-특화" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Helicone (프록시 기반 즉시 도입 · 캐싱·비용 제어 특화)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-유료-옵저버빌리티-도입을-보류하세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 유료 옵저버빌리티 도입을 보류하세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-샘플링--트러블슈팅-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 샘플링 · 트러블슈팅 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#시나리오별-월간-실비용-계산-소형-5인-팀-vs-성장기-15인-팀" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">시나리오별 월간 실비용 계산 (소형 5인 팀 vs 성장기 15인 팀)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#opentelemetry-100-로깅-비용-폭탄을-막는-before--after-설정" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">OpenTelemetry 100% 로깅 비용 폭탄을 막는 Before / After 설정</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>멀티스텝 AI 에이전트 1건을 실행하면 내부적으로 검색(RAG), 도구 호출, 리랭킹, 최종 답변까지 8~15개의 하위 스팬(Span)이 꼬리를 물고 생성됩니다. 이 구조를 모른 채 무료 티어나 월 30달러대 관측 도구를 붙였다가, 프로덕션 트래픽이 열리자마자 트레이스 수·장기 보관·페이로드 GB 초과 과금으로 <strong>한 달 청구액이 수십만 원에서 백만 원대까지 치솟는 사례</strong>가 잦습니다.</p>
+<p>이 글에서는 <strong>2026년 12월 25일 기준 LangSmith, Langfuse v4, Braintrust, Helicone 공식 요금표와 기술 문서</strong>를 교차 검증해 수집 아키텍처 원리, 과금 단위 함정, 사용자 유형별 선택 기준, 월간 실비용 계산과 샘플링 설정 코드까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-기존-apm과-다른-llm-옵저버빌리티-구조">1. 원리부터 짚기: 기존 APM과 다른 LLM 옵저버빌리티 구조</h2>
+<p>Datadog이나 Sentry 같은 기존 서버 APM은 HTTP 상태 코드 <code>200 OK</code>와 응답 지연(ms)만 확인하면 제 역할을 다합니다. 반면 LLM 서비스는 응답이 0.8초 만에 <code>200 OK</code>로 떨어져도 <strong>사실과 다른 환각(Hallucination)을 내뱉거나, 컨텍스트 캐시를 태우지 못해 토큰 비용을 3배씩 낭비</strong>하기 때문에 완전히 다른 계측 구조가 필요합니다.</p>
+<ul>
+<li><strong>트레이스(Trace) · 스팬(Span) · 유닛(Unit)의 계층:</strong> 사용자 질문 1건의 시작부터 끝까지가 1개의 트레이스이고, 그 안의 임베딩·벡터 검색·프롬프트 조합·LLM 추론 한 단계 한 단계가 스팬(Langfuse에서는 Observation)입니다. LangSmith는 <strong>트레이스 건수</strong>, Langfuse는 <strong>유닛 합계(트레이스 + 스팬 + 점수)</strong>, Braintrust는 <strong>처리 데이터 용량(GB)</strong>으로 청구하므로, 스팬이 10개 달린 에이전트나 RAG 원문이 20KB씩 실리는 앱에서는 과금 체감이 극단적으로 달라집니다.</li>
+<li><strong>SDK/OpenTelemetry 수집 vs 리버스 프록시(AI Gateway):</strong> LangSmith·Langfuse·Braintrust는 애플리케이션 코드나 OpenTelemetry(OTel) <code>gen_ai.*</code> 시맨틱 컨벤션으로 텔레메트리를 비동기 전송해 에이전트 내부 루프까지 세밀하게 추적합니다. 반대로 Helicone은 OpenAI·Anthropic 요청의 Base URL만 엣지 프록시로 돌리는 방식이라 코드 수정이 거의 없지만, LLM 호출 바깥의 벡터 DB 검색 단계까지 묶으려면 별도 로깅 헤더를 붙여야 합니다.</li>
+<li><strong>온라인·오프라인 평가(Eval) 루프:</strong> 좋은 관측 도구는 로그 저장에서 멈추지 않고, 프로덕션 실패 케이스를 클릭 한 번으로 회귀 테스트 데이터셋에 편입한 뒤 GitHub Actions 배포 게이트에서 LLM-as-a-Judge와 코드 기반 스코어러로 품질 하락을 차단합니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 하반기 LLM 옵저버빌리티 생태계 4대 핵심 변화</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) Langfuse v4 전환 및 v3 클라우드 공식 종료 (2026년 11월 16일):</strong> Langfuse 클라우드는 2026년 11월 16일 구형 v3 배치 수집 엔드포인트를 종료하고, 조인(Join) 없는 와이드 불변 테이블 기반 <strong>ClickHouse v4 + OTLP 네이티브 수집</strong>(<code>x-langfuse-ingestion-version: 4</code>)으로 일원화됐습니다. Python v5·JS v6 SDK는 OTel 스팬 프로세서 위에서 동작하며, 프롬프트와 함께 에이전트 <strong>스킬(Skill) 버전 관리</strong>(Beta)도 붙었습니다.<br/>
+<strong>2) LangSmith OTel 통합과 장기 보관(Extended Retention) 과금 함정:</strong> 엔드투엔드 OTLP(<code>/otel</code>) 수집과 <code>evaluate(ctx)</code> 샌드박스 평가, 주간 약 1,000건 샘플링 기반 Insights Agent가 고도화됐습니다. 다만 기본 14일 보관을 넘기는 180~400일 장기 보관에는 1천 트레이스당 <strong>+$2.50</strong>(기본 $5.00 + 연장 $2.50 = $7.50)이 추가되며, 자동 평가 규칙을 잘못 걸면 트레이스가 의도치 않게 장기 보관 티어로 넘어갑니다.<br/>
+<strong>3) Braintrust Brainstore(Nitro)와 Loop 크레딧 체계:</strong> 자체 AI 전용 DB인 <strong>Brainstore</strong>가 깊은 에이전트 트리와 전문 검색을 수초 안에 처리하며, 실패 트레이스를 데이터셋과 스코어러로 자동 변환해 주는 AI 어시스턴트 <strong>Loop</strong>가 핵심 무기입니다. 전 플랜 좌석(Seat) 제한이 없는 대신, Loop와 내장 AI 기능은 월간 크레딧(Starter 10 · Pro 100)을 소모합니다.<br/>
+<strong>4) Helicone AI Gateway 0% 마크업과 Pro 기본 1만 건 주의:</strong> Cloudflare Workers 엣지 프록시를 통과하는 모델 토큰 비용은 0% 마크업으로 원가 통과 과금됩니다. 단, <strong>Pro(월 $79) 플랜도 기본 포함 요청은 Free(Hobby)와 동일한 월 1만 건</strong>이며 초과분부터 사용량 종량제가 붙는다는 점을 계산기에 미리 반영해야 합니다.</p></div></div>
+<h2 id="2-2026년-12월-llm-옵저버빌리티-4종-정밀-비교">2. 2026년 12월 LLM 옵저버빌리티 4종 정밀 비교</h2>
+<p>네 플랫폼의 2026년 12월 기준 수집 아키텍처, 과금 단위, 유료 시작 요금, 무료 한도, 핵심 강점과 제약을 5개 항목으로 정리했습니다. <em>(※ 2026년 12월 24일 서울외국환중개 매매기준율 약 1,337원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">서비스 (최신 기반)</th><th style="text-align:left">수집 구조 · DB 엔진</th><th style="text-align:left">과금 기준 · 유료 시작가 (USD)</th><th style="text-align:left">무료 티어 한도 · 보관 기간</th><th style="text-align:left">핵심 강점 · 주의할 제약</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LangSmith</strong><br/>(LangChain · OTLP)</td><td style="text-align:left">전용 SDK + <strong>OTel <code>/otel</code></strong><br/>BYOC · Enterprise 자체 호스팅</td><td style="text-align:left"><strong>좌석 + 트레이스(LSU)</strong><br/>Plus <strong>$39/좌석/월</strong> (1만 건)<br/><em>(초과 $5.00 · 장기 +$2.50/1천)</em></td><td style="text-align:left">Developer <strong>$0</strong> (1좌석)<br/>월 <strong>5,000 트레이스</strong><br/>보관 <strong>14일</strong></td><td style="text-align:left"><strong>LangGraph 에이전트 디버깅 최강</strong><br/>Insights Agent · OTel 평가 연동<br/><strong>좌석비 누적 + 14일 초과 시 단가 급등</strong></td></tr><tr><td style="text-align:left"><strong>Langfuse v4</strong><br/>(MIT 오픈소스)</td><td style="text-align:left"><strong>OTLP 네이티브</strong> (Python v5·JS v6)<br/><strong>ClickHouse 와이드 테이블</strong> + S3</td><td style="text-align:left"><strong>플랜 + 유닛(트레이스·스팬·점수)</strong><br/>Core <strong>$29/월</strong> (10만 유닛 · 무제한 인원)<br/>Pro <strong>$199/월</strong> (3년 보관 · 초과 $8/10만~)</td><td style="text-align:left">Hobby <strong>$0</strong> (최대 2명)<br/>월 <strong>5만 유닛</strong><br/>보관 <strong>30일</strong></td><td style="text-align:left"><strong>좌석 무제한 · 프롬프트/스킬 버전 관리</strong><br/>MIT 무료 셀프호스팅(Docker·Helm)<br/><strong>스팬 많은 에이전트는 유닛 폭증 주의</strong></td></tr><tr><td style="text-align:left"><strong>Braintrust</strong><br/>(Eval 퍼스트)</td><td style="text-align:left">SDK + <strong>OTel <code>gen_ai.*</code></strong><br/>자체 <strong>Brainstore</strong> (Nitro 엔진)</td><td style="text-align:left"><strong>처리 데이터(GB) + 스코어 수</strong><br/>Pro <strong>$249/월</strong> (5GB · 5만 스코어)<br/><em>(초과 $3/GB · $1.50/1천 스코어)</em></td><td style="text-align:left">Starter <strong>$0</strong> (인원 무제한)<br/>월 <strong>1GB</strong>(약 100만 스팬) · 1만 스코어<br/>로그 <strong>14일</strong> (실험 365일)</td><td style="text-align:left"><strong>CI/CD 회귀 Eval 게이트 · Loop 자동화</strong><br/>좌석 제한 전 구간 없음 · 30일(최대 180일)<br/><strong>유료 진입가($249) 높고 긴 RAG 본문 시 GB↑</strong></td></tr><tr><td style="text-align:left"><strong>Helicone</strong><br/>(Apache-2.0)</td><td style="text-align:left"><strong>Cloudflare 엣지 프록시</strong><br/>AI Gateway (0% 마크업)</td><td style="text-align:left"><strong>플랜 + 요청 수·스토리지</strong><br/>Pro <strong>$79/월</strong> (무제한 좌석 · 기본 1만 건)<br/>Team <strong>$799/월</strong> (SOC2 · HIPAA)</td><td style="text-align:left">Hobby <strong>$0</strong> (1좌석 · 1조직)<br/>월 <strong>1만 요청</strong> · 1GB<br/>보관 <strong>7일</strong> (분당 10로그)</td><td style="text-align:left"><strong>Base URL 1줄 교체 · 프롬프트 캐싱</strong><br/>HQL 쿼리 · Apache-2.0 셀프호스팅<br/><strong>Pro도 1만 건 초과 시 종량 과금 시작</strong></td></tr></tbody></table>
+<h3 id="1-langsmith-langgraph-에이전트-디버깅-표준--좌석보관-단가-주의">1. LangSmith (LangGraph 에이전트 디버깅 표준 · 좌석·보관 단가 주의)</h3>
+<p>LangChain과 LangGraph로 에이전트를 짠 팀이라면 별도 어댑터 없이 상태 전이와 도구 호출 스레드를 가장 직관적으로 뜯어볼 수 있는 도구입니다. 2026년 들어 엔드투엔드 OpenTelemetry 수집과 OTel 기반 실험 평가까지 열어 생태계 폐쇄성을 상당 부분 낮췄습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 다중 턴 에이전트 스레드 추적, <code>evaluate(ctx)</code> 기반 Python/JS 온라인 평가, 주간 자동 샘플링으로 실패 패턴을 뽑아주는 Insights Agent 완성도가 높습니다.</li>
+<li><strong>비용 감각:</strong> Developer($0, 1인·5,000트레이스) 다음 단계인 Plus는 <strong>좌석당 월 $39(약 5.2만 원)</strong>에 조직 전체 10,000트레이스만 기본 제공합니다. 추가 베이스 트레이스는 1천 건당 $5.00(약 6,700원), 180일 확장 보관 트레이스는 1천 건당 $7.50(약 1만 원)입니다.</li>
+<li><strong>주의할 제약:</strong> 개발자 10명이 접속하면 트레이스를 1건도 초과하지 않아도 기본 좌석료만 월 $390(약 52만 원)이 나갑니다. 또한 Docker·Kubernetes 셀프호스팅이나 VPC 내부 데이터 플레인(BYOC)은 연간 계약 기반 Enterprise 플랜에서만 열립니다.</li>
+</ul>
+<h3 id="2-langfuse-v4-오픈소스-표준--좌석-무제한--프롬프트트레이싱-균형">2. Langfuse v4 (오픈소스 표준 · 좌석 무제한 · 프롬프트·트레이싱 균형)</h3>
+<p>2026년 11월 v4 아키텍처 전환을 끝내며 프로덕션 대시보드 로딩 속도와 OTel 호환성을 대폭 끌어올린 오픈소스 기반 옵저버빌리티 플랫폼입니다. MIT 라이선스로 코어 기능을 통째로 공개해 클라우드와 사내 구축 사이의 이동성이 가장 좋습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Core(월 $29, 약 3.9만 원)부터 사용자 수 제한이 아예 없으며, 프롬프트 버전 관리·컴파일(<code>prompt.compile()</code>)과 에이전트 스킬 버전 연결, 데이터셋·LLM-as-a-Judge 평가, MCP 서버 연동까지 한 화면에 묶여 있습니다.</li>
+<li><strong>비용 감각:</strong> 클라우드 Hobby($0)는 월 5만 유닛·30일 보관을 제공하며, Core($29)는 10만 유닛·90일 보관, Pro($199, 약 26.6만 원)는 3년 장기 보관과 SOC 2·ISO 27001·HIPAA 지원 리전을 엽니다. 초과 유닛은 10만 건당 $8(약 1.07만 원)에서 5,000만 건 이상 구간 $6까지 내려갑니다.</li>
+<li><strong>주의할 제약:</strong> 트레이스 1건 안에 LLM 호출, RAG 검색, 파싱, 스코어가 10개 달리면 <strong>1트레이스 = 11유닛</strong>으로 계산됩니다. 직접 셀프호스팅할 때도 ClickHouse·PostgreSQL·Redis/Valkey·S3 4종 인프라를 유지·마이그레이션할 DevOps 공수가 필요합니다. 앞단 RAG 문서 크기 관리가 고민이라면 <a href="/specnote/posts/2026-vector-database-rag-comparison/">2026 벡터 DB·RAG 인프라 비교</a>의 청킹 전략을 먼저 확인하는 편이 좋습니다.</li>
+</ul>
+
+<h3 id="3-braintrust-평가cicd-품질-게이트-중심--고성능-brainstore">3. Braintrust (평가·CI/CD 품질 게이트 중심 · 고성능 Brainstore)</h3>
+<p>로그를 그저 쌓아 두기보다 “프롬프트나 모델을 바꿨을 때 기존 정답률이 떨어지지 않는가”를 배포 파이프라인에서 자동으로 검증하는 데 초점을 맞춘 평가(Eval) 특화 플랫폼입니다. 자체 설계한 <strong>Brainstore</strong> 스토리지 덕분에 수백만 개의 중첩 스팬을 빠르게 조회합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 프로덕션 장애 트레이스를 1클릭으로 테스트 데이터셋으로 넘기고 <strong>Loop</strong>가 자동으로 스코어러 코드까지 제안해 줍니다. GitHub Actions와 <code>bt</code> CLI를 물려 PR마다 정확도 회귀를 차단하는 CI/CD 품질 게이트 구성이 4종 중 가장 매끄럽습니다.</li>
+<li><strong>비용 감각:</strong> 전 플랜 인원·프로젝트 수 무제한이며, Starter($0)만으로도 월 1GB(스팬 크기 기준 대략 100만 개 내외)와 1만 스코어를 제공합니다. Pro는 <strong>월 $249(약 33.3만 원)</strong>에 5GB·5만 스코어·30일 로그 보관을 포함하고, 초과는 GB당 $3(약 4,000원), 스코어 1천 건당 $1.50입니다. 초기 스타트업(시리즈 A 이하·투자금 $10만 이상)은 Pro 6~12개월 무료 프로그램 신청도 가능합니다.</li>
+<li><strong>주의할 제약:</strong> 유료 첫 구간이 월 $249로 초기 팀에 부담이 크고, 시스템 프롬프트나 RAG 검색 청크(20~50KB)를 매 요청 통째로 로깅하면 1GB 무료 한도가 순식간에 찹니다.</li>
+</ul>
+<h3 id="4-helicone-프록시-기반-즉시-도입--캐싱비용-제어-특화">4. Helicone (프록시 기반 즉시 도입 · 캐싱·비용 제어 특화)</h3>
+<p>SDK 계측 코드를 비즈니스 로직 곳곳에 심기 부담스러울 때, API 엔드포인트 주소 한 줄만 갈아 끼워 토큰 비용, 지연 시간, 에러율, 폴백(Fallback) 라우팅을 한 번에 잡는 엣지 프록시형 도구입니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Cloudflare Workers V8 아이솔레이트 위에서 동작해 프록시 왕복 지연이 매우 짧고, Model Registry v2와 AI Gateway를 통해 0% 마크업 멀티 프로바이더 폴백·요청 캐싱·HQL(Helicone Query Language) 분석을 바로 쓸 수 있습니다. Apache-2.0 오픈소스 본체로 Docker 셀프호스팅도 열려 있습니다.</li>
+<li><strong>비용 감각:</strong> Hobby($0)는 1인·월 1만 요청·7일 보관, Pro는 월 $79(약 10.6만 원)에 무제한 팀원·1개월 보관·분당 1,000로그 한도를 엽니다. SOC 2와 HIPAA가 필요한 Team은 월 $799(약 107만 원)입니다.</li>
+<li><strong>주의할 제약:</strong> Pro($79) 역시 기본 포함 요청이 월 1만 건으로 묶여 있어 10만~50만 건 트래픽이 발생하면 대시보드 종량제 단가가 더해집니다. 또한 엣지 프록시 구조상 LLM 호출 앞뒤의 사내 DB 조회나 로컬 전처리 스팬까지 하나의 트리로 묶는 에이전트 트레이싱은 SDK 기반 3종보다 번거롭습니다. AI 코드 리뷰 자동화까지 CI에 묶는 흐름은 <a href="/specnote/posts/2026-ai-code-review-tools-comparison/">2026 AI 코드 리뷰 툴 비교</a>와 함께 설계하면 효과적입니다.</li>
+</ul>
+<h2 id="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>옵저버빌리티 툴은 <strong>“팀원 수, 트레이스당 평균 스팬 개수, 그리고 주력이 디버깅인지 회귀 평가인지”</strong>에 따라 비용 효율이 완전히 갈립니다.</p>
+<ol>
+<li><strong>인원은 5~20명인데 초기 예산이 적은 스타트업 · 프롬프트 관리 병행 → Langfuse Cloud (Core $29)</strong>
+좌석 비용이 0원이고 90일 보관에 OTLP 네이티브·프롬프트 버전 관리까지 모두 열려 있어, 월 10만~50만 유닛 규모에서 가성비가 가장 뛰어납니다.</li>
+<li><strong>금융·의료·사내 보안 규정상 데이터를 외부 SaaS로 못 내보내는 조직 → Langfuse Self-Hosted (MIT)</strong>
+ClickHouse와 S3를 사내 VPC에 띄울 인프라 인력이 있다면, 상용 라이선스 없이도 수천만 유닛을 자체 비용만으로 무제한 수집할 수 있습니다.</li>
+<li><strong>프롬프트·모델 교체가 잦고 CI/CD 품질 회귀 차단이 1순위인 AI 제품팀 → Braintrust (Starter → Pro)</strong>
+GitHub PR 단계에서 <code>Eval()</code> 스코어가 떨어지면 병합을 막고, 운영 오답을 Loop로 즉시 테스트셋화하는 워크플로가 가장 탄탄합니다.</li>
+<li><strong>LangGraph 기반 복잡 에이전트를 빠르게 디버깅하는 소수 정예 팀(1~3명) → LangSmith (Plus)</strong>
+접속 계정이 적다면 좌석비 부담이 크지 않고, LangGraph 그래프 노드 상태와 스레드 궤적을 가장 적은 설정으로 들여다볼 수 있습니다.</li>
+<li><strong>기존 코드 수정 없이 API 비용 집계·프롬프트 캐싱·모델 폴백만 당장 필요한 팀 → Helicone (AI Gateway)</strong>
+SDK 심기나 OTel 파이프라인 구축에 시간을 쓰지 않고 Base URL 교체만으로 당일 오후부터 비용 누수와 장애를 막을 수 있습니다.</li>
+</ol>
+<h3 id="이럴-땐-유료-옵저버빌리티-도입을-보류하세요">이럴 땐 유료 옵저버빌리티 도입을 보류하세요</h3>
+<ul>
+<li><strong>OpenAI·Anthropic 단발 호출만 월 5,000건 미만인 사내 툴·MVP:</strong> 아직 에이전트 루프나 회귀 테스트셋이 없는 단계라면 각 공급사 대시보드의 사용량 로그나 Helicone Hobby($0)·Langfuse Hobby($0) 무료 티어만으로 충분합니다.</li>
+<li><strong>이미 사내 Datadog·Grafana Tempo를 운영 중인데 단순 토큰 비용만 보고 싶은 경우:</strong> 기존 OTel 컬렉터가 이미 구축돼 있다면 새 SaaS를 결제하기 전에 <code>gen_ai.usage.input_tokens</code> 속성을 기존 대시보드에 태워 보고, 프롬프트 플레이그라운드와 Eval이 꼭 필요할 때만 전용 도구를 붙이세요.</li>
+<li><strong>LLM API 프롬프트 캐싱·모델 단가 자체를 아직 최적화하지 않은 상태:</strong> <a href="/specnote/posts/2026-llm-api-pricing-comparison/">2026 LLM API 비교</a>에서 확인하듯 입력 토큰 캐싱만 켜도 API 비용이 50~90% 줄어듭니다. 관측 비용 계산 전에 모델 라우팅과 캐싱부터 손보는 편이 절감 폭이 훨씬 큽니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-샘플링--트러블슈팅-세팅">4. 월간 실비용 시뮬레이션과 샘플링 · 트러블슈팅 세팅</h2>
+<h3 id="시나리오별-월간-실비용-계산-소형-5인-팀-vs-성장기-15인-팀">시나리오별 월간 실비용 계산 (소형 5인 팀 vs 성장기 15인 팀)</h3>
+<p>트레이스 1건에 평균 <strong>5개 스팬(트레이스 1 + 검색·LLM·스코어 등 하위 4개 = Langfuse 기준 6유닛)</strong>이 발생하고, 1건당 입출력 JSON 페이로드가 <strong>약 12KB</strong>라고 가정한 월간 예상 청구액입니다. <em>(※ 2026년 12월 24일 기준 약 1,337원/달러, Helicone Pro 초과분·세금 별도)</em></p>
+<table><thead><tr><th style="text-align:left">플랫폼 (적용 조건)</th><th style="text-align:left">시나리오 A: 개발자 5명 · 월 2만 트레이스 (약 10만 스팬 · 240MB)</th><th style="text-align:left">시나리오 B: 개발자 15명 · 월 20만 트레이스 (약 100만 스팬 · 2.4GB)</th><th style="text-align:left">비용 폭등 트리거 · 절감 핵심</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LangSmith</strong><br/>(Plus · 기본 14일 보관)</td><td style="text-align:left">좌석 5명($195) + 초과 1만 건($50)<br/><strong>약 $245/월</strong> (약 32.8만 원)</td><td style="text-align:left">좌석 15명($585) + 초과 19만 건($950)<br/><strong>약 $1,535/월</strong> (약 205만 원)<br/><em>(180일 보관 시 +$475 추가)</em></td><td style="text-align:left"><strong>좌석비 × 인원 + 장기 보관(+$2.50/1천 건)</strong><br/>엔지니어 전체 계정 대신 뷰어 최소화 필수</td></tr><tr><td style="text-align:left"><strong>Langfuse Cloud</strong><br/>(Core $29 · 무제한 인원)</td><td style="text-align:left">월 12만 유닛(기본 10만 + 2만 초과)<br/>$29 + $8 ≈ <strong>$37/월</strong> (약 4.9만 원)</td><td style="text-align:left">월 120만 유닛(기본 10만 + 110만 초과)<br/>$29 + $72 + $14 ≈ <strong>$115/월</strong> (약 15.4만 원)<br/><em>(3년 보관은 Pro $199 기본료 적용)</em></td><td style="text-align:left"><strong>트레이스당 스팬 수(유닛 합계)</strong><br/>불필요한 저가치 헬스체크·단순 파싱 스팬 샘플링</td></tr><tr><td style="text-align:left"><strong>Braintrust</strong><br/>(Starter / Pro · 1만~5만 스코어)</td><td style="text-align:left">240MB(1GB 이내) · 인원 무제한<br/><strong>Starter $0/월</strong> (로그 14일 보관)</td><td style="text-align:left">2.4GB(5GB 이내) · 로그 30일 보관<br/><strong>Pro $249/월</strong> (약 33.3만 원)</td><td style="text-align:left"><strong>긴 RAG 원문·이미지(Base64) 로깅 시 GB 급증</strong><br/>무료 Starter에서도 스팬 100만 건 전후 소화</td></tr><tr><td style="text-align:left"><strong>Helicone</strong><br/>(Pro $79 · 무제한 인원)</td><td style="text-align:left">2만 요청 (기본 1만 + 초과 1만)<br/><strong>$79/월 + 1만 건 종량 과금</strong></td><td style="text-align:left">20만 요청 (기본 1만 + 초과 19만)<br/><strong>$79/월 + 19만 건 종량 과금</strong></td><td style="text-align:left"><strong>요청 건수 + 대용량 프롬프트 스토리지</strong><br/>캐시 히트 시 원가 절감 + 로컬 셀프호스팅 가능</td></tr></tbody></table>
+<p>표에서 확인되듯 <strong>개발자 5~15명 규모의 일반 서비스</strong>라면 <strong>Langfuse Cloud(Core) 또는 Braintrust(Starter → Pro)</strong>가 LangSmith 대비 월 비용을 60~90% 가까이 낮춰 줍니다. 특히 LangSmith는 팀원 수와 장기 보관(180일)이 겹치는 순간 비용 곡선이 가파르게 꺾이므로, LangGraph를 쓰더라도 OTel 내보내기로 Langfuse나 Braintrust를 병행하는 팀이 많습니다.</p>
+<h3 id="opentelemetry-100-로깅-비용-폭탄을-막는-before--after-설정">OpenTelemetry 100% 로깅 비용 폭탄을 막는 Before / After 설정</h3>
+<p>실무에서 가장 흔한 과금 사고는 개발 환경 디버그 설정 그대로 프로덕션에서 모든 정상 요청과 30KB짜리 RAG 청크 원문을 100% 전송하는 실수입니다. 아래처럼 <strong>정상 요청은 10%만 샘플링(Head Sampling)하고 에러 트레이스·긴 페이로드만 컷오프</strong>하면 관측 비용을 즉시 80% 이상 줄일 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="python"><code><span class="line"><span style="color:#8B949E"># [Before — 모든 요청 100% 전송 + 거대 RAG 원문 그대로 로깅]</span></span>
+<span class="line"><span style="color:#8B949E"># 월 20만 요청 시 Langfuse 유닛/Braintrust GB 한도 즉시 초과</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.sdk.trace </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> TracerProvider</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.exporter.otlp.proto.http.trace_exporter </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> OTLPSpanExporter</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.sdk.trace.export </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> BatchSpanProcessor</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">provider </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> TracerProvider()</span></span>
+<span class="line"><span style="color:#E6EDF3">provider.add_span_processor(</span></span>
+<span class="line"><span style="color:#E6EDF3">    BatchSpanProcessor(OTLPSpanExporter(</span><span style="color:#FFA657">endpoint</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;https://cloud.langfuse.com/api/public/otel/v1/traces&quot;</span><span style="color:#E6EDF3">))</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># [After — OTel 10% 비율 샘플링 + Langfuse v4 헤더 + 긴 RAG 컨텍스트 트렁케이션]</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> os</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.sdk.trace </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> TracerProvider, SpanProcessor</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.sdk.trace.sampling </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> TraceIdRatioBasedSampler</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.exporter.otlp.proto.http.trace_exporter </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> OTLPSpanExporter</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> opentelemetry.sdk.trace.export </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> BatchSpanProcessor</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">class</span><span style="color:#FFA657"> TruncateRagAttributeProcessor</span><span style="color:#E6EDF3">(</span><span style="color:#79C0FF">SpanProcessor</span><span style="color:#E6EDF3">):</span></span>
+<span class="line"><span style="color:#FF7B72">    def</span><span style="color:#D2A8FF"> on_end</span><span style="color:#E6EDF3">(self, span):</span></span>
+<span class="line"><span style="color:#8B949E">        # 2,000자 초과 RAG 원문 메타데이터를 잘라 Braintrust GB / 네트워크 부하 절감</span></span>
+<span class="line"><span style="color:#FF7B72">        if</span><span style="color:#E6EDF3"> span.attributes </span><span style="color:#FF7B72">and</span><span style="color:#A5D6FF"> &quot;rag.context&quot;</span><span style="color:#FF7B72"> in</span><span style="color:#E6EDF3"> span.attributes:</span></span>
+<span class="line"><span style="color:#E6EDF3">            val </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> str</span><span style="color:#E6EDF3">(span.attributes[</span><span style="color:#A5D6FF">&quot;rag.context&quot;</span><span style="color:#E6EDF3">])</span></span>
+<span class="line"><span style="color:#FF7B72">            if</span><span style="color:#79C0FF"> len</span><span style="color:#E6EDF3">(val) </span><span style="color:#FF7B72">&gt;</span><span style="color:#79C0FF"> 2000</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">                span._attributes </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> {</span><span style="color:#FF7B72">**</span><span style="color:#E6EDF3">span.attributes, </span><span style="color:#A5D6FF">&quot;rag.context&quot;</span><span style="color:#E6EDF3">: val[:</span><span style="color:#79C0FF">2000</span><span style="color:#E6EDF3">] </span><span style="color:#FF7B72">+</span><span style="color:#A5D6FF"> &quot;...[truncated]&quot;</span><span style="color:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">sampler </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> TraceIdRatioBasedSampler(</span><span style="color:#79C0FF">0.10</span><span style="color:#E6EDF3">)  </span><span style="color:#8B949E"># 전체 정상 트래픽 10%만 샘플링</span></span>
+<span class="line"><span style="color:#E6EDF3">provider </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> TracerProvider(</span><span style="color:#FFA657">sampler</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">sampler)</span></span>
+<span class="line"><span style="color:#E6EDF3">provider.add_span_processor(TruncateRagAttributeProcessor())</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">otlp_exporter </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> OTLPSpanExporter(</span></span>
+<span class="line"><span style="color:#FFA657">    endpoint</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;https://cloud.langfuse.com/api/public/otel/v1/traces&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    headers</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;Authorization&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#FF7B72">f</span><span style="color:#A5D6FF">&quot;Basic </span><span style="color:#FF7B72">{</span><span style="color:#E6EDF3">os.environ[</span><span style="color:#A5D6FF">&#39;LANGFUSE_OTEL_AUTH&#39;</span><span style="color:#E6EDF3">]</span><span style="color:#FF7B72">}</span><span style="color:#A5D6FF">&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;x-langfuse-ingestion-version&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;4&quot;</span><span style="color:#E6EDF3">,  </span><span style="color:#8B949E"># v4 와이드 테이블 실시간 인제스트 헤더</span></span>
+<span class="line"><span style="color:#E6EDF3">    },</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">provider.add_span_processor(BatchSpanProcessor(otlp_exporter))</span></span></code></pre>
+<h3 id="실무-도입-시-자주-막히는-트러블슈팅-3가지">실무 도입 시 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Langfuse 셀프호스팅을 v3에서 v4로 올린 뒤 대시보드 마이그레이션이 실패할 때:</strong>
+v4는 조인 없는 와이드 불변 테이블을 생성하기 때문에 ClickHouse 계정에 <code>GRANT DROP VIEW</code> 등 뷰 교체 권한과 신규 컬럼 마이그레이션이 먼저 반영돼야 합니다. 서버 이미지 버전과 클라이언트 SDK(<code>langfuse</code> Python v5 / JS v6)를 반드시 짝맞춰 올리고, OTel 요청에 <code>x-langfuse-ingestion-version: 4</code> 헤더가 붙는지 확인하세요.</li>
+<li><strong>LangSmith에서 트레이스 수가 예상보다 적은데 청구 금액이 2배로 나왔을 때:</strong>
+프로젝트 설정의 Automation Rules나 Online Evaluator가 켜져 있으면, 해당 규칙을 탄 트레이스가 14일 기본 보관 티어가 아니라 <strong>180일 장기 보관(Extended Retention) 티어</strong>로 자동 승격돼 1천 건당 $5.00 대신 $7.50이 청구됩니다. 감사 목적 트레이스 외에는 샘플링 비율을 5~10%로 낮추거나 규칙 적용 대상을 필터링하세요.</li>
+<li><strong>OpenTelemetry를 붙였는데 토큰 수(<code>input_tokens</code>)와 예상 비용($)이 0으로 찍힐 때:</strong>
+프레임워크마다 토큰 키 이름이 달라 발생하는 문제입니다. Langfuse·Braintrust·LangSmith 모두 OTel 공식 <strong>GenAI 시맨틱 컨벤션</strong>(<code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code>, <code>gen_ai.request.model</code>)을 우선 파싱하므로, 커스텀 래퍼를 쓴다면 스팬 속성을 표준 <code>gen_ai.*</code> 키로 매핑해야 모델별 비용 계산기가 정상 작동합니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 25일)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://www.langchain.com/pricing" target="_blank" rel="noopener noreferrer">LangChain · LangSmith 공식 요금제 및 플랜 안내 (langchain.com/pricing)</a></li>
+<li><a href="https://docs.smith.langchain.com" target="_blank" rel="noopener noreferrer">LangSmith 공식 기술 문서 · 데이터 보관 및 OpenTelemetry 가이드 (docs.smith.langchain.com)</a></li>
+<li><a href="https://langfuse.com/pricing" target="_blank" rel="noopener noreferrer">Langfuse 공식 요금제 및 유닛·보관 기간 안내 (langfuse.com/pricing)</a></li>
+<li><a href="https://langfuse.com/docs" target="_blank" rel="noopener noreferrer">Langfuse 공식 문서 · v4 아키텍처 및 OpenTelemetry OTLP 연동 (langfuse.com/docs)</a></li>
+<li><a href="https://www.braintrust.dev/pricing" target="_blank" rel="noopener noreferrer">Braintrust 공식 요금제 및 처리 데이터·Loop 크레딧 안내 (braintrust.dev/pricing)</a></li>
+<li><a href="https://www.braintrust.dev/docs" target="_blank" rel="noopener noreferrer">Braintrust 공식 문서 · Brainstore · OpenTelemetry · Eval 가이드 (braintrust.dev/docs)</a></li>
+<li><a href="https://www.helicone.ai/pricing" target="_blank" rel="noopener noreferrer">Helicone 공식 요금제 및 요청 한도 안내 (helicone.ai/pricing)</a></li>
+<li><a href="https://docs.helicone.ai" target="_blank" rel="noopener noreferrer">Helicone 공식 문서 · AI Gateway 및 Model Registry v2 가이드 (docs.helicone.ai)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. LangSmith Plus(월 $39/좌석) 구독만으로 개발자 5명 팀의 에이전트 트레이스 10만 건을 180일 동안 보관할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 불가능합니다. Plus 플랜은 좌석당 월 $39(5명 $195)에 조직 전체 기본 1만 트레이스(14일 보관)만 포함되므로, 나머지 9만 건 초과 요금(1천 건당 $5.00, 약 $450)과 180일 장기 보관 추가 요금(1천 건당 +$2.50, 약 $225)이 더해져 월 청구액이 약 $870까지 뜁니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Langfuse 오픈소스(MIT)를 사내 서버에 셀프호스팅하면 클라우드 Pro 플랜(월 $199)의 기능도 추가 비용 없이 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">네, 핵심 기능 대부분은 무료로 쓸 수 있습니다. 트레이싱, 프롬프트 관리, 데이터셋, LLM-as-a-Judge 평가, 플레이그라운드는 MIT 라이선스 본체에 포함돼 무료로 구축 가능하지만, ClickHouse·PostgreSQL·Redis·S3를 직접 운영해야 하며 기업용 SSO·SCIM·감사 로그는 별도 엔터프라이즈 라이선스가 필요합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Helicone AI Gateway를 통해 OpenAI나 Anthropic 모델을 호출하면 API 토큰 요금에 중개 수수료가 붙나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 토큰 요금 마크업은 0%입니다. 모델 호출 토큰 비용은 공급사 원가 그대로(결제 대행 수수료 별도) 통과 과금되며, Helicone에는 플랜 구독료(Pro 월 $79 기본 1만 요청 포함)와 초과 요청·저장 용량 기반의 플랫폼 사용료만 별도로 청구됩니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/LLM%EC%98%B5%EC%A0%80%EB%B2%84%EB%B9%8C%EB%A6%AC%ED%8B%B0/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LLM옵저버빌리티</a><a href="/specnote/tags/LLMEval/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LLMEval</a><a href="/specnote/tags/LangSmith/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LangSmith</a><a href="/specnote/tags/Langfuse/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Langfuse</a><a href="/specnote/tags/Braintrust/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Braintrust</a><a href="/specnote/tags/Helicone/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Helicone</a><a href="/specnote/tags/OpenTelemetry/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#OpenTelemetry</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-기존-apm과-다른-llm-옵저버빌리티-구조" data-toc-link="1-원리부터-짚기-기존-apm과-다른-llm-옵저버빌리티-구조" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 기존 APM과 다른 LLM 옵저버빌리티 구조</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-llm-옵저버빌리티-4종-정밀-비교" data-toc-link="2-2026년-12월-llm-옵저버빌리티-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 LLM 옵저버빌리티 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-langsmith-langgraph-에이전트-디버깅-표준--좌석보관-단가-주의" data-toc-link="1-langsmith-langgraph-에이전트-디버깅-표준--좌석보관-단가-주의" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. LangSmith (LangGraph 에이전트 디버깅 표준 · 좌석·보관 단가 주의)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-langfuse-v4-오픈소스-표준--좌석-무제한--프롬프트트레이싱-균형" data-toc-link="2-langfuse-v4-오픈소스-표준--좌석-무제한--프롬프트트레이싱-균형" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Langfuse v4 (오픈소스 표준 · 좌석 무제한 · 프롬프트·트레이싱 균형)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-braintrust-평가cicd-품질-게이트-중심--고성능-brainstore" data-toc-link="3-braintrust-평가cicd-품질-게이트-중심--고성능-brainstore" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Braintrust (평가·CI/CD 품질 게이트 중심 · 고성능 Brainstore)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-helicone-프록시-기반-즉시-도입--캐싱비용-제어-특화" data-toc-link="4-helicone-프록시-기반-즉시-도입--캐싱비용-제어-특화" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Helicone (프록시 기반 즉시 도입 · 캐싱·비용 제어 특화)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-유료-옵저버빌리티-도입을-보류하세요" data-toc-link="이럴-땐-유료-옵저버빌리티-도입을-보류하세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 유료 옵저버빌리티 도입을 보류하세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-샘플링--트러블슈팅-세팅" data-toc-link="4-월간-실비용-시뮬레이션과-샘플링--트러블슈팅-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 샘플링 · 트러블슈팅 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#시나리오별-월간-실비용-계산-소형-5인-팀-vs-성장기-15인-팀" data-toc-link="시나리오별-월간-실비용-계산-소형-5인-팀-vs-성장기-15인-팀" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">시나리오별 월간 실비용 계산 (소형 5인 팀 vs 성장기 15인 팀)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#opentelemetry-100-로깅-비용-폭탄을-막는-before--after-설정" data-toc-link="opentelemetry-100-로깅-비용-폭탄을-막는-before--after-설정" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">OpenTelemetry 100% 로깅 비용 폭탄을 막는 Before / After 설정</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-link="실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg" alt="2026년 12월 Firecrawl v2, Crawl4AI v0.9, Browserbase, Jina Reader 아키텍처·과금·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/">2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-26T00:00:00.000Z">2026년 12월 26일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI웹스크래핑</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Firecrawl</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-vector-database-rag-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-vector-database-rag-comparison.svg" alt="2026년 12월 Pinecone, Supabase pgvector, Qdrant, Weaviate 요금제·성능 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">19분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-vector-database-rag-comparison/">2026 벡터 DB·RAG 인프라 비교: Pinecone·Supabase·Qdrant·Weaviate</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Pinecone, Supabase pgvector 0.8, Qdrant v1.20, Weaviate v1.41의 HNSW 메모리 원리, 양자화 압축, 무료 한도, 월간 RAG 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-20T00:00:00.000Z">2026년 12월 20일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#벡터DB</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#RAG</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-code-review-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-code-review-tools-comparison.svg" alt="2026년 12월 CodeRabbit, GitHub Copilot Code Review, Greptile, Qodo 요금제·아키텍처 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-code-review-tools-comparison/">2026 AI 코드 리뷰 툴 비교: CodeRabbit·Copilot·Greptile·Qodo</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 CodeRabbit, GitHub Copilot, Greptile, Qodo의 코드그래프 분석 원리, Carrots·AI Credits·풀드 크레딧 요금제, 오탐률과 팀 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-19T00:00:00.000Z">2026년 12월 19일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI코드리뷰</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#CodeRabbit</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>
