@@ -313,5 +313,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-serverless-gpu-inference-comparison",
+    "title": "2026 서버리스 GPU·AI 추론 비교: RunPod·Modal·Together·Fireworks",
+    "category": "dev-coding",
+    "tags": ["서버리스GPU", "AI추론", "RunPod", "Modal", "TogetherAI", "FireworksAI", "vLLM"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

@@ -1,0 +1,192 @@
+---
+title: "2026 서버리스 GPU·AI 추론 비교: RunPod·Modal·Together·Fireworks"
+description: "2026년 12월 기준 RunPod Serverless, Modal, Together AI, Fireworks AI의 H100·B200 초당 요금, 오픈모델 토큰 단가, 콜드 스타트, 무료 한도와 월간 실비용을 비교했습니다."
+pubDate: 2026-12-27
+updatedDate: 2026-12-27
+category: "dev-coding"
+tags: ["서버리스GPU","AI추론","RunPod","Modal","TogetherAI","FireworksAI","vLLM"]
+cover: "/images/covers/2026-serverless-gpu-inference-comparison.svg"
+coverAlt: "2026년 12월 RunPod Serverless, Modal, Together AI, Fireworks AI 요금·콜드 스타트·추론 속도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "커스텀 이미지·영상 파이프라인(ComfyUI 등)은 초당 GPU 과금인 RunPod·Modal이 유리하고, 오픈웨이트 LLM 호출은 멀티테넌트 배치 덕분에 Together AI·Fireworks AI가 H100 단독 호스팅보다 10배가량 저렴합니다."
+  - "Modal은 월 $30 무료 크레딧과 GPU 메모리 스냅샷으로 콜드 스타트를 크게 줄여주지만 CPU·RAM 비용이 별도 합산되고 리전 고정 시 1.15~1.75배 할증이 붙으며, RunPod은 유휴 타임아웃(기본 5초)과 모델 다운로드 시간까지 과금됩니다."
+  - "프로덕션 오픈모델 API는 Together AI(DeepSeek·Qwen 저가 + Dedicated H100 시간당 $5.49)와 Fireworks AI(FireAttention 초고속 티어 + gpt-oss-120B 100만 입력 $0.15)로 용도를 갈라 써야 429 스로틀링과 과금 누수를 막을 수 있습니다."
+faqs:
+  - question: "Modal Starter 무료 티어(월 $30 크레딧)만으로 상용 ComfyUI·LLM API 백엔드를 계속 운영할 수 있나요?"
+    answer: "아니요, 소규모 테스트나 일일 배치 이상 트래픽에는 부족합니다. Starter 플랜은 월 $30 크레딧(L40S 약 13.5시간·H100 약 6.5시간 상당)에 동시 GPU 10개 한도가 걸려 있어, 상용 트래픽이 붙는 즉시 카드 등록 기반 종량 과금으로 전환됩니다."
+  - question: "RunPod Serverless에서 요청이 끝난 뒤 유휴 타임아웃(Idle Timeout) 동안 기다리는 시간도 요금이 청구되나요?"
+    answer: "네, 청구됩니다. RunPod Flex 워커는 작업 완료 후 새 요청을 받기 위해 대기하는 유휴 타임아웃(기본 5초) 동안에도 GPU를 점유한 상태로 간주해 초당 요금을 부과하며, 워커가 완전히 Idle 정지 상태로 내려간 뒤에야 과금이 멈춥니다."
+  - question: "Together AI나 Fireworks AI의 서버리스 무료 티어로 별도 결제 수단 없이 개발 테스트가 가능한가요?"
+    answer: "아니요, 무료 테스트 한도가 매우 제한적이거나 사실상 유료 충전이 필요합니다. Together AI는 영구 무료 티어 없이 최초 최소 $15 선불 크레딧 충전이 필요하고, Fireworks AI는 소액 체험 크레딧을 주지만 결제 카드를 등록하지 않은 계정은 분당 10요청(10 RPM)으로 강하게 제한됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+서버리스 GPU 광고 문구만 보고 "요청이 없을 때는 0원이니까 H100을 서버리스로 띄워서 오픈소스 LLM을 서빙하자"고 결정했다가 첫 달 요금 고지서를 보고 놀라는 팀이 많습니다. 반대로 이미지 생성 파이프라인을 토큰 과금 플랫폼 전용 엔드포인트에 올렸다가 GPU 시간당 단가 차이로 예산을 두 배 이상 낭비하는 경우도 흔합니다.
+
+이 글에서는 **2026년 12월 27일 기준 RunPod, Modal, Together AI, Fireworks AI 공식 요금표와 기술 문서**를 교차 검증해 컨테이너 서버리스와 관리형 추론의 구조적 차이, 콜드 스타트·스토리지 과금 함정, 용도별 선택 기준, 월간 실비용과 최적화 설정 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 컨테이너 서버리스 GPU와 관리형 토큰 추론의 차이
+
+클라우드에서 오픈웨이트 모델이나 커스텀 AI 워크플로를 돌리는 방식은 크게 두 갈래로 나뉩니다. 내가 Docker 컨테이너와 GPU를 통째로 빌려 초 단위로 내느냐, 아니면 남이 이미 띄워 둔 대형 GPU 클러스터에서 토큰 단위로 자리만 빌려 쓰느냐의 차이입니다.
+
+- **컨테이너 서버리스 GPU (RunPod · Modal):** 요청이 들어오면 클라우드가 Docker 이미지와 모델 가중치를 GPU VRAM에 올리고, 처리가 끝난 뒤 유휴 시간(Idle Timeout)이 지나면 컨테이너를 0으로 내립니다. ComfyUI 워크플로, 커스텀 PyTorch 코드, Whisper 음성 전처리처럼 자유도가 필요한 작업에 맞지만, <strong>모델 로딩 시간과 동시성 부족 구간을 내 비용으로 감당</strong>해야 합니다.
+- **관리형 토큰 추론 API (Together AI · Fireworks AI):** 공급사가 수백 대의 H100·B200 노드에 vLLM·SGLang 계열 엔진과 FP8 양자화 커널을 상시 가동해 두고, 수많은 고객 요청을 연속 배칭(Continuous Batching)으로 묶어 처리합니다. GPU 유휴 시간과 콜드 스타트 부담이 0에 가깝고 100만 토큰 단가가 극도로 낮지만, 플랫폼이 지원하는 모델과 파라미터 범위 안에서만 움직여야 합니다.
+- **콜드 스타트와 스토리지 분리 과금 구조:** 컨테이너 서버리스에서는 컨테이너 기동 자체보다 20~140GB에 달하는 모델 가중치를 디스크나 Hugging Face에서 VRAM으로 끌어오는 시간이 병목입니다. RunPod은 런타임 다운로드 시간까지 초당 과금에 포함하고 네트워크 볼륨(GB당 월 $0.07)을 리전별로 따로 받으며, Modal은 CPU·RAM 메모리 스냅샷으로 부팅을 건너뛰는 대신 GPU 외에 CPU 코어와 GiB 메모리 요금을 초당 별도 합산합니다.
+
+<Callout type="warning" title="2026년 12월 서버리스 GPU · AI 추론 4대 핵심 변화">
+  <strong>1) RunPod FlashBoot와 Active 워커 30% 할인 구조:</strong> RunPod Serverless는 스케일다운된 워커 상태를 보존해 200ms 미만으로 재기동하는 <strong>FlashBoot</strong>를 기본 지원합니다. 24시간 상시 대기가 필요한 엔드포인트는 Flex 대신 <strong>Active Worker</strong>를 켜면 콜드 스타트 제거와 함께 Flex 대비 약 30% 낮은 초당 단가가 적용되지만, 24시간 과금된다는 점을 계산해야 합니다.<br />
+  <strong>2) Modal Blackwell(B200·B300) 합류와 GPU 메모리 스냅샷:</strong> Modal은 H100($4.29/시간)·H200($4.99/시간) 위에 NVIDIA <strong>B200($7.49/시간)</strong>과 <strong>B300($8.99/시간)</strong>을 초당 과금으로 풀었습니다. 또한 CUDA 상태와 VRAM 가중치를 통째로 저장하는 실험적 GPU 메모리 스냅샷(<code>enable_gpu_snapshot</code>)을 통해 LLM 콜드 스타트를 최대 10배까지 단축할 수 있습니다(미사용 7일 후 만료).<br />
+  <strong>3) Together AI 무료 티어 부재와 Dedicated 시간당 과금:</strong> Together AI는 상시 무료 티어 없이 최초 최소 $15 충전이 필요하며, 표준 서버리스는 고정 RPM 없이 Best-effort로 동작해 트래픽 급증 시 <code>429</code>·<code>503</code> 지연이 발생할 수 있습니다. 전용 엔드포인트(Dedicated)는 H100 시간당 $5.49 · B200 시간당 $9.29(분 단위 과금, 유휴 시 0 스케일다운 지원)로 운영됩니다.<br />
+  <strong>4) Fireworks AI FireAttention과 속도 티어 세분화:</strong> 자체 FP8 커널인 <strong>FireAttention</strong>을 앞세워 Standard 외에 Priority(약 1.2~1.5배), Fast(100+ tok/s 목표), Ultra-fast(Standard 대비 3~6배 속도)로 티어를 쪼갰습니다. 반대로 Flex·Spot·Batch 모드를 쓰면 최대 50% 할인되며, On-Demand GPU 배포(H100 시간당 $8 · B200 $13)는 지역 고정 시 1.5배 할증이 붙습니다.
+</Callout>
+
+## 2. 2026년 12월 서버리스 GPU · 추론 플랫폼 4종 정밀 비교
+
+네 플랫폼의 2026년 12월 기준 과금 구조, GPU·토큰 단가, 무료 크레딧·동시성 한도, 콜드 스타트·스토리지 정책을 5개 항목으로 정리했습니다. *(※ 2026년 12월 24일 서울외국환중개 매매기준율 1,338.20원/달러 기준)*
+
+| 플랫폼 (유형) | 과금 방식 · 대표 GPU/토큰 단가 | 무료 크레딧 · 동시성 한도 | 콜드 스타트 · 스토리지 요금 | 핵심 강점 · 주의할 제약 |
+| :--- | :--- | :--- | :--- | :--- |
+| **RunPod Serverless**<br />(컨테이너 GPU) | **초당 과금** (Flex/Active)<br />L40S ~$1.75/hr · A100 ~$2.72/hr<br />H100 ~$4.18~$5.89/hr (B200 ~$10.79) | 무료 티어 없음 (선불)<br />기본 최대 워커 **5개**<br />*(잔액 $100→10 · $200→20개)* | **FlashBoot** (200ms 미만)<br />컨테이너 디스크 **$0.10/GB/월**<br />네트워크 볼륨 **$0.07/GB/월** | **가장 싼 원가 · RTX 5090 Pod($1.22~)**<br />송신(Egress) 비용 $0<br />**유휴 5초 대기·런타임 다운로드도 과금** |
+| **Modal**<br />(Python 서버리스) | **초당 과금** (+CPU·RAM 별도)<br />L4 $0.74/hr · L40S $1.99/hr<br />H100 $4.29/hr · B200 $7.49/hr | Starter **$0/월 (월 $30 무료)**<br />동시 GPU **10개** · 컨테이너 100개<br />*(Team $250/월 · $100 크레딧)* | **CPU · GPU 메모리 스냅샷**<br />Modal Volume **$0.09/GiB/월**<br />*(Starter 기본 1TiB 포함)* | **Python 데코레이터 배포 · 8GPU 지원**<br />월 $30 크레딧으로 초기 개발비 $0<br />**리전 고정 1.15~1.75배 · CPU/RAM 합산** |
+| **Together AI**<br />(토큰 API + 전용 GPU) | **1M 토큰** (서버리스) / **분당** (전용)<br />DeepSeek V4.1 Flash $0.30/$1.20<br />Dedicated H100 $5.49/hr · B200 $9.29 | 무료 티어 없음 (**최초 $15 충전**)<br />표준 서버리스 **Best-effort**<br />*(고정 RPM 미보장 · 배치 50%↓)* | 서버리스 콜드 스타트 없음<br />전용 엔드포인트 유휴 0 스케일다운<br />클러스터 H100 $3.99/hr~ | **오픈모델 폭·파인튜닝($0.34/1M~) 강점**<br />입력 캐싱 최대 96% 할인<br />**피크 시간대 429·503 지연 주의** |
+| **Fireworks AI**<br />(고속 추론 API) | **1M 토큰** (Standard/Fast/Flex)<br />gpt-oss-120B $0.15/$0.60<br />On-Demand H100 $8.00/hr · B200 $13 | 가입 소액 크레딧 (~$1 수준)<br />카드 미등록 시 **10 RPM 제한**<br />*(등록 후 수천 RPM 해제)* | **FireAttention** 초저지연 엔진<br />Ultra-fast(3~6배 속도)<br />On-Demand 유휴 0 스케일다운 | **TTFT·TPS 최상위 · Priority SLA**<br />캐시 읽기 80~90% 할인 · Batch 50%↓<br />**전용 GPU 단가 높음(Geo-pin 1.5배)** |
+
+### 1. RunPod Serverless (원가 절감 · 커스텀 Docker 표준)
+
+Docker 이미지를 직접 빌드하거나 템플릿을 올려 서버리스 엔드포인트와 전용 Pod를 오가는 데 특화된 GPU 클라우드입니다. 커뮤니티·시큐어 클라우드를 아우르는 넓은 하드웨어 풀 덕분에 GPU 시간당 원가가 경쟁사 대비 가장 낮게 형성돼 있습니다.
+
+- **핵심 강점:** L40S(약 $1.75/시간)부터 H100·H200(약 $6.99/시간)·B200(약 $10.79/시간)까지 선택지가 넓고, 송신 트래픽(Egress) 요금이 $0이라 대용량 이미지·영상 파일을 외부 S3로 쏘아도 전송료가 붙지 않습니다. FlashBoot와 Cached Models 옵션을 켜면 재기동 지연을 수백 밀리초 수준으로 억제할 수 있습니다.
+- **비용 감각:** 서버리스 Flex가 부담되는 상시 트래픽은 일반 On-Demand Pod에서 RTX 5090(32GB)을 시간당 약 $1.22~$1.39(스팟 약 $0.69)에 띄워 쓰는 편이 훨씬 저렴하며, 서버리스 Active 워커를 켜면 Flex 대비 약 30% 할인이 적용됩니다.
+- **주의할 제약:** 기본 계정은 전체 엔드포인트 합산 **최대 동시 워커가 5개**로 묶여 있어($100 잔액 시 10개, $200 시 20개로 상향), 초반 스파이크 테스트 시 확장 제한에 걸리기 쉽습니다. 또한 네트워크 볼륨($0.07/GB/월)이 데이터센터 리전에 종속되므로 멀티 리전 배포 시 리전별 볼륨을 따로 유지해야 합니다.
+
+### 2. Modal (Python 네이티브 · 무료 크레딧 · 메모리 스냅샷)
+
+Dockerfile을 손으로 깎는 대신 Python 함수 위에 `@app.function(gpu="H100")` 데코레이터 한 줄만 붙여 수백 개 컨테이너로 병렬 확장하는 서버리스 플랫폼입니다. 로컬 스크립트에서 클라우드 GPU를 함수 호출하듯 엮을 수 있어 ML 엔지니어 생산성이 가장 높습니다.
+
+- **핵심 강점:** 코드 한 줄로 T4($0.000150/초)부터 RTX PRO 6000(96GB, $0.000942/초), H100($0.001192/초), B200($0.002081/초)까지 단일 노드 최대 8GPU(`H100:8`)를 호출합니다. Starter 플랜만으로도 **매달 $30 무료 크레딧과 1TiB 볼륨, 동시 GPU 10개**를 열어줘 초기 개발·배치 비용을 0원으로 방어할 수 있습니다.
+- **비용 감각:** L40S($0.000553/초, 시간당 약 $1.99)나 H100($4.29/시간) 단가는 깔끔하지만, GPU 요금 외에 물리 CPU 코어당 $0.0000131/초와 메모리 GiB당 $0.00000222/초가 함께 청구됩니다. 또한 한국과 가까운 특정 리전이나 컴플라이언스 존으로 지역을 고정하면 **1.15~1.75배 할증**이 붙습니다.
+- **주의할 제약:** `enable_gpu_snapshot`은 아직 실험적(Experimental) 단계라 네트워크 소켓이 열려 있거나 일부 CUDA 그래프를 쓰는 추론 엔진에서는 스냅샷 생성이 깨질 수 있으며, 생성된 스냅샷도 7일간 호출이 없으면 만료됩니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Together AI (오픈웨이트 LLM 허브 · 전용 엔드포인트 균형)
+
+직접 GPU 컨테이너를 관리하지 않고 OpenAI 호환 엔드포인트로 DeepSeek, Qwen, Llama 등 최신 오픈웨이트 모델을 토큰 단위로 호출하는 추론 플랫폼입니다. 사내 데이터로 LoRA나 풀 파인튜닝을 돌린 뒤 Dedicated 엔드포인트로 바로 서빙하기에도 매끄럽습니다.
+
+- **핵심 강점:** DeepSeek V4.1 Flash(입력 약 $0.24~$0.30 · 출력 약 $0.96~$1.20/1M), DeepSeek V4 Pro(입력 $1.32 · 출력 $3.96/1M) 등 주요 모델을 프롬프트 캐싱(최대 96% 할인)과 Batch API(50% 할인)로 저렴하게 제공합니다. 전용 엔드포인트 역시 H100 시간당 $5.49 · B200 $9.29로 Fireworks On-Demand보다 약 30% 낮고 유휴 시 0 스케일다운이 가능합니다.
+- **비용 감각:** 파인튜닝은 100만 학습 토큰당 약 $0.34~$0.48 수준부터 시작하며, 상용 LLM API 가격 구조가 궁금하다면 [2026 LLM API 비교: GPT-6.2·Claude 5.5·Gemini 4·DeepSeek V4](/posts/2026-llm-api-pricing-comparison/)와 단가를 교차 비교해 두면 모델 라우팅 설계가 쉬워집니다.
+- **주의할 제약:** 가입만으로는 무료 호출이 막혀 있어 최소 $15를 충전해야 API 키가 풀립니다. 무엇보다 표준 서버리스 티어는 공식 문서상 **고정 RPM·TPM 한도를 보장하지 않는 Best-effort** 방식이라, 트래픽이 몰리는 시간대에 `429` 또는 `503` 오류가 튀는 점에 대비해 재시도 백오프나 전용 티어 전환을 염두에 둬야 합니다.
+
+### 4. Fireworks AI (초저지연 FireAttention · 속도 티어 제어)
+
+오픈웨이트 모델의 출력 속도(TPS)와 첫 토큰 지연(TTFT)을 극한으로 끌어올리는 데 집중한 추론 플랫폼입니다. 자체 개발한 **FireAttention** 엔진이 FP8 양자화와 병렬 어텐션을 최적화해, 코딩 에이전트나 실시간 음성 봇처럼 응답 속도가 핵심인 서비스에서 강점을 보입니다.
+
+- **핵심 강점:** 같은 모델이라도 `service_tier`나 모델 ID로 Standard, Priority(약 1.2~1.5배), Fast(100+ tok/s), Ultra-fast(3~6배 속도)를 골라 쓸 수 있고, gpt-oss-120B(입력 $0.15 · 캐시 $0.015 · 출력 $0.60)나 gpt-oss-20B($0.07/$0.30) 같은 초경량·고효율 모델 라인업이 탄탄합니다.
+- **비용 감각:** DeepSeek V4.1 Flash(Standard 입력 $0.30 · 캐시 $0.006 · 출력 $1.20)에 Flex 모드($0.15)나 Batch 50% 할인을 조합하면 단가가 크게 내려갑니다. 에이전트 응답 품질과 토큰 비용 추적은 [2026 LLM 옵저버빌리티·평가 비교](/posts/2026-llm-observability-eval-comparison/)의 게이트웨이·OTel 패턴과 묶어 관리하는 편이 안전합니다.
+- **주의할 제약:** 결제 카드를 등록하지 않은 무료 계정은 **10 RPM**으로 묶여 실전 테스트가 어렵습니다. 또한 커스텀 모델을 올리는 On-Demand GPU 단가가 H100 시간당 $8.00 · B200 $13.00로 RunPod이나 Modal 대비 약 1.8배 비싸므로, 커스텀 컨테이너 호스팅 용도로는 맞지 않습니다.
+
+## 3. 개발팀 · 워크로드 유형 5가지별 맞춤 추천과 비추천 기준
+
+서버리스 GPU와 관리형 API는 <strong>“내가 커스텀 Python·CUDA 파이프라인을 짜는지, 아니면 이미 나온 오픈모델 텍스트·임베딩만 호출하는지”</strong>로 플랫폼이 반으로 갈립니다.
+
+1. **ComfyUI·FLUX 이미지·영상 생성 웹서비스 운영 팀 → RunPod Serverless (또는 Modal)**
+   커스텀 노드와 LoRA 가중치를 매번 바꿔 끼워야 한다면 컨테이너 서버리스가 유일한 해법입니다. Egress 비용이 0원이고 L40S 단가(약 $1.75/시간)가 낮은 RunPod이 대량 렌더링에 유리하며, 이미지 생성 모델별 화질·비용 기준은 [2026 AI 이미지 생성 TOP 5 비교](/posts/2026-ai-image-generator-comparison/)를 참고해 파이프라인을 짤 수 있습니다.
+2. **Python ML 연구원 · 초기 AI 스타트업 (월 비용 0원 시작) → Modal (Starter $30 무료 크레딧)**
+   Docker 설정 없이 Python 코드만으로 GPU 클러스터를 떼었다 붙였다 할 수 있고, 매달 $30 무료 크레딧으로 L40S 약 13시간 또는 L4 약 35시간을 무료로 돌릴 수 있어 MVP 검증 속도가 가장 빠릅니다.
+3. **실시간 AI 코딩·음성 봇 · 초저지연 오픈웨이트 서비스 → Fireworks AI (Fast / Priority 티어)**
+   사용자가 체감하는 첫 글자 지연(TTFT)이 중요하다면 FireAttention 기반의 Fast·Ultra-fast 티어와 Priority 장애 격리가 안정적입니다. 경량 작업은 gpt-oss-120B($0.15/$0.60)로 내리고 고난도 추론만 Qwen 3.8 Max($2.00/$6.00)로 올리는 하이브리드 라우팅이 효율적입니다.
+4. **오픈웨이트 모델 파인튜닝 + 단일 테넌트 전용 서빙 → Together AI (Dedicated Endpoints)**
+   사내 데이터로 LoRA 파인튜닝($0.34/1M~)을 마친 뒤, 외부 공유 없는 전용 H100($5.49/시간) 또는 B200($9.29/시간) 엔드포인트로 바로 승격시키면서 트래픽 없는 야간에는 0으로 내리고 싶을 때 가장 경제적입니다.
+5. **대량 문서 요약 · 합성 데이터 생성 · 비동기 평가(Eval) 배치 → Together AI / Fireworks AI (Batch 50% 할인)**
+   24시간 내 비동기 처리가 허용되는 데이터 가공 작업은 Batch API 50% 할인을 태우는 순간 자체 vLLM GPU를 띄우는 것보다 인건비와 인프라 비용 모두 1/5 이하로 떨어집니다.
+
+### 이럴 땐 서버리스 GPU·외부 추론 API를 쓰지 마세요
+
+- **하루 16시간 이상 GPU 가동률이 60%를 넘는 24/7 상시 트래픽:** 서버리스 단가는 On-Demand Pod나 예약 인스턴스 대비 30~60%의 탄력 프리미엄이 붙어 있습니다. 트래픽이 일정하게 유지된다면 RunPod 전용 Pod(RTX 5090 $1.22/시간~ · H100 Secure $2.89/시간~)나 자체 로컬 워크스테이션 구축([2026 로컬 LLM 구성 완벽 가이드](/posts/2026-local-llm-ollama-setup-guide/))으로 옮겨야 손익분기점을 넘깁니다.
+- **오픈웨이트 모델로는 해결 안 되는 최상위 한국어·복잡 에이전트 추론:** 단가를 아끼겠다고 오픈모델을 여러 번 재시도(Retry)하면 오히려 총비용과 개발 공수가 늘어납니다. 정확도가 매출에 직결되는 핵심 구간은 GPT-6.2 Sol이나 Claude Sonnet 5.5 같은 상용 프론티어 API와 섞어 쓰는 편이 낫습니다.
+- **월간 GPU 사용 시간이 5시간 미만인 개인 학습·단발 테스트:** 잔액 예치와 볼륨 관리까지 신경 쓰기보다 Modal의 월 $30 무료 크레딧이나 개인 PC 로컬 환경([RTX 3090 로컬 LLM 가이드](/posts/2026-rtx-3090-local-llm-guide/))만으로 충분합니다.
+
+## 4. 월간 실비용 시뮬레이션과 콜드 스타트 절감 세팅
+
+### 시나리오별 월간 실비용 계산 (이미지 생성 2만 장 vs LLM 5,000만 토큰)
+
+서로 성격이 다른 두 워크로드에 대해 **2026년 12월 24일 환율(1,338.20원/달러)** 기준으로 월간 예상 청구액을 계산했습니다. 시나리오 A는 <strong>L40S 48GB 기준 장당 3.6초 소요되는 ComfyUI·FLUX 이미지 월 20,000장(순수 연산 20시간 = 72,000초 · 가중치 50GB)</strong> 가정이고, 시나리오 B는 <strong>DeepSeek V4.1 Flash 기준 월 입력 4,000만 토큰(캐시 히트 50% 각 2,000만) + 출력 1,000만 토큰</strong> 처리 가정입니다.
+
+| 플랫폼 (적용 조건) | 시나리오 A: 이미지 월 2만 장 (L40S 20시간 · 50GB) | 시나리오 B: LLM 월 5,000만 토큰 (DeepSeek V4.1 Flash) | 비용 폭등 트리거 · 절감 핵심 |
+| :--- | :--- | :--- | :--- |
+| **RunPod Serverless**<br />(Flex · Network Vol) | 연산 20h($35.00) + 유휴·콜드 5%($1.75) + 50GB($3.50)<br />**약 $40.25/월** (약 5.4만 원) | H100 vLLM 간헐 구동(45시간 가정)<br />45h × $4.79 ≈ **$215.55/월** (약 28.8만 원)<br />*(저트래픽 자체 vLLM 비효율)* | **Idle Timeout·런타임 다운로드 과금**<br />이미지에 가중치 내장(Baked) + Timeout 2~5초 |
+| **Modal**<br />(Starter $30 크레딧 포함) | L40S($39.82) + CPU·RAM($4.44) = $44.26<br />$30 차감 후 **약 $14.26/월** (약 1.9만 원)<br />*(크레딧 미적용 시 약 5.9만 원)* | H100 vLLM 간헐 구동(45시간 가정)<br />45h × $4.29($193.05) - $30 ≈ **$163.05/월** | **리전 고정 1.15~1.75배 + CPU/RAM 합산**<br />`enable_gpu_snapshot`으로 초기화 시간 제거 |
+| **Together AI**<br />(Serverless / Dedicated) | 커스텀 ComfyUI 컨테이너 미지원<br />Dedicated H100 20h = **$109.80/월** (약 14.7만 원) | 20M×$0.24~$0.30 + 20M×$0.0048~$0.006 + 10M×$0.96~$1.20<br />**약 $14.50 ~ $18.12/월** (약 1.9만 ~ 2.4만 원) | **비동기 Batch 50% 할인 미활용**<br />Dedicated 전환 시 유휴 스케일다운 필수 |
+| **Fireworks AI**<br />(Standard / On-Demand) | 커스텀 ComfyUI 서버리스 미지원<br />On-Demand H100 20h = **$160.00/월** (약 21.4만 원) | Standard: 20M×$0.30 + 20M×$0.006 + 10M×$1.20<br />**$18.12/월** (약 2.4만 원)<br />*(gpt-oss-120B 전환 시 $9.30/월)* | **Priority·Fast 티어 상시 고정(1.2~1.5배)**<br />Prefix 캐싱(90%↓) + Flex·Batch 조합 |
+
+수치에서 드러나듯 <strong>커스텀 GPU 파이프라인(시나리오 A)</strong>은 Modal(무료 크레딧 적용 $14.26)과 RunPod($40.25)이 뚜렷하게 유리하지만, <strong>오픈모델 텍스트 추론(시나리오 B)</strong>은 Together AI($14.50~$18.12)와 Fireworks AI($18.12, gpt-oss-120B는 $9.30)가 H100 자체 호스팅 대비 **비용을 90% 가까이 줄여 줍니다**.
+
+### 콜드 스타트와 유휴 과금을 80% 줄이는 Before / After 설정
+
+서버리스 GPU 청구서를 키우는 가장 흔한 실수는 컨테이너가 뜰 때마다 Hugging Face에서 수십 GB 가중치를 새로 내려받거나, 유휴 타임아웃을 120초씩 길게 열어 두는 습관입니다. 아래처럼 **Modal 메모리 스냅샷 + 볼륨 캐시 + Fireworks 프롬프트 캐싱·Flex 분기**를 적용하면 콜드 스타트 지연과 과금을 동시에 잡을 수 있습니다.
+
+```python
+# [Before — 매 콜드 스타트마다 가중치 다운로드 + 긴 유휴 대기]
+# 모델 로딩 25초 + Idle Timeout 60초가 매 스케일업마다 그대로 초당 과금됨
+import modal
+
+app = modal.App("slow-inference")
+
+@app.function(gpu="L40S", scaledown_window=60)
+def generate_image(prompt: str):
+    from diffusers import FluxPipeline
+    pipe = FluxPipeline.from_pretrained("black-forest-labs/FLUX.1-dev").to("cuda")
+    return pipe(prompt).images[0]
+
+
+# [After — Modal Volume 가중치 캐싱 + CPU/GPU 스냅샷 + 짧은 scaledown_window]
+# 가중치를 이미지 빌드/볼륨에 분리하고 GPU 스냅샷으로 재기동 지연을 수초 내로 단축
+vol = modal.Volume.from_name("model-weights-cache", create_if_missing=True)
+
+@app.cls(
+    gpu="L40S",
+    volumes={"/weights": vol},
+    scaledown_window=5,  # 작업 종료 5초 후 즉시 0으로 스케일다운
+    enable_memory_snapshot=True,
+    experimental_options={"enable_gpu_snapshot": True},
+)
+class FastFluxWorker:
+    @modal.enter(snap=True)
+    def load_model(self):
+        from diffusers import FluxPipeline
+        # 네트워크 다운로드 대신 /weights 볼륨에서 로컬 로드 후 VRAM 스냅샷 저장
+        self.pipe = FluxPipeline.from_pretrained(
+            "/weights/flux-dev", local_files_only=True
+        ).to("cuda")
+
+    @modal.method()
+    def run(self, prompt: str):
+        return self.pipe(prompt).images[0]
+```
+
+### 실무 도입 시 자주 막히는 트러블슈팅 3가지
+
+1. **RunPod Serverless에서 콜드 스타트 때마다 40초 이상 과금되며 타임아웃이 날 때:**
+   핸들러 초기화(`handler.py` 상단)에서 `huggingface_hub`로 가중치를 매번 내려받고 있을 가능성이 높습니다. 가중치를 Docker 이미지 안에 굽거나(Bake), 같은 데이터센터 리전의 Network Volume에 미리 내려둔 뒤 RunPod 콘솔의 Cached Models 기능을 활성화해야 콜드 스타트 과금이 사라집니다.
+2. **Together AI 표준 서버리스에서 피크 시간대 `429 Too Many Requests` · `503` 오류가 뜰 때:**
+   Together AI 표준 서버리스는 고정 RPM 상한이 없는 Best-effort 구조이므로 트래픽 급증 시 우선순위가 밀릴 수 있습니다. 클라이언트 코드에 지수 백오프(Exponential Backoff) 재시도와 Fireworks AI 폴백 엔드포인트를 함께 물려 두거나, 분당 수백 건 이상 상시 트래픽은 Dedicated 엔드포인트로 분리하세요.
+3. **Fireworks AI에서 결제 전 테스트 중 `429` 차단에 걸리거나 Fast 티어 과금이 예상보다 클 때:**
+   결제 수단 미등록 계정은 **10 RPM** 하드 리밋이 걸리므로 테스트 단계라도 카드를 등록해 티어 제한을 풀어야 합니다. 또한 `service_tier: "priority"`나 Fast 모델 ID를 전 요청에 박아 두면 Standard 대비 1.2~1.5배 요금이 청구되므로, 실시간 채팅 응답에만 Fast를 쓰고 백그라운드 요약·분류는 Standard나 Flex·Batch로 분리하세요.
+
+*(확인 기준 날짜: 2026년 12월 27일, 원/달러 환율 2026년 12월 24일 서울외국환중개 매매기준율 1,338.20원/달러 기준)*
+
+## 참고 출처
+
+- [RunPod 공식 가격표 · Pod 및 Serverless GPU 단가 안내 (runpod.io/pricing)](https://www.runpod.io/pricing)
+- [RunPod 공식 기술 문서 · Serverless 과금·FlashBoot·동시성 한도 가이드 (docs.runpod.io)](https://docs.runpod.io/serverless/pricing)
+- [Modal 공식 가격표 · GPU 초당 단가·CPU/RAM·무료 크레딧 (modal.com/pricing)](https://modal.com/pricing)
+- [Modal 공식 기술 문서 · Memory Snapshots 및 GPU 스냅샷 가이드 (modal.com/docs)](https://modal.com/docs/guide/memory-snapshot)
+- [Together AI 공식 가격표 · Serverless·Dedicated·클러스터 요금 (together.ai/pricing)](https://www.together.ai/pricing)
+- [Together AI 공식 기술 문서 · Rate Limits 및 Batch API 가이드 (docs.together.ai)](https://docs.together.ai/docs/rate-limits)
+- [Fireworks AI 공식 가격표 · 토큰 티어 및 On-Demand GPU 안내 (fireworks.ai/pricing)](https://fireworks.ai/pricing)
+- [Fireworks AI 공식 기술 문서 · FireAttention 및 Service Tiers (docs.fireworks.ai)](https://docs.fireworks.ai/guides/inference-optimization/service-tiers)
