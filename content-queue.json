@@ -322,5 +322,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-llm-gateway-router-comparison",
+    "title": "2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey",
+    "category": "dev-coding",
+    "tags": ["LLM게이트웨이", "OpenRouter", "LiteLLM", "CloudflareAIGateway", "Portkey", "PrismaAIRS", "BYOK"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

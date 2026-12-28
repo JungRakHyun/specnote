@@ -1,0 +1,205 @@
+---
+title: "2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey"
+description: "2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다."
+pubDate: 2026-12-28
+updatedDate: 2026-12-28
+category: "dev-coding"
+tags: ["LLM게이트웨이","OpenRouter","LiteLLM","CloudflareAIGateway","Portkey","PrismaAIRS","BYOK"]
+cover: "/images/covers/2026-llm-gateway-router-comparison.svg"
+coverAlt: "2026년 12월 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey 아키텍처·수수료·한도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "네 서비스 모두 공급사 토큰 단가 마크업은 0%이지만, 선불 크레딧 충전 수수료(OpenRouter 5.5~8% · Cloudflare Unified Billing 5%)와 로그 기반 월 구독(Portkey Production 월 $49) 때문에 트래픽 구조에 따라 월 유지비가 수십만 원 벌어집니다."
+  - "LiteLLM Proxy는 MIT 무료 셀프호스팅과 가상 키·MCP 게이트웨이가 강점이지만 2026년 12월 CVSS 9.9 가상 키 우회 취약점(GHSA-6g5v-v6mm-qqfv) 패치 버전 적용과 Postgres·Redis 운영이 필수이며, Portkey는 2026년 5월 Palo Alto Networks 인수 후 Prisma AIRS AI Gateway로 통합됐습니다."
+  - "단일 키로 300개 이상 모델을 바로 붙이려면 OpenRouter(BYOK 월 $25,000 무료), BYOK 무료 엣지 캐싱·속도 제한은 Cloudflare AI Gateway, 사내 VPC 통제와 MCP 접근 제어는 LiteLLM, 엔터프라이즈 런타임 보안과 시맨틱 캐싱은 Portkey가 유리합니다."
+faqs:
+  - question: "OpenRouter에 내 OpenAI·Anthropic API 키(BYOK)를 연결해 쓰면 매달 5.5% 플랫폼 수수료를 내야 하나요?"
+    answer: "아니요, 월간 정가 기준 25,000달러 이하 사용량까지는 수수료가 0%입니다. Standard와 Business 플랜 모두 BYOK(Bring Your Own Key) 호출에 대해 월 $25,000 무료 한도를 제공하며, 이 한도를 초과하는 사용분부터 5% 플랫폼 수수료가 선불 크레딧에서 차감됩니다."
+  - question: "Cloudflare AI Gateway 무료 플랜만으로 상용 LLM 서비스의 캐싱과 폴백 라우팅을 무제한 운영할 수 있나요?"
+    answer: "조건부로 가능합니다. 내 API 키(BYOK)를 직접 연결하면 엣지 캐싱(요청당 25MB·TTL 최대 1개월), 동적 라우팅, 속도 제한 기능이 무료로 열리지만, Unified Billing(통합 결제)을 켜면 분당 200요청(60초당 200회) 하드 리밋과 5% 크레딧 수수료가 걸리며 2026년 9월 24일 이후 신규 게이트웨이는 Workers Logs 일일 0.5GB·7일 보관 한도를 따릅니다."
+  - question: "LiteLLM 오픈소스(MIT) Proxy를 사내 서버에 띄우면 추가 라이선스 없이 팀원 50명의 SSO 로그인과 감사 로그를 쓸 수 있나요?"
+    answer: "아니요, 무료 오픈소스 버전의 SSO 연동은 최대 5명까지만 지원합니다. 6명 이상의 Okta·Entra ID 기반 SSO, SCIM 프로비저닝, 장기 감사 로그, AWS/HashiCorp 시크릿 매니저 연동과 멀티 리전 제어는 연간 맞춤 계약 방식의 LiteLLM Enterprise 라이선스 키가 필요합니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+프로덕션 AI 서비스가 OpenAI 단일 SDK 호출에서 벗어나 Claude, Gemini, DeepSeek까지 함께 라우팅하기 시작하면, 모델별 응답 스키마 변환과 429 장애 폴백, 부서별 토큰 예산 통제가 곧바로 개발 병목이 됩니다. 이때 "토큰 마크업 0%"라는 문구만 보고 LLM 게이트웨이를 골랐다가, 선불 크레딧 수수료 5~8%나 로그 초과 과금, 혹은 60초당 200회 속도 제한에 발목을 잡히는 팀이 적지 않습니다.
+
+이 글에서는 **2026년 12월 28일 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS AI Gateway) 공식 가격표·기술 문서·보안 권고문**을 교차 검증해 게이트웨이 동작 원리, 과금·한도 함정, 직군·팀 규모별 선택 기준, 월간 실비용과 보안·폴백 설정 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: LLM 게이트웨이가 하는 4가지 핵심 역할
+
+LLM 게이트웨이는 애플리케이션 서버와 상용·오픈웨이트 모델 API 사이에 서는 지능형 리버스 프록시입니다. 일반적인 HTTP 로드밸런서와 달리 프롬프트 토큰과 JSON 도구 호출 규격을 해석해 실시간으로 트래픽을 제어합니다.
+
+- **통합 스키마 변환과 무중단 폴백(Fallback):** 애플리케이션은 OpenAI 호환 형식 하나로 요청을 보내고, 게이트웨이가 내부에서 Anthropic Messages API나 Google Vertex 포맷으로 번역합니다. 주력 공급사가 `429` 한도 초과나 `503` 장애를 뱉으면 0.1초 안에 예비 공급사나 다른 리전 모델로 자동 우회합니다.
+- **BYOK(자체 키 연결) vs 통합 크레딧 결제:** 게이트웨이에 내 공급사 키를 등록해 공급사에 직접 결제하는 BYOK 방식과, 게이트웨이 플랫폼에 카드를 충전해 여러 모델을 한 번에 결제하는 통합 결제(Unified Billing) 방식이 있습니다. <strong>같은 0% 토큰 마크업이라도 통합 결제는 5~8%의 크레딧 충전 수수료</strong>가 붙어 대량 트래픽에서 원가 차이가 큽니다.
+- **정확 일치 캐싱(Exact) vs 시맨틱 캐싱(Semantic):** Cloudflare AI Gateway의 기본 캐시는 프롬프트 문자열과 파라미터가 100% 같을 때만 적중합니다. 반면 Portkey나 LiteLLM(Redis 벡터 연동)의 시맨틱 캐싱은 "환불 규정 알려줘"와 "환불 절차가 어떻게 되나요"처럼 의미가 유사한 질문을 임베딩 거리로 판별해 LLM 호출 자체를 생략합니다.
+- **가상 키(Virtual Key) · MCP · 가드레일 통제:** 2026년 하반기 이후 게이트웨이는 단순 LLM 호출을 넘어 프롬프트 인젝션 탐지, 개인정보(PII) 마스킹, 그리고 [2026 MCP 입문 가이드](/posts/2026-mcp-server-beginner-guide/)에서 다룬 MCP 서버 도구 호출 권한 제어까지 한 계층에서 감사하는 AI 제어 평면으로 확장됐습니다.
+
+<Callout type="warning" title="2026년 하반기 LLM 게이트웨이 생태계 4대 핵심 변화">
+  <strong>1) OpenRouter BYOK 25,000달러 무료 한도와 Auto Router 세분화:</strong> OpenRouter는 BYOK 호출에 대해 월 25,000달러(정가 기준)까지 0% 무료 한도를 열어주고 초과분만 5%를 받습니다. 또한 일반 라우터(<code>openrouter/auto</code>) 외에 코딩 에이전트 전용 <code>openrouter/auto-code</code>, 속도 우선 <code>:nitro</code>, 최저가 우선 <code>:floor</code>, 영구 미보관 필터 <code>zdr: true</code>를 별도 마크업 없이 제공합니다.<br />
+  <strong>2) LiteLLM 2026년 12월 CVSS 9.9 보안 패치와 MCP 가드레일:</strong> BerriAI는 2026년 12월 가상 키가 대소문자 혼합 <code>Content-Type</code> 헤더로 요청 검증을 우회해 마스터 키·상위 API 키를 노출할 수 있는 치명적 취약점(<strong>GHSA-6g5v-v6mm-qqfv, CVSS 9.9</strong>)을 <code>1.108.33</code>·<code>1.112.9</code>·<code>1.113.7</code>·<code>1.114.1</code>·<code>1.115.0</code>에서 패치했습니다. <code>post_mcp_call</code> 도구 결과 필터링과 <code>user_url_allowed_hosts</code> 화이트리스트도 강화됐습니다.<br />
+  <strong>3) Cloudflare AI Gateway 9월 24일 로그 체계 전환과 Unified Billing 제한:</strong> 2026년 9월 24일 이후 최초 생성된 게이트웨이는 기존 건수제(무료 10만·유료 1,000만 건) 대신 <strong>Workers Logs</strong>(무료 일 0.5GB·7일 보관 / 유료 월 50GB·10GB-월 포함) 과금으로 편입됐습니다. 또한 Unified Billing 사용 시 계정당 <strong>60초당 200요청</strong>(오류 코드 <code>2018</code>) 제한이 걸리므로 상용 서비스는 BYOK 전환이 필수입니다.<br />
+  <strong>4) Portkey, Palo Alto Networks 인수 완료 및 Prisma AIRS 통합:</strong> Palo Alto Networks는 2026년 5월 29일 Portkey 인수를 공식 완료하고 엔터프라이즈 게이트웨이 역량을 <strong>Prisma AIRS AI Gateway</strong>로 통합했습니다. 기존 Portkey Cloud(개발자 무료·Production 월 $49)와 MIT 오픈소스 저장소(<code>Portkey-AI/gateway</code>) 역시 병행 운영됩니다.
+</Callout>
+
+## 2. 2026년 12월 LLM 게이트웨이 4종 정밀 비교
+
+네 플랫폼의 2026년 12월 기준 과금 구조, 수수료·구독료, 무료 한도, 보안·라우팅 핵심 기능을 4개 항목으로 정리했습니다. *(※ 2026년 12월 말 서울외국환중개 매매기준율 약 1,333원/달러 기준 환산)*
+
+| 게이트웨이 (기반) | 과금 구조 · 수수료 / 구독료 | 무료 한도 · 속도 제한 | 캐싱 · 폴백 · 가드레일 · 제약 |
+| :--- | :--- | :--- | :--- |
+| **OpenRouter**<br />(관리형 SaaS · 통합 마켓) | **토큰 마크업 0%** (정가 통과)<br />크레딧 충전 **5.5%** (최소 $0.80 · 암호화폐 5%)<br />Business **8%** · BYOK 초과 **5%** | 무료 모델(`:free`) **20 RPM · 일 50회**<br />*($10 이상 누적 충전 시 **일 1,000회**)*<br />BYOK **월 $25,000 무료** · 유료 한도 없음 | 300+ 모델 통합 · `:nitro`·`:floor`·`zdr: true`<br />`openrouter/auto` · `auto-code` 동적 라우팅<br />**자체 시맨틱 캐싱 없음 · 사내 VPC 불가** |
+| **LiteLLM Proxy**<br />(MIT 오픈소스 · 엔터프라이즈) | **OSS $0** (자체 서버·DB 비용 별도)<br />**Enterprise 연간 맞춤 견적**<br />*(요청 용량·멀티리전 기준, 30일 체험)* | OSS 요청·가상 키·토큰 **무제한**<br />단, 내장 **SSO는 5명까지 무료**<br />*(6명+·Vault 연동은 Enterprise)* | 100+ LLM · MCP 서버 도구별 권한 제어<br />Redis 캐싱 · 폴백 · 예산 한도<br />**12월 CVSS 9.9 패치 필수 · Postgres/Redis 운영** |
+| **Cloudflare AI Gateway**<br />(글로벌 엣지 프록시) | **핵심 게이트웨이 $0** (전 플랜 무료)<br />Unified Billing 크레딧 **5%** (Enterprise 면제)<br />Guardrails는 Workers AI 토큰 종량 과금 | 계좌당 게이트웨이 **10개** (유료 **20개**)<br />BYOK 속도 제한 없음 · **Unified 200req/60s**<br />Logs: 9/24 이후 Workers Logs (일 0.5GB·7일) | Exact 캐싱(최대 25MB·TTL 1개월) · DLP 2종<br />Dynamic Routing · Logpush(최대 4잡)<br />**시맨틱 캐싱 미제공 · Legacy 10만 로그 한도** |
+| **Portkey / Prisma AIRS**<br />(SaaS · MIT OSS 병행) | **OSS $0** (`Portkey-AI/gateway` MIT)<br />Developer **$0** · Production **월 $49**<br />*(초과 10만 로그당 $9 · BYOK 마크업 0%)* | Developer **월 1만 로그** (보관 3일)<br />Production **월 10만 로그** (보관 30일)<br />Enterprise **1,000만+ 로그** (VPC·SOC2) | **시맨틱 캐싱** · 자동 재시도 · 서킷 브레이커<br />PII·인젝션 런타임 보안(Prisma AIRS 연계)<br />**SaaS는 요청 수 급증 시 로그 과금 누적** |
+
+### 1. OpenRouter (단일 키 멀티모델 마켓 · BYOK $25,000 무료)
+
+별도 서버를 띄우지 않고 API 키 하나만으로 GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4 등 수백 개 상용·오픈모델을 즉시 호출하고 싶을 때 가장 진입 장벽이 낮은 관리형 라우터입니다. [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)에서 다룬 여러 공급사 계정을 일일이 개설하고 법인카드를 쪼개 넣는 번거로움을 한 번에 없애줍니다.
+
+- **핵심 강점:** 프롬프트 길이와 난이도에 맞춰 모델을 자동 배정하는 `openrouter/auto` 및 `openrouter/auto-code` 라우터를 별도 중개 마크업 없이 씁니다. 요청 본문에 `zdr: true`를 넘기면 프롬프트를 저장하지 않는 Zero Data Retention 엔드포인트로만 트래픽을 묶을 수 있습니다.
+- **비용 감각:** 카드 크레딧 충전 시 5.5%(최소 $0.80, 암호화폐 USDC는 5% 정률) 수수료가 붙지만, 내 공급사 키를 붙이는 BYOK를 쓰면 **월 $25,000(약 3,330만 원) 정가 사용량까지 플랫폼 수수료가 $0**입니다. 무료 모델(`:free`)도 생애 누적 $10만 한 번 충전해 두면 일일 한도가 50회에서 1,000회(분당 20회)로 즉시 올라갑니다.
+- **주의할 제약:** OpenRouter 자체 엣지 캐싱(Exact/Semantic)이나 사내 폐쇄망 VPC 배포는 지원하지 않습니다. 또한 Business 플랜(8% 수수료)으로 올리지 않으면 미국·유럽 리전 고정 라우팅이나 다중 워크스페이스 권한 관리가 제한됩니다.
+
+### 2. LiteLLM Proxy (사내 통제 표준 · 가상 키 · MCP 게이트웨이)
+
+MIT 라이선스로 공개된 Python 기반 프록시 서버로, AWS·GCP·사내 쿠버네티스 클러스터 안에 직접 띄워 100개 이상의 LLM 공급사와 사내 로컬 vLLM을 단일 OpenAI 엔드포인트로 통합합니다. 2026년 들어서는 단순 모델 프록시를 넘어 사내 에이전트가 호출하는 MCP(Model Context Protocol) 서버들의 인증과 도구 목록까지 제어하는 거버넌스 게이트웨이로 진화했습니다.
+
+- **핵심 강점:** 부서·팀·애플리케이션별로 가상 키(Virtual Key)를 발급해 월별 달러 예산 상한, IP 허용 목록(`allowed_ips`), 모델 접근 권한, MCP 도구별 필터링을 세밀하게 통제할 수 있습니다. [2026 서버리스 GPU·AI 추론 비교](/posts/2026-serverless-gpu-inference-comparison/)처럼 Together·Fireworks·사내 GPU 엔드포인트를 섞어 부하 분산(Load Balancing)하기에 최적입니다.
+- **비용 감각:** 오픈소스 코어와 5명 이하 SSO, 기본 가상 키·예산 관리는 소프트웨어 비용 $0입니다. 다만 운영 DB(PostgreSQL)와 캐시·동시성 제어용 Redis 인스턴스 인프라 비용은 직접 부담해야 하며, 6명 이상 조직 SSO·SCIM·HashiCorp Vault 연동이 필요한 Enterprise는 요청 용량 기준 연간 계약을 맺습니다.
+- **주의할 제약:** **2026년 12월 공개된 CVSS 9.9 가상 키 우회 취약점(`GHSA-6g5v-v6mm-qqfv`)** 때문에 12월 중순 패치 버전(`1.115.0` 이상 또는 각 마이너 패치 브랜치) 미만 버전을 외부망에 노출하면 가상 키로 마스터 키·공급사 키를 탈취당할 수 있습니다. 업그레이드 후 커스텀 가드레일에서 `user_api_key_auth` 객체가 기본 제거되므로 기존 가드레일 코드 점검도 필수입니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Cloudflare AI Gateway (BYOK 무료 엣지 캐싱 · 200req/60s 주의)
+
+전 세계 300개 이상 Cloudflare 엣지 네트워크 위에서 동작하는 제로 인프라 프록시입니다. 애플리케이션의 Base URL 끝단에 Cloudflare 게이트웨이 주소만 끼워 넣으면, 별도 서버 관리나 추가 월 구독료 없이 전 세계 어디서나 낮은 지연 시간으로 캐싱과 속도 제한, 관측 로그를 얻을 수 있습니다.
+
+- **핵심 강점:** 내 API 키(BYOK)를 통과시키는 구조에서는 요청 캐싱(요청당 최대 25MB · TTL 최대 1개월), 조건부 동적 라우팅, 속도 제한, 기본 DLP 2종(금융·식별번호) 탐지가 **완전 무료**입니다. 기존 서비스에 코드 한 줄만 바꿔 캐싱과 장애 폴백을 얹는 데 드는 시간이 5분 남짓입니다.
+- **비용 감각:** BYOK 사용 시 수수료 0%이며, 여러 공급사 결제를 한 장으로 묶는 Unified Billing을 켤 때만 선불 크레딧에 5% 수수료가 붙습니다. 단, 2026년 9월 24일 이후 신규 게이트웨이는 Workers Logs 체계를 따라 무료 플랜은 일 0.5GB·7일 보관, Workers Paid($5/월 기본)는 월 50GB 수집이 기본 포함됩니다.
+- **주의할 제약:** Unified Billing 모드는 계정 전체 합산 <strong>60초당 200요청(약 3.3 RPS)</strong>으로 하드 리밋이 묶여 있어 초과 시 `429`(코드 `2018`) 오류가 떨어집니다. 상용 트래픽에서는 반드시 BYOK 모드로 전환해 이 제한을 풀어야 하며, 의미가 비슷한 문장을 묶는 시맨틱 캐싱은 제공하지 않습니다.
+
+### 4. Portkey / Prisma AIRS AI Gateway (시맨틱 캐싱 · 엔터프라이즈 보안)
+
+Portkey는 자동 재시도·서킷 브레이커·시맨틱 캐싱·가드레일을 한 몸에 묶은 제어 평면으로 자리 잡은 뒤, **2026년 5월 29일 Palo Alto Networks에 인수되며 엔터프라이즈 라인업이 Prisma AIRS AI Gateway로 통합**됐습니다. 여전히 MIT 오픈소스 게이트웨이(`Portkey-AI/gateway`)와 개발자용 Portkey Cloud 플랜을 함께 운영해 스타트업부터 대기업 보안팀까지 폭넓게 씁니다.
+
+- **핵심 강점:** 단순 문자열 캐싱이 아닌 임베딩 기반 시맨틱 캐싱과 공급사 장애 시 지수 백오프 재시도·회로 차단기(Circuit Breaker)가 네이티브로 들어 있습니다. Prisma AIRS 통합 덕분에 프롬프트 인젝션 방어, 민감 데이터 유출 차단, 에이전트 신원 인증 같은 런타임 보안 정책을 코드 수정 없이 게이트웨이 규칙으로 강제할 수 있습니다.
+- **비용 감각:** BYOK 토큰 마크업은 0%이고, SaaS는 처리 토큰이 아니라 **월간 기록 로그 수**로 과금합니다. Developer($0)는 월 1만 로그(3일 보관), Production($49/월, 약 6.5만 원)은 월 10만 로그(30일 보관, 초과 10만 건당 $9)를 제공합니다.
+- **주의할 제약:** Developer 플랜은 로그 보관이 3일에 불과해 프로덕션 운영이 어렵고, 호출량이 월 수백만 건으로 커지면 SaaS 로그 초과 비용이 누적됩니다. 로그 단가를 아끼려면 MIT 오픈소스 코어를 직접 호스팅하거나, [2026 LLM 옵저버빌리티·평가 비교](/posts/2026-llm-observability-eval-comparison/)에서 다룬 Langfuse·Helicone과 역할 분담을 검토해야 합니다.
+
+## 3. 개발팀 · 워크로드 유형 5가지별 맞춤 추천과 비추천 기준
+
+LLM 게이트웨이는 <strong>“API 계정을 한 곳에서 결제하고 싶은지, 아니면 내 키(BYOK) 위에서 보안·캐싱·비용 통제를 얻고 싶은지”</strong>에 따라 정답이 명확히 갈립니다.
+
+1. **초기 스타트업 · AI 에이전트 프로토타입 (법인카드 1장으로 300개 모델 테스트) → OpenRouter (Standard)**
+   Anthropic·OpenAI·DeepSeek 계정을 각각 뚫고 티어 상향을 기다릴 시간 없이 즉시 호출 가능하며, 월 $10만 한 번 충전해 두면 `:free` 테스트 모델도 일 1,000회까지 열립니다.
+2. **이미 OpenAI·Anthropic·Google 직접 계약을 맺은 웹 서비스 (추가 비용 $0 엣지 캐싱·폴백) → Cloudflare AI Gateway (BYOK)**
+   서브 밀리초 엣지 프록시와 최대 1개월 Exact 캐싱, 기본 DLP 필터를 월 $0에 얻고, Unified Billing의 5% 수수료와 200req/60s 제한도 깔끔하게 피할 수 있습니다.
+3. **사내 데이터가 외부 게이트웨이 SaaS를 거치면 안 되는 금융·B2B·대규모 AI 팀 → LiteLLM Proxy (최신 패치 OSS/Enterprise)**
+   사내 VPC 안에서 PostgreSQL·Redis와 함께 운영하며 부서별 가상 키 예산, 로컬 vLLM 혼합 라우팅, MCP 서버 접근 제어를 한 번에 통합합니다.
+4. **FAQ 챗봇·반복 질문 비중이 높아 시맨틱 캐싱으로 API 원가를 깎으려는 팀 → Portkey (Production 월 $49 또는 MIT OSS)**
+   비슷한 문장의 임베딩 캐싱과 가드레일·서킷 브레이커를 즉시 켜서 상위 LLM 호출량 자체를 20~40% 덜어낼 수 있습니다.
+5. **보안팀 감사를 통과해야 하는 대기업 에이전트·멀티클라우드 인프라 → Prisma AIRS AI Gateway (Portkey Enterprise)**
+   SOC 2 Type 2·HIPAA·전용 VPC 배포와 실시간 인젝션 차단, 에이전트 권한 통제를 Palo Alto Networks 보안 관제(Strata Cloud Manager)와 연동합니다.
+
+### 이럴 땐 LLM 게이트웨이를 앞단에 두지 마세요
+
+- **OpenAI 또는 Anthropic 단일 공급사만 쓰며 월 API 지출이 $200 미만인 소규모 앱:** 프록시 한 홉을 추가하면 네트워크 지연(약 10~40ms)과 장애 포인트만 늘어납니다. 공식 SDK의 기본 재시도(Retry) 옵션과 프롬프트 캐싱만으로 충분합니다.
+- **오디오·비디오 실시간 WebRTC 스트리밍(OpenAI Realtime API 등)이 주력인 서비스:** 일반 REST HTTP 프록시 방식의 게이트웨이를 거치면 WebRTC 저지연 연결이나 초장시간 스트리밍 세션 유지가 깨지거나 타임아웃에 걸리기 쉽습니다.
+- **단순 비용 대시보드와 프롬프트 평가(Eval)가 목적인 경우:** 라우팅이나 폴백이 필요 없다면 게이트웨이 프록시 대신 OpenTelemetry(`gen_ai.*`) 비동기 텔레메트리만 Langfuse나 Braintrust로 쏘는 편이 응답 지연을 0ms로 유지하는 데 유리합니다.
+
+## 4. 월간 실비용 시뮬레이션과 보안·폴백 실전 세팅
+
+### 시나리오별 월간 실비용 비교 (BYOK 대량 호출 vs 통합 크레딧 결제)
+
+동일한 프로덕션 트래픽에 대해 **2026년 12월 말 환율(약 1,333원/달러)** 기준으로 순수 LLM 토큰 원가 외에 게이트웨이에 추가로 지불하는 플랫폼·인프라 비용만 비교했습니다. 시나리오 A는 <strong>자체 공급사 키(BYOK)로 월 200만 요청(원가 기준 $5,000 사용, 100% 정상 로깅)</strong>을 처리하는 팀이고, 시나리오 B는 <strong>공급사 계약 없이 통합 결제로 월 50만 요청(원가 $3,000)</strong>을 쓰는 팀입니다. *(※ 시나리오 A의 토큰 원가 $5,000 및 시나리오 B의 $3,000 자체는 어느 도구를 쓰든 동일하므로 순수 추가 비용만 산정)*
+
+| 게이트웨이 (적용 방식) | 시나리오 A: BYOK 월 200만 요청 · 토큰 $5,000 (순수 추가 비용) | 시나리오 B: 통합 결제 월 50만 요청 · 토큰 $3,000 (순수 추가 비용) | 비용 급등 트리거 · 절감 핵심 |
+| :--- | :--- | :--- | :--- |
+| **OpenRouter**<br />(Standard · BYOK) | BYOK $25,000 무료 한도 이내<br />추가 수수료 **$0/월** (0원) | 크레딧 충전 5.5% 수수료<br />$3,000 × 5.5% = **$165/월** (약 22만 원) | **BYOK 월 $25,000 초과분 5%**<br />Business 플랜 전환 시 수수료 8%로 상승 |
+| **LiteLLM Proxy**<br />(OSS 자체 호스팅) | 라이선스 **$0** + 서버·DB(EC2+RDS+Redis)<br />인프라 실비 **약 $45~$80/월** (약 6만~10.7만 원) | 통합 결제 미제공 (자체 키·클라우드 연결)<br />*단, 6명+ SSO·감사 시 Enterprise 계약* | **Redis/DB 미구성 시 OOM 장애**<br />12월 CVSS 9.9 패치(1.115.0+) 필수 |
+| **Cloudflare AI Gateway**<br />(BYOK vs Unified) | **게이트웨이 $0** (BYOK 무제한)<br />Workers Logs(월 50GB) 포함 **약 $5/월** (약 6,700원) | Unified Billing 5% 수수료 = **$150/월**<br />*단, **200req/60s 제한**으로 상용 스파이크 불가* | **Unified 60초당 200요청 하드 리밋**<br />Guardrails 활성화 시 Workers AI 토큰 과금 |
+| **Portkey**<br />(Cloud Production / OSS) | Cloud: $49(10만) + 초과 190만(19×$9)<br />= **$220/월** (약 29.3만 원) *(OSS 호스팅 시 인프라비만)* | 통합 결제 미제공 (BYOK 전용)<br />*시맨틱 캐싱 20% 적중 시 토큰 $600 절감 가능* | **전 요청 풀 로깅 시 로그 초과비 급증**<br />샘플링·캐싱 적중률로 토큰비 상쇄 필요 |
+
+표에서 보듯 <strong>내 API 키를 이미 보유한 중규모 팀(시나리오 A)</strong>은 OpenRouter BYOK($0)와 Cloudflare AI Gateway($5 수준)가 비용 누수가 가장 적고, 반대로 반복 질문이 많은 RAG·고객지원 봇이라면 Portkey($220)나 LiteLLM(인프라 $45~$80)의 시맨틱 캐싱으로 LLM 원가 $5,000 자체를 15~30% 깎아 플랫폼 비용을 회수하는 전략이 유효합니다.
+
+### 장애 폴백과 보안을 동시에 잡는 Before / After 실전 세팅
+
+실무에서 가장 흔한 사고는 구형 LiteLLM 설정에 IP 제한 없이 가상 키를 풀거나, OpenRouter·Cloudflare 요청에 폴백 순서와 데이터 비보관(`zdr`) 옵션을 걸지 않아 장애와 개인정보 유출이 동시에 터지는 경우입니다. 아래 설정처럼 **LiteLLM 1.115.0+ 보안 화이트리스트 + OpenRouter ZDR/폴백 + Cloudflare 바이패스 헤더**를 적용하면 안정성과 비용을 한 번에 확보할 수 있습니다.
+
+```yaml
+# [Before — 구버전 LiteLLM 취약 구성: 리다이렉트·호스트 제한·폴백 순서 부재]
+model_list:
+  - model_name: prod-chat
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+
+# [After — LiteLLM 1.115.0+ 보안 패치 적용 + 3중 폴백 + MCP 허용 호스트 명시]
+model_list:
+  - model_name: prod-chat
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: prod-chat-backup
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 25
+  fallbacks: [{"prod-chat": ["prod-chat-backup"]}]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # 2026년 12월 보안 권고 반영: 내부 MCP/OAuth 허용 호스트 명시 + 가상 키 IP 통제
+  user_url_allowed_hosts: ["mcp-internal.company.local"]
+  enforce_user_param: true
+```
+
+```python
+# OpenRouter: ZDR(데이터 영구 미보관) 강제 + 공급사 우선순위 폴백 예시
+import requests
+
+resp = requests.post(
+    "https://openrouter.ai/api/v1/chat/completions",
+    headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}"},
+    json={
+        "model": "anthropic/claude-sonnet-5-5",
+        "messages": [{"role": "user", "content": "계약서 조항 요약해 줘."}],
+        "provider": {
+            "order": ["anthropic", "google-vertex"],
+            "allow_fallbacks": True,
+            "zdr": True,  # Zero Data Retention 엔드포인트로만 라우팅 강제
+        },
+    },
+    timeout=30,
+)
+```
+
+### 실무 도입 시 자주 막히는 트러블슈팅 3가지
+
+1. **Cloudflare AI Gateway에서 `429` (에러 코드 `2018`)가 간헐적으로 떨어질 때:**
+   공급사 한도 초과가 아니라 Cloudflare Unified Billing 계정의 기본 속도 제한(60초당 200요청)에 걸린 신호입니다. 상용 트래픽은 대시보드에서 Unified Billing 대신 BYOK(자체 공급사 키) 연결로 전환해야 200req/60s 제약이 해제됩니다.
+2. **LiteLLM 1.115.0+ 보안 패치 업데이트 직후 커스텀 가드레일이나 사내 MCP 연동이 실패할 때:**
+   2026년 12월 보안 강화로 인해 커스텀 가드레일 함수에 `user_api_key_auth` 자격 객체가 기본 전달되지 않으며, MCP OAuth 및 OpenAPI 호출은 화이트리스트 외 내부 IP 접근과 HTTP 리다이렉트를 차단합니다. `general_settings.user_url_allowed_hosts`에 사내 MCP 호스트를 명시하고 가드레일 입력 파라미터를 점검해야 합니다.
+3. **OpenRouter에서 무료 모델(`:free`) 테스트 중 갑자기 일일 50회 제한으로 막힐 때:**
+   생애 누적 크레딧 결제액이 $10 미만인 계정은 무료 모델이 일 50회(매일 00:00 UTC 초기화)로 묶여 있습니다. 최소 $10 크레딧을 한 번 충전해 두면 구독 유지 없이도 무료 모델 한도가 일 1,000회로 상향되며, 실패한 요청도 일일 횟수에 포함되므로 클라이언트 재시도 루프를 제한해야 합니다.
+
+*(확인 기준 날짜: 2026년 12월 28일, 원/달러 환율 2026년 12월 말 서울외국환중개 매매기준율 약 1,333원/달러 기준)*
+
+## 참고 출처
+
+- [OpenRouter 공식 가격표 및 BYOK·크레딧 수수료 안내 (openrouter.ai/pricing)](https://openrouter.ai/pricing)
+- [OpenRouter 공식 기술 문서 · Provider Routing · ZDR · Rate Limits (openrouter.ai/docs)](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [LiteLLM 공식 기술 문서 · Proxy Virtual Keys · MCP Gateway · Security (docs.litellm.ai)](https://docs.litellm.ai/docs/proxy/virtual_keys)
+- [Cloudflare AI Gateway 공식 문서 · Pricing · Limits · Workers Logs (developers.cloudflare.com)](https://developers.cloudflare.com/ai-gateway/configuration/pricing/)
+- [Portkey 공식 가격표 및 Developer·Production·Enterprise 비교 (portkey.ai/pricing)](https://portkey.ai/pricing)
+- [Portkey 오픈소스 AI Gateway GitHub 저장소 (github.com/Portkey-AI/gateway)](https://github.com/Portkey-AI/gateway)
+- [Palo Alto Networks 공식 발표 · Portkey 인수 및 Prisma AIRS AI Gateway 통합 (paloaltonetworks.com)](https://www.paloaltonetworks.com/prisma/cloud/ai-runtime-security)
