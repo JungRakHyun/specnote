@@ -331,5 +331,14 @@
     "affiliateType": "none",
     "monetization": "High CPC AdSense",
     "status": "published"
+  },
+  {
+    "slug": "2026-ai-agent-frameworks-comparison",
+    "title": "2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK",
+    "category": "dev-coding",
+    "tags": ["AI에이전트", "LangGraph", "CrewAI", "OpenAIAgentsSDK", "GoogleADK", "MCP", "A2A"],
+    "affiliateType": "none",
+    "monetization": "High CPC AdSense",
+    "status": "published"
   }
 ]

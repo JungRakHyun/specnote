@@ -1,0 +1,178 @@
+---
+title: "2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK"
+description: "2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다."
+pubDate: 2026-12-29
+updatedDate: 2026-12-29
+category: "dev-coding"
+tags: ["AI에이전트","LangGraph","CrewAI","OpenAIAgentsSDK","GoogleADK","MCP","A2A"]
+cover: "/images/covers/2026-ai-agent-frameworks-comparison.svg"
+coverAlt: "2026년 12월 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0 아키텍처·과금·한도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "네 프레임워크 모두 오픈소스 코어(MIT·Apache 2.0)는 $0이지만, 관리형 클라우드로 올리면 CrewAI AMP는 Basic 월 50회 실행 제한 뒤 맞춤 견적으로 넘어가고, LangSmith Deployment는 좌석당 월 $39 + LSU 종량 과금이 붙습니다."
+  - "복잡한 상태 분기와 중단 후 재개(Checkpointing)는 LangGraph(v1.x), 역할 분담 멀티 에이전트 프로토타입은 CrewAI(v1.x), 초경량 핸드오프와 샌드박스 격리는 OpenAI Agents SDK, Go·Java·TS 다국어 백엔드와 A2A 연동은 Google ADK 2.0이 유리합니다."
+  - "동일한 월 5만 건 멀티스텝 에이전트 트래픽도 자체 Cloud Run·VPS 호스팅($15~$35/월)과 관리형 Agent Runtime의 인프라 비용 차이가 크지만, 실제 청구서 비중의 80% 이상은 에이전트 루프가 태우는 LLM 토큰 배수에서 발생합니다."
+faqs:
+  - question: "OpenAI Agents SDK로 Anthropic Claude나 Google Gemini 모델도 함께 호출할 수 있나요?"
+    answer: "네, 가능합니다. OpenAI Agents SDK는 MIT 오픈소스로 공개된 모델 독립적 런타임이며 LiteLLM 연동이나 커스텀 모델 프로바이더 어댑터를 통해 100개 이상의 외부 LLM을 연결할 수 있습니다. 다만 Responses API 전용 서버 호스팅 도구와 자동 컨텍스트 압축 같은 일부 네이티브 기능은 OpenAI 모델에서 가장 매끄럽게 동작합니다."
+  - question: "CrewAI AMP 무료 Basic 플랜만으로 소규모 팀의 사내 자동화 에이전트를 상시 운영할 수 있나요?"
+    answer: "아니요, 상용 팀 운영에는 부족합니다. CrewAI AMP Basic 플랜($0)은 시각적 스튜디오와 MCP 내보내기 기능을 제공하지만 월간 워크플로우 실행 횟수가 50회로 제한되며, 기존 $25 셀프서브 유료 플랜이 정리되면서 상용 확장은 Enterprise 맞춤 계약이나 오픈소스 코어 자체 호스팅(Docker·Kubernetes)으로 풀어야 합니다."
+  - question: "Vertex AI Agent Engine에 Google ADK 에이전트를 올리면 대화 턴 사이의 대기 시간도 요금이 청구되나요?"
+    answer: "아니요, 대화 턴 사이의 유휴 대기 시간은 과금에서 제외됩니다. Vertex AI Agent Engine은 에이전트가 실제로 도구 호출과 추론을 실행하는 활성 시간만 초 단위로 계산해 vCPU 시간당 $0.085, 메모리 GiB당 $0.009를 부과하며, 세션과 Memory Bank 장기 저장소 비용($0.30/GiB-월 수준)만 별도 합산됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+AI 에이전트 프레임워크는 모두 오픈소스 무료 라이선스이지만, 상태 저장 없이 `while` 루프만 돌리다 프로덕션에서 무한 재시도로 토큰 예산을 하루 만에 태우거나, 관리형 클라우드 과금 한도에 막혀 아키텍처를 통째로 뜯어고치는 팀이 적지 않습니다. 특히 2026년 들어 각 진영이 자체 클라우드 런타임(LangSmith Deployment, CrewAI AMP, Agents API, Vertex AI Agent Engine)과 MCP·A2A 프로토콜을 전면 개편하면서 프레임워크 선택이 곧 운영 인프라 비용과 직결되기 시작했습니다.
+
+이 글에서는 **2026년 12월 29일 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK(Agent Development Kit) 2.0 공식 문서와 가격 정책**을 교차 검증해 상태 관리 원리, 아키텍처·배포 과금 차이, 팀·서비스 유형별 선택 기준, 월 5만 건 실비용 계산과 무한 루프 방지 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 왜 프레임워크마다 아키텍처와 비용이 갈릴까
+
+LLM API를 한 번 호출하는 챗봇은 프레임워크가 필요 없습니다. 반면 도구를 호출하고 실패 시 스스로 수정하며 사람의 승인까지 기다리는 에이전트는 <strong>상태(State) 보존과 제어 흐름(Control Flow)</strong>을 어떻게 다루느냐에 따라 안정성이 완전히 달라집니다.
+
+- **단순 루프(Agent Loop) vs 명시적 상태 그래프(State Graph):** OpenAI Agents SDK처럼 가벼운 루프 방식은 프롬프트와 도구 목록만 주면 모델이 다음 행동을 스스로 고릅니다. 반대로 LangGraph나 Google ADK 2.0의 그래프 런타임은 분기 조건과 재시도 횟수를 코드 그래프(Node·Edge)로 고정해 환각으로 인한 경로 이탈을 막습니다.
+- **내구성 실행(Durable Execution)과 체크포인트:** 결제 승인이나 외부 API 장애로 에이전트가 3분 뒤에 멈췄을 때, 처음부터 다시 실행하면 비용이 두 배로 듭니다. 체크포인터(Checkpointer)가 단계별 상태 스냅샷을 DB에 기록하면, 사람 승인(`interrupt()`) 뒤에도 중단된 노드부터 즉시 재개할 수 있습니다.
+- **오픈소스 코어($0)와 관리형 런타임(SaaS) 분리:** 네 프레임워크 모두 MIT 또는 Apache 2.0 무료 오픈소스 라이브러리로 직접 서버에 띄울 수 있습니다. 비용은 편의 기능을 제공하는 관리형 클라우드(트레이싱, 세션 스토리지, 비주얼 스튜디오, 서버리스 스케일링)를 붙일 때 발생합니다.
+- **도구 표준(MCP)과 에이전트 간 협업(A2A):** 2026년 하반기 기준으로 외부 DB·파일·API 연결은 [2026 MCP 입문 가이드](/posts/2026-mcp-server-beginner-guide/)에서 다룬 MCP 클라이언트가 표준으로 굳었고, 서로 다른 언어나 프레임워크로 만든 에이전트끼리 작업을 위임하는 구간에는 Google ADK가 주도하는 A2A(Agent-to-Agent) 프로토콜 지원이 확산되고 있습니다.
+
+<Callout type="warning" title="2026년 12월 AI 에이전트 프레임워크 4대 핵심 변화">
+  <strong>1) LangGraph v1.0+ 안정화와 LangSmith Deployment 명칭 통합:</strong> <code>langgraph</code>는 v1.0 마일스톤(현재 v1.3.x대) 이후 v2.0 전까지 호환성을 보장하는 저수준 내구성 런타임으로 굳었습니다. 기존 LangGraph Platform은 <strong>LangSmith Deployment</strong>로 통합되어 Plus 플랜(좌석당 월 $39)에 소형 서버리스 Agent Server 1대가 기본 포함되며, 추가 연산은 LSU(1 LSU = $1.00) 단위로 과금됩니다.<br />
+  <strong>2) CrewAI 1.x Flows 도입과 AMP 요금제 단순화:</strong> CrewAI(v1.x)는 역할 기반 <code>Crew</code> 외에 결정론적 이벤트 라우팅을 담당하는 <code>Flow</code>를 결합해 제어력을 보강했습니다. 관리형 플랫폼 CrewAI AMP는 기존 월 $25 셀프서브 중간 티어를 정리하고 <strong>Basic(월 50회 무료)</strong>과 <strong>Enterprise(맞춤 견적)</strong> 2단계로 압축했습니다.<br />
+  <strong>3) OpenAI Agents SDK 샌드박스·보이스 확장과 Agents API 이원화:</strong> OpenAI는 앱 내부에서 루프를 직접 돌리는 오픈소스 <code>openai-agents</code> SDK(Python·TypeScript)와 OpenAI 서버가 루프·컨텍스트 압축·컨테이너를 관리하는 <strong>Agents API(Codex 하네스)</strong>를 분리했습니다. SDK 내부에는 격리 컨테이너 실행을 위한 <code>SandboxAgent</code>와 <code>openai-agents[voice]</code>가 내장됐습니다.<br />
+  <strong>4) Google ADK 2.0 다국어 네이티브와 Vertex AI Agent Engine 통합 과금:</strong> <code>google-adk</code> 2.0은 그래프 기반 워크플로우 런타임과 A2A 프로토콜을 Python뿐 아니라 TypeScript·Go·Java·Kotlin 네이티브 SDK로 동시 제공합니다. Vertex AI Agent Engine은 2026년 들어 세션·Memory Bank 과금을 <strong>활성 연산(vCPU $0.085/시간) + 통합 스토리지($0.30/GiB-월)</strong> 구조로 단일화했습니다.
+</Callout>
+
+## 2. 2026년 12월 AI 에이전트 프레임워크 4종 정밀 비교
+
+네 프레임워크의 2026년 12월 기준 최신 버전·지원 언어, 아키텍처·상태 관리, MCP·A2A·샌드박스 지원, 관리형 배포 과금과 한도를 5개 열로 정리했습니다. *(※ 2026년 12월 28일 서울외국환중개 매매기준율 1,335.40원/달러 기준 환산)*
+
+| 프레임워크 (라이선스) | 지원 언어 · 오케스트레이션 | 상태 저장 · 사람 승인(HITL) | MCP · A2A · 실행 격리 | 관리형 클라우드 요금 · 무료 한도 |
+| :--- | :--- | :--- | :--- | :--- |
+| **LangGraph** (`v1.3+`)<br />(MIT 오픈소스) | Python · TypeScript/JS<br />명시적 순환 상태 그래프(`StateGraph`) | **내장 체크포인터·타임트래블**<br />`interrupt()` 네이티브 일시정지 | MCP 클라이언트 어댑터<br />대형 워크플로우 그래프 제어 | **LangSmith Deployment**<br />Free $0 (5,000 트레이스/월)<br />Plus **$39/좌석/월** (1만 트레이스·소형 서버 1대) |
+| **CrewAI** (`v1.x`)<br />(MIT 오픈소스) | Python 중심<br />역할 협업(`Crew`) + 이벤트(`Flow`) | 메모리 계층(단기·장기·엔티티)<br />Flow 데코레이터 분기 제어 | MCP 서버 연결·내보내기<br />비주얼 스튜디오·가드레일 | **CrewAI AMP**<br />Basic **$0** (월 **50회** 실행 한도)<br />Enterprise **맞춤 견적** (중간 플랜 폐지) |
+| **OpenAI Agents SDK**<br />(MIT 오픈소스) | Python (`v0.24+`) · TypeScript<br />경량 루프 · 동적 핸드오프(`Handoff`) | 세션 스토리지(SQLite·Redis)<br />입력·출력 병렬 가드레일 | `stdio`·HTTP MCP 네이티브<br />`SandboxAgent` 컨테이너 격리 | **SDK 자체 $0** (앱 내 실행)<br />모델 토큰 과금(Responses API) 별도<br />*(관리형은 OpenAI Agents API 분리)* |
+| **Google ADK 2.0**<br />(Apache 2.0 오픈소스) | Python · TS · Go · Java · Kotlin<br />그래프 워크플로우 · 계층형 에이전트 | 통합 `Context` · 세션 · Memory Bank<br />도구 실행 전 HITL 확인 지원 | MCP 툴셋 + **A2A 프로토콜**<br />`adk web` 로컬 디버깅 UI | **Vertex AI Agent Engine**<br />좌석비 $0 · 활성 vCPU **$0.085/시간**<br />메모리 **$0.009/GiB-시간** · 신규 $300 크레딧 |
+
+### 1. LangGraph (정밀 상태 그래프 · 내구성 실행 표준)
+
+복잡한 예외 처리와 재시도, 승인 대기, 장기 기억이 얽힌 백엔드 에이전트를 만들 때 가장 예측 가능한 구조를 제공합니다. LangChain v1.0 이후 핵심 에이전트 추상화(`create_agent`) 역시 내부적으로는 LangGraph 런타임 위에서 돌아가므로, 고수준 API로 시작했다가 세밀한 노드 분기로 내려가기 쉽습니다.
+
+- **핵심 강점:** 그래프의 모든 전환(Super-step)마다 상태를 PostgreSQL이나 Redis 체크포인터에 저장해, 서버가 재시작되거나 사람이 3시간 뒤에 승인 버튼을 눌러도 끊긴 지점부터 정확히 이어서 실행합니다. 실패한 과거 노드로 되돌아가 상태만 고쳐 재실행하는 타임트래블 디버깅도 기본 지원합니다.
+- **비용 감각:** 오픈소스 `langgraph`를 자체 Kubernetes나 Docker에 올리면 라이선스 비용은 0원입니다. 관리형 LangSmith Deployment는 Plus 플랜(좌석당 월 $39, 약 5.2만 원)에 10,000 트레이스와 소형 서버리스 Agent Server 1대가 포함되며, 확장 시 런타임 vCPU(0.0675 LSU/시간)·DB vCPU(0.177 LSU/시간) 단위로 1 LSU당 $1.00이 청구됩니다.
+- **주의할 제약:** 노드와 상태 스키마(`TypedDict` 또는 Pydantic)를 처음부터 엄격하게 설계해야 해 학습 곡선이 가파릅니다. 또한 트레이싱 기본 한도(월 5,000~10,000건)를 넘기면 추가 1,000트레이스당 약 $0.50의 관측 비용이 별도로 누적되므로, [2026 LLM 옵저버빌리티·평가 비교](/posts/2026-llm-observability-eval-comparison/)처럼 샘플링이나 자체 호스팅 Langfuse 병행을 검토해야 합니다.
+
+### 2. CrewAI (역할 분담 프로토타입 · Crew + Flow 결합)
+
+"리서처 에이전트", "데이터 검증가", "보고서 작성자"처럼 사람 조직의 직무와 목표(Role, Goal, Backstory)를 정의해 협업을 짜는 데 최적화되어 있습니다. 2026년 1.x 버전에서는 자유도 높은 `Crew`의 약점을 보완하기 위해 엄격한 조건 분기를 담당하는 `Flow`가 핵심 축으로 자리 잡았습니다.
+
+- **핵심 강점:** YAML 설정과 Python 데코레이터(`@start`, `@listen`, `@router`)만으로 멀티 에이전트 파이프라인을 1시간 안에 구동할 수 있고, 관리형 스튜디오에서는 완성된 워크플로우를 곧바로 MCP 서버나 UI 컴포넌트로 내보낼 수 있습니다.
+- **비용 감각:** 오픈소스 `crewai` 코어를 자체 서버에서 돌리면 실행 횟수 제한 없이 무료입니다. 반면 관리형 CrewAI AMP는 무료 Basic 플랜이 월 50회 실행으로 묶여 있고, 월 $25 수준의 소형 유료 티어가 사라진 뒤 상용 팀 플랜은 연 단위 Enterprise 맞춤 견적(일부 클라우드 마켓플레이스 기본 패키지 월 $99 수준)으로 넘어가야 합니다.
+- **주의할 제약:** 에이전트 간 위임(Delegation)을 자율에 맡기면 내부 대화 루프가 길어져 토큰 소모가 3~5배까지 튈 수 있습니다. 프로덕션에 올릴 때는 `Crew` 단위를 작게 쪼개고 전체 흐름 제어는 반드시 `Flow`로 잠그는 설계가 필요합니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. OpenAI Agents SDK (초경량 핸드오프 · 샌드박스 · 보이스 통합)
+
+무거운 그래프 DSL이나 추상화 계층 없이 순수 Python·TypeScript 함수와 Pydantic·Zod 타입만으로 에이전트 루프를 짜고 싶은 개발자를 위한 경량 프레임워크입니다. 과거 실험적 프로젝트였던 Swarm을 프로덕션용으로 재설계한 뒤 2026년 들어 `SandboxAgent`와 음성·Redis 세션까지 품었습니다.
+
+- **핵심 강점:** `Agent`, `Runner`, `Handoff`, `Guardrail` 4개 기본 요소만 익히면 바로 멀티 에이전트 전환을 구현할 수 있습니다. 입력 검증 가드레일을 본 모델 호출과 병렬로 실행해 프롬프트 인젝션이나 정책 위반 요청을 즉시 차단하며, `SandboxAgent`로 파일 수정·쉘 실행을 격리 컨테이너에 가둘 수 있습니다.
+- **비용 감각:** SDK 자체는 MIT 무료이며, 내 앱 서버에서 루프를 돌리므로 플랫폼 좌석비가 0원입니다. 모델 호출은 [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)에서 검증한 GPT-6.2 Sol($2/$10)이나 경량 GPT-6 Luna($0.10/$0.50) 등 사용한 토큰만큼만 내며, OpenAI 서버가 컨텍스트 압축과 원격 컨테이너까지 대신 돌려주는 Agents API를 선택할 때만 별도 런타임 과금이 붙습니다.
+- **주의할 제약:** LangGraph처럼 장기 대기 상태를 DB에 영구 동결했다가 수일 뒤 특정 노드에서 재개하는 내구성 워크플로우 엔진은 내장되어 있지 않습니다(세션 대화 기록은 Redis·SQLite로 유지). 또한 100개 이상의 타사 모델을 지원하지만 최적화된 도구 스키마와 트레이싱 대시보드는 OpenAI 플랫폼 종속도가 높습니다.
+
+### 4. Google ADK 2.0 (다국어 엔터프라이즈 · A2A 표준 · 유휴 비과금)
+
+Python 일색이던 에이전트 개발 생태계에서 **Go, Java, Kotlin, TypeScript까지 공식 1급 네이티브 SDK**를 제공하는 것이 가장 큰 무기입니다. 2026년 ADK 2.0으로 올라오면서 그래프 기반 워크플로우 런타임과 에이전트 간 통신 규약인 A2A(Agent-to-Agent) 서버 노출 기능이 완전히 통합됐습니다.
+
+- **핵심 강점:** 터미널에서 `adk web` 한 줄만 치면 에이전트 사고 과정, 도구 호출 인자, 상태 변화를 시각화하는 로컬 디버깅 웹 UI가 즉시 뜹니다. 기존 백엔드가 Go나 Java(Spring)인 기업도 Python 마이크로서비스를 별도로 띄우지 않고 사내 코드베이스 안에서 직접 ADK 에이전트를 구현해 A2A로 엮을 수 있습니다.
+- **비용 감각:** Apache 2.0 오픈소스이므로 Cloud Run이나 사내 쿠버네티스에 그대로 배포할 수 있고, 관리형 Vertex AI Agent Engine에 올려도 <strong>대화 턴 사이의 유휴 대기 시간은 0원으로 제외</strong>됩니다. 활성 연산은 vCPU 시간당 $0.085(약 114원), 메모리 GiB당 $0.009(약 12원), 세션·Memory Bank 저장소는 GiB당 월 $0.30(약 400원)으로 사용한 초만큼만 정확히 청구됩니다.
+- **주의할 제약:** 기본 툴셋과 평가·관측 파이프라인이 Google Cloud(Vertex AI, Cloud Trace)와 Gemini 4 라인업에 맞춰 설계되어 있어, AWS 중심 멀티클라우드 환경에서는 LiteLLM 어댑터 연결과 IAM 권한 설정이 다소 번거로울 수 있습니다.
+
+## 3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+에이전트 프레임워크는 <strong>“팀의 주력 백엔드 언어”</strong>와 <strong>“실패했을 때 중간 지점부터 되살려야 하는가”</strong> 두 가지 질문으로 80%가 결정됩니다.
+
+1. **결제·승인·장기 대기 업무가 낀 B2B 백엔드 에이전트 → LangGraph (자체 호스팅 또는 LangSmith Plus)**
+   외부 ERP·슬랙 승인 대기 중 서버가 재배포돼도 상태가 날아가면 안 되는 워크플로우는 PostgreSQL 체크포인터와 `interrupt()`가 검증된 LangGraph가 가장 안전합니다.
+2. **비개발자·기획자 협업이 잦은 사내 리서치·콘텐츠 자동화 프로토타입 → CrewAI (오픈소스 또는 AMP Basic)**
+   역할과 목표를 직관적으로 분리해 빠르게 결과를 뽑아본 뒤, 상용 트래픽이 늘면 AMP 유료 전환 대신 오픈소스 코어를 Docker·n8n([2026 AI 자동화 툴 비교](/posts/2026-ai-workflow-automation-tools-comparison/)) 뒤에 붙이는 편이 비용 효율적입니다.
+3. **OpenAI 중심 스타트업의 고객 응대·코딩·음성 에이전트 → OpenAI Agents SDK**
+   낮은 학습 비용으로 에이전트 간 핸드오프, 병렬 가드레일, `gpt-realtime-2.1` 음성 파이프라인, `SandboxAgent` 파일 조작을 빠르게 조합해야 할 때 적합합니다.
+4. **Go·Java·Kotlin 주력 엔터프라이즈 및 GCP 기반 멀티 에이전트 → Google ADK 2.0 (+ Vertex AI Agent Engine)**
+   기존 Java·Go 백엔드 팀이 Python을 새로 도입하지 않고 사내 마이크로서비스를 A2A 프로토콜로 엮고, 유휴 시간 과금 없는 서버리스 런타임에 올릴 때 최적입니다.
+5. **모델 벤더 락인을 피하면서 비용 라우팅까지 통합하려는 팀 → LangGraph 또는 OpenAI Agents SDK + LLM 게이트웨이**
+   프레임워크 내부 호출 URL을 [2026 LLM 게이트웨이 비교](/posts/2026-llm-gateway-router-comparison/)의 OpenRouter·LiteLLM·Cloudflare BYOK로 묶어 두면, 모델 장애 시 프레임워크 코드 수정 없이 폴백 라우팅을 걸 수 있습니다.
+
+### 이럴 땐 에이전트 프레임워크를 쓰지 마세요
+
+- **입력 → 분류/요약 → JSON 출력으로 끝나는 단일 턴 파이프라인:** 에이전트 프레임워크를 얹으면 시스템 프롬프트 오버헤드와 SDK 의존성만 늘어납니다. 공식 SDK의 Structured Outputs(JSON Schema) 호출 한 번으로 처리하는 편이 빠르고 오류율이 낮습니다.
+- **고정된 순서(웹훅 → DB 조회 → 요약 → 슬랙 전송)의 결정론적 자동화:** LLM이 다음 도구를 매번 고를 필요가 없는 정형 업무는 에이전트 프레임워크 대신 n8n이나 Make 같은 워크플로우 엔진이나 일반 백엔드 크론 잡이 훨씬 안정적입니다.
+- **프롬프트 몇 개만 테스트하는 초기 탐색 단계:** 프레임워크 추상화에 갇히기 전에 공식 API 플레이그라운드나 단순 Python 스크립트로 도구 정의(Function Calling)가 잘 먹히는지부터 검증하는 것이 시행착오를 줄입니다.
+
+## 4. 월 5만 건 실비용 계산과 무한 루프 방지 실전 세팅
+
+### 월 5만 건 멀티스텝 에이전트 실행 시 월간 인프라 실비용 비교
+
+동일한 프로덕션 워크로드에 대해 **2026년 12월 28일 환율(1,335.40원/달러)** 기준으로 LLM 토큰 원가를 제외한 **프레임워크·런타임·관측 인프라 순수 비용**만 비교했습니다. 조건은 <strong>월 50,000건 요청, 건당 평균 활성 연산 4초(2 vCPU · 4 GiB RAM 컨테이너 점유), 월간 세션·체크포인트 저장 5 GiB 기준</strong>입니다. *(※ LLM 토큰 비용은 사용하는 모델과 캐싱 적중률에 따라 모든 프레임워크에서 별도 청구됩니다)*
+
+| 프레임워크 (호스팅 방식) | 월간 플랫폼 · 런타임 인프라 비용 | 한도 · 추가 과금 구조 | 비용 급등 트리거 · 절감 핵심 |
+| :--- | :--- | :--- | :--- |
+| **LangGraph**<br />(LangSmith Plus · 소형 1대 포함) | 기본 1좌석 **$39/월** + 트레이스 초과(4만×$0.50/1K = **$20**) ≈ **$59/월** (약 7.9만 원)<br />*(동시성 확장 시 LSU 추가)* | 소형 Agent Server 1대 포함<br />트레이스 초과 **$0.50 / 1,000건**<br />확장 시 1 LSU = $1.00 | **전 요청 풀 트레이싱 시 초과비 누적**<br />자체 EC2·Cloud Run + Postgres 호스팅 시 $15~$30/월 절감 |
+| **CrewAI**<br />(AMP Basic vs 자체 호스팅) | AMP Basic은 **월 50회 한도**로 운영 불가 (Enterprise 견적 필수)<br />OSS 자체 서버(2vCPU·4GB) **약 $20~$30/월** (약 2.7~4만 원) | AMP 무료 **월 50회** 하드 리밋<br />OSS 코어는 실행 무제한 | **Crew 자율 위임 루프로 LLM 토큰 3~5배 폭증**<br />`Flow` 제어 + `max_iter` 상한 고정 필수 |
+| **OpenAI Agents SDK**<br />(자체 Cloud Run/컨테이너) | SDK **$0** + 55.6시간 활성(2vCPU·4GB) 컨테이너 실비 **약 $15~$25/월** (약 2~3.3만 원) | 플랫폼 좌석·실행 제한 없음<br />Redis 세션·Sandbox 호스팅만 별도 | **무한 핸드오프 루프 + 샌드박스 유휴 방치**<br />`max_turns` 제한 + 유휴 컨테이너 즉시 종료 |
+| **Google ADK 2.0**<br />(Vertex AI Agent Engine) | 활성 55.6h × (2×$0.085 + 4×$0.009) = $11.45 + 스토리지 5GiB($1.50) ≈ **$12.95/월** (약 1.7만 원) | 턴 사이 유휴 시간 **$0** (미과금)<br />읽기 3M당·쓰기 1M당 1 vCPU-hr | **장기 Memory Bank 누적 조회·대용량 스냅샷**<br />세션 TTL 설정 + 경량 Gemini Flash 라우팅 |
+
+표에서 드러나듯 <strong>관리형 서버리스 과금만 떼어 놓고 보면 Vertex AI Agent Engine(약 $12.95/월)과 자체 호스팅 OpenAI Agents SDK($15~$25/월)</strong>가 가장 가볍습니다. 반면 실제 청구서에서 인프라 비용보다 훨씬 무서운 변수는 **에이전트가 도구 호출에 실패하며 루프를 10~20번씩 도는 LLM 토큰 배수**이므로, 런타임 단가보다 루프 상한과 체크포인트 차단이 훨씬 중요합니다.
+
+### 무한 루프와 상태 유실을 막는 Before / After 실전 세팅
+
+실무에서 가장 빈번한 사고는 `max_turns`나 재귀 상한(`recursion_limit`)을 비워 두어 모델이 오류 도구를 25번 연속 호출하거나, 외부 API 타임아웃 한 번에 전체 대화 상태가 증발하는 경우입니다. 아래처럼 **LangGraph 체크포인트 + 재귀 상한**과 **OpenAI Agents SDK 가드레일·턴 제한**을 코드에 명시하면 비용 폭주와 상태 유실을 동시에 막을 수 있습니다.
+
+```python
+# [Before — 위험한 구성: 루프 상한·체크포인트·입력 가드레일 부재]
+# 도구 오류 시 모델이 무한 재시도하며 토큰 예산을 소진하고, 장애 시 상태가 소실됨
+from agents import Agent, Runner
+
+agent = Agent(name="SupportAgent", instructions="고객 주문을 조회하고 환불 처리하세요.")
+# max_turns 미지정 + 입력 검증 없이 바로 실행
+result = await Runner.run(agent, user_input)
+
+
+# [After — OpenAI Agents SDK 턴 상한·가드레일 + LangGraph 체크포인트·재귀 제한]
+# 1) OpenAI Agents SDK: max_turns 상한과 병렬 입력 가드레일로 비용 폭주 차단
+from agents import Agent, Runner, InputGuardrail, GuardrailFunctionOutput
+
+async def block_prompt_injection(ctx, agent, input_data):
+    flagged = "ignore previous" in str(input_data).lower()
+    return GuardrailFunctionOutput(output_info=None, tripwire_triggered=flagged)
+
+safe_agent = Agent(
+    name="SupportAgent",
+    instructions="고객 주문을 조회하고 환불 승인 전 반드시 확인을 받으세요.",
+    input_guardrails=[InputGuardrail(guardrail_function=block_prompt_injection)],
+)
+result = await Runner.run(safe_agent, user_input, max_turns=6)
+
+# 2) LangGraph: Checkpointer로 상태 보존 + recursion_limit으로 그래프 폭주 차단
+from langgraph.checkpoint.memory import InMemorySaver  # 운영 시 PostgresSaver 권장
+
+compiled_graph = workflow.compile(checkpointer=InMemorySaver())
+output = compiled_graph.invoke(
+    {"messages": [("user", user_input)]},
+    config={"configurable": {"thread_id": "order-8821"}, "recursion_limit": 12},
+)
+```
+
+프로덕션에서는 `InMemorySaver` 대신 `PostgresSaver`(LangGraph)나 Redis 세션(OpenAI Agents SDK), Vertex AI Sessions(Google ADK)를 연결해 서버 재배포 중에도 스레드 상태가 유지되도록 고정하고, 민감한 쓰기 도구(결제·삭제·이메일 발송) 직전에는 반드시 Human-in-the-Loop 승인 게이트를 걸어 두는 것이 안전합니다.
+
+## 참고 출처
+
+- [LangGraph 공식 문서 · 체크포인팅 및 내구성 실행 가이드 (docs.langchain.com)](https://docs.langchain.com/oss/python/langgraph/overview)
+- [LangChain & LangSmith Deployment 공식 요금표 (langchain.com/pricing)](https://www.langchain.com/pricing)
+- [CrewAI 공식 문서 및 CrewAI AMP 요금 정책 (crewai.com/pricing)](https://crewai.com/pricing)
+- [OpenAI Agents SDK 공식 Python 가이드 (openai.github.io/openai-agents-python)](https://openai.github.io/openai-agents-python/)
+- [Google Agent Development Kit (ADK) 공식 문서 (google.github.io/adk-docs)](https://google.github.io/adk-docs/)
+- [Google Cloud Vertex AI Agent Engine 공식 문서 및 가격 가이드 (cloud.google.com)](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
