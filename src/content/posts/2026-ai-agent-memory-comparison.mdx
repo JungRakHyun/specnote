@@ -1,0 +1,182 @@
+---
+title: "2026 AI 에이전트 메모리 비교: Mem0·Zep·Letta·Supermemory"
+description: "2026년 12월 기준 Mem0, Zep(Graphiti), Letta, Supermemory의 메모리 아키텍처·BYOK·MCP 지원, 클라우드 요금과 월간 실비용을 비교했습니다."
+pubDate: 2026-12-30
+updatedDate: 2026-12-30
+category: "dev-coding"
+tags: ["AI메모리","Mem0","Zep","Letta","Supermemory","Graphiti","MCP"]
+cover: "/images/covers/2026-ai-agent-memory-comparison.svg"
+coverAlt: "2026년 12월 Mem0, Zep, Letta, Supermemory 아키텍처·요금제·한도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "Mem0는 $19·$249 셀프서브 티어를 닫고 BYOK 무료(월 5만 Add·1만 Retrieval)와 Custom으로 재편했으며, Graph Memory와 Dream은 Custom 전용으로 묶였습니다."
+  - "시간축 모순 해결은 이중 시간(Bi-temporal) 지식 그래프인 Zep(Flex 월 $125 · 350바이트당 1크레딧), 에이전트 자체 메모리 블록 편집과 MemFS는 Letta(Pro 월 $20), LongMemEval-S 고성능 검색·문서 커넥터는 Supermemory(Pro 월 $19)가 강점입니다."
+  - "월 10만 건의 대화를 기억층에 적재할 때 플랫폼 청구서보다 무서운 변수는 사실 추출(Extraction)과 그래프 갱신에 쓰이는 백그라운드 LLM 토큰 비용이므로, 적재 빈도와 모델 분리를 먼저 설계해야 합니다."
+faqs:
+  - question: "Mem0 클라우드의 월 $19 Starter나 $249 Pro 요금제는 지금도 신규 가입할 수 있나요?"
+    answer: "아니요, 신규 계정에서는 Starter와 Pro 셀프서브 유료 플랜 가입이 종료되었습니다. 기존 구독자만 기존 요금을 유지하며, 신규 가입자는 첫 30일 무료(월 10,000 Add·1,000 Retrieval) 이후 본인 LLM 키(BYOK)를 연결하는 Free 플랜(월 50,000 Add·10,000 Retrieval)과 Custom 엔터프라이즈 플랜만 선택할 수 있습니다."
+  - question: "Zep 오픈소스 엔진(Graphiti)을 자체 호스팅하면 클라우드 크레딧 요금 없이 무제한으로 쓸 수 있나요?"
+    answer: "조건부로 가능합니다. Apache 2.0 오픈소스 프레임워크인 Graphiti 자체는 라이선스 비용이 0원이지만, 시간축 그래프 저장을 위한 Neo4j·FalkorDB·Amazon Neptune 같은 그래프 DB 인프라 비용과 엔티티·관계 추출에 들어가는 LLM 및 임베딩 API 토큰 요금은 직접 부담해야 합니다."
+  - question: "Letta에 외부 원격 MCP 도구를 연결하면 Letta 클라우드 CPU 실행 시간 크레딧이 차감되나요?"
+    answer: "아니요, 원격 MCP 도구 호출과 클라이언트 측 로컬 도구는 Letta 서버리스 CPU 과금(초당 $0.00015)에서 제외됩니다. Letta API는 Letta 내부 샌드박스에서 돌아가는 서버 측 도구 실행 시간만 CPU 크레딧으로 계산하며, 외부 MCP 서버에서 실행되는 작업은 해당 MCP 제공자의 인프라 비용만 발생합니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+100만 토큰 이상의 컨텍스트 윈도우를 가진 최신 모델을 쓰면서도, 며칠 전 상담 내역이나 바뀐 사용자 선호를 매번 프롬프트에 통째로 밀어 넣으면 입력 토큰 비용이 기하급수적으로 불어나고 문맥 중간 정보를 놓치는(Lost-in-the-middle) 현상이 터집니다. 반대로 [2026 벡터 DB·RAG 인프라 비교](/posts/2026-vector-database-rag-comparison/)에서 다룬 일반 벡터 검색만 붙이면 "사용자가 지난주에 채식주의로 식단을 바꿨다"는 새 사실과 옛날 기록이 동시에 검색되어 에이전트가 낡은 답을 내놓기 쉽습니다.
+
+이 글에서는 <strong>2026년 12월 30일 기준 Mem0, Zep(Graphiti), Letta, Supermemory 공식 가격표·기술 문서·벤치마크(LOCOMO·LongMemEval)</strong>를 교차 검증해 메모리 아키텍처 원리, 2026년 말 개편된 요금·한도 구조, 서비스 유형별 추천, 월간 실비용 시뮬레이션과 충돌 방지 설정 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 벡터 RAG와 전용 에이전트 메모리의 차이
+
+정적 사내 문서를 찾는 RAG와 달리, 대화형 AI 에이전트 메모리는 사용자와의 상호작용이 쌓일수록 <strong>추출(Extraction)·충돌 해소(Update)·시간축 검증(Temporal Reasoning)</strong>을 끊임없이 수행해야 합니다.
+
+- **단순 청크 저장 vs 사실 추출(Fact Extraction):** 일반 벡터 DB는 대화 원문을 쪼개 저장합니다. 반면 전용 메모리 레이어는 백그라운드 LLM을 돌려 "서울 거주, FastAPI 선호" 같은 원자적 사실(Atomic Fact)만 뽑아내고, 이전 기억과 충돌할 때 `ADD`·`UPDATE`·`DELETE` 연산으로 덮어씁니다.
+- **이중 시간(Bi-temporal) 지식 그래프:** 사용자가 "A 회사 재직"에서 "B 회사 이직"으로 바뀌었을 때 옛 기억을 지워버리면 "작년 6월 당시 직장이 어디였는가"라는 질문에 답하지 못합니다. Zep의 Graphiti처럼 **사건 발생 시각**과 **시스템 인지 시각** 두 축을 모두 기록하는 구조는 기존 사실의 유효 기간만 닫아(Invalidation) 시점별 추적성을 지킵니다.
+- **수동 검색형 vs 에이전트 자체 편집형(MemFS):** Mem0와 Supermemory는 대화 뒤편에서 자동으로 기억을 저장하고 꺼내 주는 수동 레이어(Passive Layer)에 가깝습니다. 반대로 UC Berkeley MemGPT 연구에서 출발한 Letta는 에이전트 자신이 <code>memory_replace</code>나 <code>rethink</code> 도구를 호출해 코어 메모리 블록과 Git 기반 <code>MemFS</code>를 직접 고칩니다.
+- **표준 벤치마크(LOCOMO · LongMemEval-S):** 최근 메모리 평가에는 약 300턴·35세션 장기 대화를 검증하는 <strong>LOCOMO</strong>와 선호 추출·다중 세션 추론·지식 갱신·모름 판별(Abstention) 500문항을 측정하는 <strong>LongMemEval</strong>이 표준으로 쓰입니다.
+
+<Callout type="warning" title="2026년 12월 AI 에이전트 메모리 생태계 4대 핵심 변화">
+  <strong>1) Mem0 셀프서브 유료 티어($19·$249) 종료 및 BYOK 무료 5만 건 확장:</strong> Mem0는 기존 Starter·Pro 셀프서브 플랜 신규 판매를 접고 <strong>Free(첫 30일 호스팅 모델 1만 Add / 이후 BYOK 연결 시 월 5만 Add·1만 Retrieval 무료)</strong>와 <strong>Custom</strong> 구조로 단순화했습니다. Graph Memory, Dream(기억 통합), 감사 로그는 Custom 전용입니다.<br />
+  <strong>2) Zep Cloud 에피소드 바이트 과금과 Context MCP 시트:</strong> Zep Cloud는 검색·조회(Retrieval)·저장 공간에는 크레딧을 깎지 않고 <strong>에피소드 적재(Ingestion) 350바이트당 1크레딧</strong>만 차감합니다. Flex(월 $125 · 5만 크레딧)와 Flex Plus(월 $375 · 20만 크레딧)에 Context MCP Server 시트가 포함됩니다.<br />
+  <strong>3) Letta MemFS · Sleep-Time Compute · 원격 MCP 비과금:</strong> Letta는 Git 버전 관리형 기억 저장소 <code>MemFS</code>와 유휴 시간대에 백그라운드 에이전트가 기억을 재정리하는 <strong>Sleep-Time Compute</strong>를 결합했습니다. 서버리스 샌드박스 CPU는 초당 $0.00015를 차감하지만 <strong>원격 MCP 도구와 클라이언트 툴은 무료</strong>입니다.<br />
+  <strong>4) Supermemory 하이브리드 오픈소스 및 로컬 바이너리(<code>npx supermemory local</code>):</strong> Supermemory는 SDK(Apache 2.0)와 MCP 서버(MIT)를 공개하되 코어 엔진은 독점 바이너리로 분리했습니다. Pro(월 $19)는 $20 크레딧을 돌려주며, Scale(월 $399)에서 S3·PDF·크롤러 커넥터가 열립니다.
+</Callout>
+
+## 2. 2026년 12월 AI 에이전트 메모리 4종 정밀 비교
+
+네 플랫폼의 2026년 12월 기준 아키텍처, 오픈소스 범위, MCP 지원, 클라우드 요금제와 무료 한도를 5개 열로 정리했습니다. *(※ 2026년 12월 30일 서울외국환중개 매매기준율 1,332.80원/달러 기준 환산)*
+
+| 플랫폼 (기반) | 메모리 아키텍처 · 차별점 | 오픈소스 · 셀프호스팅 | MCP 연동 지원 | 클라우드 요금제 · 무료 한도 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mem0**<br />(`mem0ai`) | 사실 추출 벡터 층<br />LOCOMO 약 92%+ 고득점<br />*(Graph·Dream은 Custom)* | **Apache 2.0** (`mem0ai`)<br />OpenMemory 로컬 Docker 제공<br />*(자체 LLM·벡터DB 필요)* | **OpenMemory MCP**<br />`mcp.mem0.ai` 호스팅 및<br />로컬 Docker MCP 지원 | **Free $0**: 첫 30일 1만 Add·1천 검색<br />BYOK 전환 시 월 **5만 Add·1만 검색**<br />**Custom**: 맞춤 견적 *(Starter·Pro 종료)* |
+| **Zep**<br />(`Graphiti`) | **이중 시간 지식 그래프**<br />모순 사실 무효화(Invalidation)<br />시점별(Point-in-time) 질의 | **Apache 2.0** (`Graphiti`)<br />Neo4j·FalkorDB 등<br />외부 그래프 DB 직접 운영 | **Context MCP Server**<br />Free 1시트 · Flex 5시트<br />Graphiti 레퍼런스 MCP 제공 | **Free $0**: 월 **1만** 크레딧 (2프로젝트)<br />**Flex $125/월**: 5만 크레딧 (초과 $25/1만)<br />**Flex Plus $375/월**: 20만 크레딧 |
+| **Letta**<br />(구 MemGPT) | **상태 저장 에이전트 OS**<br />코어 메모리 블록 직접 편집<br />`MemFS` · Sleep-Time Compute | **Apache 2.0** 프레임워크<br />자체 앱 서버 무제한 호스팅<br />*(SQLite·Postgres 백엔드)* | **원격 MCP 도구 연결**<br />외부 MCP 실행은<br />Letta CPU 과금 제외 | **Free $0**: 에이전트 **3개** · 5 MiB (BYOK)<br />**Pro $20/월**: **20개** · 50 MiB ($20 크레딧)<br />**Teams Pro $20/좌석/월** · CPU $0.00015/초 |
+| **Supermemory**<br />(`supermemory`) | 원자적 메모리 + 문서 RAG<br />**LongMemEval-S** 94~97%대<br />Gmail·S3·PDF 커넥터 | **하이브리드**: SDK(Apache 2.0)<br />MCP·플러그인(MIT)<br />코어 엔진은 `npx` 로컬 바이너리 | **내장 MCP 서버**<br />OAuth 호스팅 MCP 및<br />로컬 CLI MCP 지원 | **Free $0**: 월 $5 크레딧 (1좌석)<br />**Pro $19/월**: $20 크레딧 (3좌석)<br />**Max $100**($130) · **Scale $399**($600) |
+
+### 1. Mem0 (BYOK 5만 건 무료 · 가장 빠른 드롭인 메모리)
+
+기존 챗봇이나 [2026 AI 에이전트 프레임워크 비교](/posts/2026-ai-agent-frameworks-comparison/)에서 다룬 LangGraph·CrewAI 코드에 단 몇 줄만 얹어 사용자별 장기 기억을 붙이고 싶을 때 가장 가벼운 선택지입니다. Python(`pip install mem0ai`)과 TypeScript SDK가 성숙해 있고 `user_id`, `agent_id`, `run_id` 단위로 기억 범위를 즉시 격리할 수 있습니다.
+
+- **핵심 강점:** 대화 내용을 그대로 넣지 않고 핵심 사실만 추출해 평균 프롬프트 길이를 대폭 줄이면서도 LOCOMO 벤치마크에서 높은 정확도를 유지합니다. OpenMemory MCP를 쓰면 Cursor, Claude Code, VS Code 같은 코딩 도구 간에 프로젝트 맥락을 로컬 Docker나 단일 클라우드로 공유하기 쉽습니다.
+- **비용 감각:** 클라우드 Free 플랜에서 첫 30일은 Mem0가 추출 LLM 비용까지 대주며(10,000 Add·1,000 Retrieval), 30일 이후 본인 OpenAI·Anthropic·OpenRouter 키(BYOK)를 넣으면 **플랫폼 수수료 $0으로 월 50,000 Add·10,000 Retrieval**까지 확장됩니다.
+- **주의할 제약:** 월 $19 Starter와 $249 Pro 셀프서브 티어가 신규 가입에서 사라지면서, 월 5만 건을 넘기거나 엔티티 간 관계를 엮는 **Graph Memory·Dream 통합 기능**이 필요하면 바로 Custom 영업 계약으로 넘어가거나 오픈소스 `mem0ai`를 직접 호스팅해야 합니다.
+
+### 2. Zep / Graphiti (이중 시간 그래프 · 시점 추적과 엔터프라이즈 감사)
+
+단순한 선호도 저장을 넘어 "작년 4분기 계약 조건이 올해 1월 어떻게 변경되었는가"처럼 시간에 따라 뒤바뀌는 관계형 사실이 중요한 B2B·금융·고객지원 에이전트에 맞춰 설계됐습니다. 2026년 들어 오픈소스 코어인 Graphiti와 관리형 Zep Cloud가 깔끔하게 역할을 나눴습니다.
+
+- **핵심 강점:** 모든 엣지(관계)에 실제 유효 시점과 수집 시점을 함께 기록해, 새로운 정보가 들어와도 과거 데이터를 물리적으로 삭제하지 않고 유효 기간만 종료 처리합니다. 덕분에 규정 준수 감사나 시점 복원 질의에서 일반 벡터 검색보다 환각이 현저히 적습니다.
+- **비용 감각:** Zep Cloud는 검색(Retrieval)과 저장 용량에는 크레딧을 매기지 않고 **적재(Ingestion) 350바이트당 1크레딧**만 청구합니다. Free는 월 10,000크레딧($0), 유료 시작점인 Flex는 월 $125(약 16.7만 원)에 50,000크레딧(초과 시 1만당 $25)을 주며, 크레딧 소진이 부담되면 Graphiti 오픈소스(Apache 2.0)를 Neo4j·FalkorDB 위에 직접 띄울 수 있습니다.
+- **주의할 제약:** 한국어·영어 문장 한 건이 350바이트를 넘기 쉬워(UTF-8 한글 약 116자 이상이면 2~3크레딧 소모), 긴 문서나 수다스러운 채팅 로그를 필터링 없이 에피소드로 밀어 넣으면 Flex 50,000크레딧이 빠르게 바닥납니다. Graphiti 자체 호스팅 역시 그래프 DB 클러스터 운영 난이도가 일반 Postgres보다 높습니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Letta (상태 저장 에이전트 OS · MemFS와 Sleep-Time Compute)
+
+Mem0나 Zep이 외부 DB처럼 붙이는 "기억 보조기"라면, Letta는 기억 계층(코어·아카이벌·리콜) 자체를 에이전트 런타임 안으로 흡수한 가상 운영체제입니다. 에이전트가 대화 도중 스스로 메모리 블록(`human`, `persona`, `knowledge`)을 고치고, 사용자가 쉬는 시간에 백그라운드에서 기억을 압축합니다.
+
+- **핵심 강점:** Git 기반 파일시스템인 `MemFS` 덕분에 에이전트가 언제 어떤 기억을 수정했는지 커밋 이력처럼 추적하고 되돌릴 수 있습니다. 또한 **Sleep-Time Compute**를 켜 두면 유휴 시간대에 과거 대화를 미리 정리해 두어, 실제 응답 시점(Test-time)의 지연 시간과 추론 토큰을 크게 줄여 줍니다.
+- **비용 감각:** Apache 2.0 오픈소스로 자체 서버에 띄우면 라이선스가 무료이고, 관리형 Letta Cloud는 Free($0, 에이전트 3개·5 MiB)부터 Pro(**월 $20, 약 2.7만 원**)까지 진입 장벽이 낮습니다. Pro 플랜에는 월 $20 상당의 모델·샌드박스 크레딧이 그대로 포함되며(에이전트 20개·50 MiB), 외부 원격 MCP 호출은 CPU 시간(초당 $0.00015) 과금에서 빠집니다.
+- **주의할 제약:** 기존 LangGraph나 Vercel AI SDK 앱에 메모리 API 두 줄만 끼워 넣고 싶은 팀에게는 구조가 무겁습니다. Letta의 에이전트 상태 루프와 메모리 블록 스키마를 수용해야 제 성능을 냅니다.
+
+### 4. Supermemory (LongMemEval 고득점 · 문서 커넥터 통합형)
+
+대화 기억과 외부 문서(PDF·Gmail·Notion·S3)를 하나의 초고속 검색 계층으로 묶고 싶을 때 유리한 API 플랫폼입니다. 500문항 규모의 LongMemEval-S 평가에서 94~97%대 높은 재현율(모델 조합별 상이)을 공개하며 지식 갱신(Knowledge Update) 정확도를 전면에 내세웠습니다.
+
+- **핵심 강점:** 동일한 문서 ID로 내용을 다시 적재할 때 변경된 텍스트에만 토큰을 과금해 중복 비용을 막고, 사용자 프로필 조회와 시맨틱 검색을 단일 엔드포인트에서 밀리초 단위로 처리합니다. Max($100)와 Scale($399)로 올라가면 Gmail, S3, 웹 크롤러, PDF 추출 커넥터가 기본으로 붙습니다.
+- **비용 감각:** 사용량 기반 크레딧이 구독료에 얹혀 나오는 구조라 계산이 직관적입니다. Free는 월 $5 크레딧, Pro는 **월 $19(약 2.5만 원)에 $20 크레딧**이 포함되며, 초과 시 텍스트 메모리 토큰 1,000개당 약 $0.005, 리치(PDF 등) 토큰 1,000개당 약 $0.010, 검색 쿼리 1,000회당 약 $0.005 수준으로 차감됩니다.
+- **주의할 제약:** TypeScript·Python SDK(Apache 2.0)와 MCP 서버(MIT)는 오픈소스지만 핵심 메모리 엔진 바이너리는 독점 라이선스입니다. 사내 폐쇄망에서 소스 코드 수준까지 100% 검증·수정해야 하는 환경이라면 완전 오픈소스인 Mem0·Graphiti·Letta보다 유연성이 떨어집니다.
+
+## 3. 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+에이전트 메모리는 <strong>“기존 프레임워크에 기억만 얹을 것인가, 에이전트 런타임까지 맡길 것인가”</strong>와 <strong>“시간축 모순 추적이 필수인가”</strong> 두 질문으로 선택지가 갈립니다.
+
+1. **초기 AI SaaS · 코딩 어시스턴트 통합 기억 (월 5만 건 미만 BYOK) → Mem0 (Free BYOK + OpenMemory MCP)**
+   플랫폼 구독료 $0에 본인 [2026 LLM API 비교](/posts/2026-llm-api-pricing-comparison/)의 경량 모델 키만 붙이면 바로 월 50,000 Add까지 무료로 돌릴 수 있고, OpenMemory MCP로 개발자 워크플로우까지 묶기 좋습니다.
+2. **고객 계약 변경·의료·법률·이력 추적이 핵심인 엔터프라이즈 → Zep Cloud (Flex $125) 또는 Graphiti 자체 호스팅**
+   "과거 조건과 현재 조건이 달라진 시점"을 그래프로 판별해야 오답이 나지 않는 업무에 적합하며, 트래픽이 크면 Neo4j·FalkorDB 위에 Graphiti를 직접 올려 바이트 크레딧 단가를 없애는 편이 유리합니다.
+3. **장시간 자율 실행 · 자기 성찰형 코딩/리서치 에이전트 → Letta (Pro $20 또는 OSS)**
+   에이전트가 스스로 작업 규칙과 사용자 맥락을 `MemFS`에 기록·수정하고, 유휴 시간 Sleep-Time Compute로 지식을 정제해야 하는 장기 실행 에이전트에 맞습니다.
+4. **채팅 기억 + Gmail·PDF·S3 개인 지식을 한 번에 엮는 개인 비서/지식 앱 → Supermemory (Pro $19 / Max $100)**
+   별도 파서와 벡터 DB를 붙이지 않고도 대화 메모리와 대용량 리치 문서를 한 API로 통합 검색할 수 있습니다.
+5. **완전 사내 VPC · 데이터 외부 반출 절대 불가 환경 → Graphiti(Neo4j) 또는 Mem0(pgvector/Qdrant) 오픈소스**
+   외부 SaaS 엔드포인트로 사용자 대화가 나가면 안 되는 금융·공공 프로젝트는 Apache 2.0 코어와 사내 Postgres(`pgvector`)·경량 로컬 LLM 추출 모델을 조합하는 것이 안전합니다.
+
+### 이럴 땐 전용 메모리 레이어를 도입하지 마세요
+
+- **1회성 문서 요약 · 단발성 번역/분류 API:** 세션 간 사용자 상태를 이어갈 필요가 없는 무상태(Stateless) 작업에 메모리 레이어를 붙이면 매 요청마다 백그라운드 추출 LLM 지연(300~900ms)과 토큰 비용만 두 배로 듭니다.
+- **정적 사내 매뉴얼 검색만 필요한 사내 챗봇:** 규정이 한 달에 한 번 바뀌는 정적 지식 베이스는 [2026 MCP 입문 가이드](/posts/2026-mcp-server-beginner-guide/)나 단순 하이브리드 RAG(pgvector + BM25)가 훨씬 예측 가능하고 유지비가 쌉니다.
+- **월 활성 사용자 100명 미만 · 세션당 10턴 이하 소형 봇:** 최근 대화 10턴을 RDB(PostgreSQL·Redis)에 그대로 저장했다가 프롬프트 캐싱(Prompt Caching)으로 흘려보내는 편이 그래프·추출 파이프라인을 얹는 것보다 훨씬 저렴하고 디버깅이 쉽습니다.
+
+## 4. 월간 실비용 시뮬레이션과 메모리 충돌 방지 실전 세팅
+
+### 월 10만 턴 대화 적재 · 20만 회 검색 시 월간 실비용 비교
+
+동일한 상용 챗봇 워크로드에 대해 <strong>2026년 12월 30일 환율(1,332.80원/달러)</strong> 기준으로 플랫폼 구독/크레딧 비용과 백그라운드 추출 LLM(경량 모델 1M 토큰당 평균 $0.30 가정) 비용을 분리해 산정했습니다. 조건은 <strong>월 100,000건 메모리 적재(회당 평균 600바이트 · 약 250토큰), 월 200,000회 메모리 검색</strong> 기준입니다.
+
+| 플랫폼 (구성) | 플랫폼 · 인프라 월 청구액 | 백그라운드 LLM 추출·갱신 원가 | 월간 총예상 비용 · 주의할 변수 |
+| :--- | :--- | :--- | :--- |
+| **Mem0**<br />(OSS 자체 호스팅 · Postgres) | 라이선스 **$0** + 컨테이너·DB<br />**약 $20~$35/월** *(클라우드 Free는 5만 Add 한도 초과)* | 10만 건 × ~800토큰(추출·판별)<br />**약 $24/월** *(경량 모델 기준)* | **약 $44~$59/월** (약 5.9만~7.9만 원)<br />*프론티어 모델로 추출 시 $150+ 급증* |
+| **Zep Cloud**<br />(Flex 플랜) | Flex **$125** (5만 크레딧) +<br />초과 15만 크레딧(**$375**) = **$500/월** | 플랫폼 크레딧에 포함<br />*(추가 외부 LLM 키 불필요)* | **약 $500/월** (약 66.6만 원)<br />*600바이트=2크레딧 → 월 20만 크레딧 소모* |
+| **Letta**<br />(Cloud Pro / OSS 서버) | Cloud Pro **$20** ($20 크레딧 포함)<br />또는 자체 서버 **$20~$35/월** | 에이전트 턴 내 도구 호출·<br />Sleep-Time 정리 약 **$25~$45/월** | **약 $45~$70/월** (약 6만~9.3만 원)<br />*서버 샌드박스 툴 과용 시 CPU 비용 추가* |
+| **Supermemory**<br />(Pro + 종량 크레딧) | 텍스트 2,500만 토큰($125) +<br />검색 20만 회($1) + ops ≈ **$126/월** | 플랫폼 토큰 단가에 포함<br />*(Pro $19에 $20 크레딧 상계)* | **약 $125/월** (약 16.7만 원)<br />*동일 ID 재적재·배치 압축 시 대폭 절감* |
+
+표에서 확인되듯 <strong>모든 대화 턴을 600바이트씩 매번 에피소드로 적재하면 Zep Cloud(2크레딧/건)는 월 $500 수준까지 올라가는 반면, Open-Source Mem0·Letta나 Supermemory($125 수준)가 훨씬 가볍습니다.</strong> 따라서 Zep을 쓸 때는 매 턴을 보내지 말고 세션 종료 시 요약본 1건만 적재해 크레딧 소모를 10분의 1로 줄이는 배치 전략이 필수입니다.
+
+### 메모리 폭주와 구형 사실 충돌을 막는 Before / After 실전 세팅
+
+실무에서 가장 흔한 실수는 인사말("응, 고마워")까지 전부 메모리 적재 API에 날려 크레딧과 추출 토큰을 태우거나, 사용자 ID 스코핑(`user_id`) 없이 전역 저장해 타인의 기억이 섞이는 사고입니다. 아래처럼 **무의미 턴 필터링 + 사용자 격리 + 경량 추출 모델 지정**을 적용하면 적재 비용을 60% 이상 낮출 수 있습니다.
+
+```python
+# [Before — 위험한 구성: 매 턴 무조건 적재 + 프론티어 모델 추출 + 격리 부재]
+from mem0 import Memory
+
+memory = Memory()  # 기본 고가 모델·무제한 적재
+# "네 알겠어요" 같은 잡담까지 매번 LLM 사실 추출 호출 발생
+memory.add(user_message, user_id="default_user")
+
+
+# [After — 임계 길이·의미 필터링 + 경량 추출 모델 분리 + 엄격한 사용자/세션 격리]
+from mem0 import Memory
+
+config = {
+    "llm": {
+        "provider": "openai",
+        "config": {
+            # 사실 추출은 경량 모델로 분리해 추출 원가를 80% 이상 절감
+            "model": "gpt-6-luna",
+            "temperature": 0.1,
+        },
+    },
+    "vector_store": {
+        "provider": "qdrant",
+        "config": {"host": "127.0.0.1", "port": 6333},
+    },
+}
+safe_memory = Memory.from_config(config)
+
+def save_turn_if_meaningful(user_id: str, session_id: str, messages: list[dict]):
+    # 1) 20자 미만 인사말·단답은 추출 파이프라인 건너뛰기
+    last_text = messages[-1].get("content", "").strip()
+    if len(last_text) < 20:
+        return None
+    # 2) user_id와 run_id(세션)를 분리해 타인 메모리 오염 차단
+    return safe_memory.add(
+        messages,
+        user_id=user_id,
+        metadata={"session_id": session_id, "source": "support_chat"},
+    )
+```
+
+프로덕션 단계에서는 위와 같은 입력 필터링과 함께, 30일 이상 지난 일회성 작업 메모리를 자동 만료(TTL)시키거나 주 1회 중복 사실을 병합하는 배치 루틴을 두어야 검색 정확도와 월간 토큰 청구서를 동시에 방어할 수 있습니다.
+
+## 참고 출처
+
+- [Mem0 공식 가격표 및 BYOK·OpenMemory 문서 (mem0.ai/pricing)](https://mem0.ai/pricing)
+- [Zep 공식 가격 정책 및 Graphiti 기술 문서 (getzep.com/pricing)](https://www.getzep.com/pricing)
+- [Letta Cloud 공식 가격표 및 MemFS·Sleep-Time 문서 (letta.com/pricing)](https://www.letta.com/pricing)
+- [Supermemory 공식 가격표 및 LongMemEval 벤치마크 문서 (supermemory.ai/pricing)](https://supermemory.ai/pricing)

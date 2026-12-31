@@ -1,0 +1,192 @@
+---
+title: "2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare"
+description: "2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다."
+pubDate: 2026-12-31
+updatedDate: 2026-12-31
+category: "dev-coding"
+tags: ["AI샌드박스","E2B","Modal","Daytona","CloudflareSandbox","MicroVM","코드실행격리"]
+cover: "/images/covers/2026-ai-agent-sandbox-comparison.svg"
+coverAlt: "2026년 12월 E2B, Modal, Daytona, Cloudflare Sandbox 격리 아키텍처·요금제·한도 비교 커버"
+featured: false
+draft: false
+affiliateType: "none"
+tldr:
+  - "E2B는 Firecracker MicroVM과 메모리 보존 일시정지(Pause/Resume)·MCP 게이트웨이가 강점이지만 Pro 고정비가 월 $150(약 20만 원)이고, Modal은 gVisor 기반 탄력 버스트(max(request, actual))와 월 $30 무료 크레딧을 제공합니다."
+  - "Daytona는 기본 $0 월정액에 $200 가입 크레딧·90ms 미만 컨테이너 시작·GPU 연동을 갖추었고, Cloudflare Sandbox는 Workers Paid 월 $5 위에서 Active CPU만 10ms 단위로 과금해 대기 비중이 높은 엣지 에이전트에 유리합니다."
+  - "월 5만 건 코드 실행 에이전트에서 실제 청구서를 좌우하는 변수는 순수 실행 시간보다 LLM 응답을 기다리는 유휴(Idle) 점유 시간이므로, 자동 절전(sleepAfter·autoStop)과 탄력 버스트 설계를 먼저 잡아야 합니다."
+faqs:
+  - question: "E2B Pro(월 $150)를 구독하면 매월 사용할 수 있는 컴퓨팅 크레딧이 기본 포함되나요?"
+    answer: "아니요, E2B Pro 플랜의 월 $150는 동시 실행 한도(100개)와 최대 24시간 세션 유지를 여는 플랫폼 기본료이며, 실제 vCPU와 RAM 사용량은 별도로 초당 종량 과금됩니다. 무료 컴퓨팅 크레딧은 Hobby 플랜 가입 시 1회성으로 지급되는 $100까지만 제공됩니다."
+  - question: "Cloudflare Sandbox가 sleepAfter 유휴 타임아웃으로 절전 상태에 들어가도 /workspace 안의 작업 파일은 유지되나요?"
+    answer: "아니요, sleepAfter(기본 10분)로 컨테이너가 절전되면 실행 중인 프로세스 및 메모리와 함께 임시 파일시스템 상태가 초기화됩니다. 작업 결과물이나 Git 리포지토리를 다음 호출까지 유지하려면 snapshotContainer()로 스냅샷을 저장하거나 R2·외부 스토리지로 백업해야 합니다."
+  - question: "Modal Sandbox를 생성할 때 CPU와 메모리를 크게 예약해 두어도 에이전트가 쉬는 동안에는 최소 비용만 청구되나요?"
+    answer: "아니요, Modal Sandbox는 예약한 요청치(request)와 실제 사용량(actual) 중 큰 값을 초 단위로 과금합니다. 별도 cpu와 memory를 고정 예약하지 않으면 0.125코어·128 MiB 기본선에서 대기해 유휴 비용이 매우 낮지만, 처음부터 4코어·8 GiB를 명시 예약하면 쉬는 동안에도 예약치 전체 요금이 청구됩니다."
+---
+
+import Callout from '../../components/Callout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+AI 코딩 에이전트나 데이터 분석 봇이 생성한 코드를 호스트 서버에서 `exec()`로 바로 돌리면 파일시스템 탈취와 리소스 고갈 위험에 그대로 노출됩니다. 반대로 일반 Docker 컨테이너만 띄워 두면 콜드 스타트가 수 초씩 걸리거나, 에이전트가 LLM 응답을 기다리며 멈춰 있는 80%의 유휴 시간 동안에도 비싼 CPU·메모리 요금이 그대로 청구됩니다.
+
+이 글에서는 <strong>2026년 12월 31일 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox 공식 가격표와 아키텍처 문서</strong>를 교차 검증해 격리 커널의 원리, 2026년 말 기준 요금·한도 차이, 워크로드 유형별 추천, 월 5만 건 실비용 계산과 유휴 폭주 방지 코드까지 정리했습니다.
+
+## 1. 원리부터 짚기: 왜 일반 Docker 대신 전용 AI 샌드박스를 쓸까
+
+AI가 짠 미검증 코드는 신뢰할 수 없는(Untrusted) 다중 테넌트 워크로드이므로, 일반 웹 애플리케이션 컨테이너와 전혀 다른 세 가지 기술 기준을 요구합니다.
+
+- **커널 격리 강도 (Sysbox vs gVisor vs Firecracker MicroVM):** 표준 Docker 컨테이너는 호스트 리눅스 커널을 공유하기 때문에 커널 취약점 한 번에 호스트 전체가 뚫릴 수 있습니다. <strong>Firecracker MicroVM</strong>(E2B 등)은 세션마다 경량 가상 머신과 독립 게스트 커널을 올려 하드웨어 수준의 경계를 만들고, <strong>gVisor</strong>(Modal)는 유저스페이스 커널로 시스템 콜(Syscall)을 가로채 검증합니다. Daytona는 기본 속도를 위해 시스템 컨테이너 런타임인 <strong>Sysbox</strong>를 쓰되 고보안·특수 OS용 전용 VM 옵션을 함께 제공합니다.
+- **유휴 시간 과금 구조 (Provisioned vs Active Compute vs Elastic Burst):** 에이전트는 코드를 2초 돌린 뒤 LLM이 다음 툴을 고를 때까지 15~30초씩 멍하니 대기합니다. 이때 할당된 스펙 전체를 초당 청구하는 플랫폼과, 대기 중에는 CPU를 0원 처리하거나 최소 기본선(`0.125코어`)으로 낮추는 플랫폼 사이의 월말 청구서 격차는 3배 이상 벌어집니다.
+- **콜드 스타트와 메모리 스냅샷 복원:** `pip install`이나 `npm install`을 매 세션 반복하면 응답 속도가 무너집니다. 최근 샌드박스들은 미리 의존성을 깔아 둔 이미지에 더해 실행 중 메모리 상태까지 통째로 찍어 두는 <strong>메모리 스냅샷(Snapshot & Fork)</strong>으로 복원 시간을 수백 밀리초 이하로 낮추는 데 집중하고 있습니다.
+
+<Callout type="warning" title="2026년 12월 AI 에이전트 샌드박스 생태계 4대 핵심 변화">
+  <strong>1) E2B Pause/Resume 정착과 200+ MCP 게이트웨이 확장:</strong> E2B는 Firecracker MicroVM의 메모리와 디스크 상태를 보존한 채 일시정지(Pause)했다가 재개(Resume)해 유휴 과금을 0원으로 끊는 구조를 주력으로 밀고 있습니다. Docker MCP Catalog 기반 200여 개 도구를 바로 붙이는 내장 MCP 게이트웨이도 함께 제공합니다.<br />
+  <strong>2) Modal Sandbox 탄력 버스트(Elastic Burst)와 메모리 스냅샷:</strong> Modal은 별도 고정 예약을 걸지 않으면 0.125코어·128 MiB 최소선으로 대기하다 연산 시에만 자동 버스트하는 <code>max(request, actual)</code> 과금을 적용합니다. CPU 메모리 스냅샷 정식 지원(GPU 스냅샷 알파)으로 무거운 Python 이미지 부팅을 3~10배 단축했습니다.<br />
+  <strong>3) Daytona 90ms 미만 기동과 컨테이너 런타임 보안 재점검:</strong> Daytona는 사전 예열 풀 기반으로 90ms 미만 컨테이너 시작과 월정액 $0·$200 무료 크레딧을 내세우며 빠르게 확산됐습니다. 다만 2026년 하반기 컨테이너 런타임(Sysbox 등) 경계 보안 이슈인 <em>SyncJack</em> 연구 공개 이후, 민감한 미검증 코드에는 전용 VM 분리를 병행하는 흐름이 뚜렷합니다.<br />
+  <strong>4) Cloudflare Sandbox SDK(<code>@cloudflare/sandbox</code>)와 Active CPU 과금:</strong> Cloudflare는 Workers와 Durable Objects 위에 올린 전용 컨테이너 샌드박스 SDK를 출시해 10ms 단위 Active CPU 과금과 <code>sleepAfter</code>(기본 10분) 자동 절전·<code>snapshotContainer()</code> 복원을 지원합니다.
+</Callout>
+
+## 2. 2026년 12월 AI 에이전트 샌드박스 4종 정밀 비교
+
+네 플랫폼의 2026년 12월 기준 격리 아키텍처, 콜드 스타트·상태 보존, GPU·MCP 지원, 공식 요금제와 무료 한도를 5개 열로 정리했습니다. *(※ 2026년 12월 31일 서울외국환중개 매매기준율 1,334.80원/달러 기준 환산)*
+
+| 플랫폼 | 격리 아키텍처 · 기동 속도 | 유휴 과금 · 상태 보존 | GPU · 주요 SDK | 요금제 · 무료 한도 (초당 과금) |
+| :--- | :--- | :--- | :--- | :--- |
+| **E2B** | **Firecracker MicroVM**<br />독립 게스트 커널<br />서브초 단위 기동 | 실행 중 초당 과금<br />**Pause 시 과금 중단**<br />(메모리·디스크 보존) | GPU 미주력(CPU 중심)<br />Python · TypeScript SDK<br />**200+ MCP 게이트웨이** | **Hobby $0**: 1회성 **$100** 크레딧 (20동시·1시간)<br />**Pro $150/월**: 기본료 (100동시·24시간)<br />vCPU $0.000014/초 · RAM $0.0000045/GiB-초 |
+| **Modal Sandbox** | **gVisor** 유저스페이스 커널<br />서브초~초 단위 기동<br />*(메모리 스냅샷 3~10배↑)* | **탄력 버스트 과금**<br />`max(request, actual)`<br />대기 시 0.125코어·128MB | **T4~H100·B300 GPU**<br />초당 GPU 연동 최적화<br />Python 네이티브 SDK | **Starter $0**: 매월 **$30** 무료 크레딧 (250동시)<br />**Team $250/월**: 매월 $100 크레딧 (1만 동시)<br />물리코어 $0.0000131/초 · RAM $0.00000222/GiB-초 |
+| **Daytona** | **Sysbox 컨테이너** 기본<br />(전용 Linux·Win·Mac VM)<br />**90ms 미만** 초고속 기동 | 활성 실행 초당 과금<br />유휴 자동 정지(Idle Stop)<br />스냅샷·포크 지원 | **RTX 4090·5090~B200**<br />선점형(Preemptible) ~30%↓<br />Python·TS·Go·Ruby·Java | **기본 $0/월**: 가입 **$200** 무료 크레딧 (100동시)<br />vCPU $0.0504/시간 · RAM $0.0162/GiB-시간<br />디스크 $0.000108/GiB-시간 (5 GiB 무료) |
+| **Cloudflare Sandbox** | **MicroVM · 리눅스 컨테이너**<br />Durable Object 1:1 바인딩<br />지연(Lazy) 초기화 | **CPU는 Active만 과금**<br />RAM·디스크는 점유 과금<br />`sleepAfter` 기본 **10분** | GPU 추론은 Workers AI 분리<br />TypeScript(`@cloudflare/sandbox`)<br />Workers·R2 네이티브 | **Workers Paid $5/월**: 375 vCPU분·25 GiB-h 포함<br />초과 CPU $0.000020/vCPU-초 (10ms 단위)<br />RAM $0.0000025/GiB-초 · 디스크 $0.00000007/GB-초 |
+
+### 1. E2B (Firecracker MicroVM 표준 · Pause/Resume과 MCP 게이트웨이)
+
+코드 인터프리터와 자율 코딩 에이전트 레퍼런스에서 가장 널리 검증된 전용 샌드박스 클라우드입니다. [2026 AI 에이전트 프레임워크 비교](/posts/2026-ai-agent-frameworks-comparison/)에서 다룬 LangGraph나 OpenAI Agents SDK 툴에 코드 두 줄로 바로 연결하기 쉽습니다.
+
+- **핵심 강점:** 세션마다 Firecracker MicroVM 독립 커널을 떼어 주어 커널 격리 수준이 높고, 실행 도중 `pause`를 걸면 디스크뿐 아니라 **메모리 상태까지 그대로 동결**한 채 컴퓨팅 과금을 0원으로 멈출 수 있습니다. 200개 이상의 도구를 연결하는 MCP 게이트웨이도 강점입니다.
+- **비용 감각:** Hobby 플랜은 월정액 없이 **$100 일회성 크레딧**(약 13.3만 원)으로 충분한 PoC가 가능하며, 2 vCPU · 4 GiB RAM 기준 시간당 단가는 약 $0.1656(약 221원)으로 합리적입니다.
+- **주의할 제약:** 상용 서비스로 넘어가 동시 실행 100개나 1시간 이상 세션을 쓰려면 **월 $150(약 20만 원) Pro 기본료**를 먼저 내야 하며, 이 $150에는 컴퓨팅 크레딧이 포함되지 않아 종량 요금이 그대로 합산됩니다. 또한 Hobby 플랜 최대 세션 시간이 1시간으로 묶여 있어 장기 실행 에이전트에는 맞지 않습니다.
+
+### 2. Modal Sandbox (탄력 버스트 과금 · AI 추론과 GPU 통합)
+
+별도 샌드박스 전문 업체가 아니라 서버리스 Python·GPU 클라우드로 출발했기 때문에, [2026 서버리스 GPU·AI 추론 비교](/posts/2026-serverless-gpu-inference-comparison/)처럼 에이전트 코드 실행과 자체 AI 모델 추론·데이터 전처리를 한 인프라에 묶을 때 강합니다.
+
+- **핵심 강점:** CPU·메모리를 미리 과하게 잡아 두지 않아도 작업 부하에 맞춰 자동으로 자원을 늘리는 **탄력 버스트(`max(request, actual)`)** 구조가 돋보입니다. 여기에 메모리 스냅샷을 켜면 PyTorch·Pandas처럼 무거운 라이브러리 초기화 시간을 3~10배 줄여 줍니다.
+- **비용 감각:** Starter 플랜이 월 고정비 $0에 **매월 $30(약 4만 원)의 반복 무료 크레딧**을 줍니다. 물리 1코어(2 vCPU) 초당 단가가 $0.0000131(시간당 약 $0.047), 메모리는 GiB당 $0.00000222/초(시간당 약 $0.008)로 4종 중 순수 연산 단가가 가장 낮은 편입니다.
+- **주의할 제약:** TypeScript·Go 백엔드 팀에게는 Python 중심 SDK가 낯설 수 있고, 생성 시 `cpu=2, memory=4096`처럼 높은 최소 예약치를 수동 지정해 버리면 유휴 대기 시간에도 예약치 전체 요금이 청구되므로 기본 탄력 모드를 유지해야 유리합니다.
+
+<AdSlot position="postInArticle" format="fluid" />
+
+### 3. Daytona (90ms 미만 기동 · $0 기본료와 다국어·GPU 개발 환경)
+
+초기 오픈소스 개발환경 도구에서 AI 에이전트 전용 인프라로 진화한 플랫폼입니다. E2B와 2 vCPU · 4 GiB 시간당 단가($0.1656/시간)는 동일하지만, 고정 구독료를 없애고 초고속 기동과 다양한 OS·GPU 옵션을 결합했습니다.
+
+- **핵심 강점:** 사전 예열된 컨테이너 풀 덕분에 **90ms 미만**으로 샌드박스를 띄우고, Python·TypeScript는 물론 Go·Ruby·Java SDK와 내장 LSP(Language Server Protocol)까지 지원합니다. RTX 4090·5090부터 H100·H200·B200 GPU, Windows·macOS 런타임까지 한 API로 다룹니다.
+- **비용 감각:** 기본 요금제 월정액이 **$0**이고 가입 즉시 **$200 무료 크레딧**(약 26.7만 원)을 주어 초기 운영 부담이 작습니다. 테스트·배치성 작업에는 약 30% 저렴한 선점형(Preemptible) 연산도 선택할 수 있습니다.
+- **주의할 제약:** 기본 모드가 Sysbox 시스템 컨테이너여서 순수 MicroVM 대비 공격 표면 관리에 신경 써야 하며, 정지(Stopped) 상태로 장기 보관하는 영구 볼륨은 5 GiB 초과 시 시간당 GiB당 $0.000108의 디스크 비용이 계속 누적되므로 TTL 정리 규칙이 필요합니다.
+
+### 4. Cloudflare Sandbox (10ms Active CPU 과금 · Workers 엣지 통합)
+
+이미 Cloudflare Workers나 R2, Durable Objects로 AI 서비스 백엔드를 운영 중인 팀이라면 별도 외부 샌드박스 벤더 키를 발급받지 않고 TypeScript 코드 한 번으로 격리 환경을 붙일 수 있습니다.
+
+- **핵심 강점:** Durable Object가 `sandboxId`를 1:1로 묶어 라우팅을 보장하고, `getSandbox()` 호출 시점에는 대기하다가 실제 `.exec()`가 불릴 때만 컨테이너를 띄우는 지연 초기화로 낭비를 막습니다. CPU 요금은 **실제 사용한 10ms 단위 Active CPU**에만 부과됩니다.
+- **비용 감각:** Workers Paid **월 $5(약 6,700원)** 기본 요금에 매월 375 vCPU-분(22,500 vCPU-초), 25 GiB-시간 메모리, 200 GB-시간 디스크가 기본 포함됩니다. 소규모 서비스나 간헐적 코드 검증 툴은 추가 과금 없이 월 $5 안에서 소화하기 쉽습니다.
+- **주의할 제약:** CPU는 활성 사용분만 내지만 **메모리($0.0000025/GiB-초)와 디스크는 컨테이너가 깨어 있는 동안 할당된 인스턴스 사양 전체(`standard-1` 4 GiB ~ `standard-4` 12 GiB)로 과금**됩니다. 게다가 `sleepAfter` 기본값이 10분이라 짧은 작업을 마친 뒤 컨테이너를 명시적으로 잠재우거나 끄지 않으면 10분 내내 메모리 요금이 샙니다.
+
+## 3. 서비스 유형 5가지별 맞춤 추천과 비추천 기준
+
+샌드박스 플랫폼은 <strong>“주력 백엔드 언어”</strong>와 <strong>“세션 중간에 메모리를 동결해 재개해야 하는가”</strong> 두 기준으로 선택이 갈립니다.
+
+1. **대기 시간이 긴 대화형 코딩·분석 에이전트(Pause/Resume 필수) → E2B (Hobby PoC → Pro)**
+   사용자가 다음 지시를 내릴 때까지 30분~수 시간 동안 열린 터미널·파일·메모리 상태를 보존하면서 유휴 요금을 0원으로 끊어야 한다면 Firecracker Pause/Resume이 완성된 E2B가 가장 안정적입니다.
+2. **Python AI 백엔드 + 대용량 패키지·GPU 연산 통합 → Modal Sandbox (Starter $0)**
+   매월 $30 무료 크레딧과 탄력 버스트(`0.125코어` 대기), 메모리 스냅샷이 맞물려 소규모~중규모 Python 에이전트 팀이 인프라 비용을 0원대에 가깝게 유지하기 좋습니다.
+3. **고정 구독료 없이 빠른 다국어 SDK·GPU·IDE급 작업공간 필요 → Daytona (Pay-as-you-go)**
+   월 $150 고정비가 부담스러운 초기 스타트업이나, Go·Java·TS 백엔드에서 90ms 미만으로 가벼운 리눅스·GPU 개발 환경을 띄워 [2026 AI 코딩 CLI 비교](/posts/2026-ai-coding-cli-agents-comparison/) 워크플로우를 자동화할 때 유리합니다.
+4. **Cloudflare Workers 기반 풀스택 TypeScript 앱 · MCP 도구 호스팅 → Cloudflare Sandbox**
+   [2026 MCP 입문 가이드](/posts/2026-mcp-server-beginner-guide/)처럼 가벼운 MCP 서버나 사용자별 단발 코드 실행기를 엣지 Worker 내부에서 월 $5 기본료로 묶어 운영할 때 인프라 복잡도가 가장 낮습니다.
+5. **완전 사내 폐쇄망 · 금융권 자체 VPC 격리 필수 → Daytona 자체 호스팅 또는 Firecracker/Kata 직접 구축**
+   외부 클라우드로 소스 코드와 사내 데이터가 한 바이트도 나가면 안 되는 보안 환경이라면 관리형 SaaS 대신 자체 호스팅 옵션이나 사내 Kubernetes 위 Kata Containers 구성을 선택해야 합니다.
+
+### 이럴 땐 전용 AI 샌드박스를 쓰지 마세요
+
+- **단순 JSON 파싱 · 정규식 · 사칙연산 수준의 결정론적 로직:** LLM이 Python 코드를 짜서 샌드박스에 넘기는 대신 애플리케이션 내부의 안전한 네이티브 함수(Tool)로 구현하면 콜드 스타트 지연과 샌드박스 비용이 모두 사라집니다.
+- **신뢰할 수 있는 사내 배치 스크립트 실행:** 외부 사용자나 LLM이 임의의 코드를 생성하지 않고 개발자가 미리 검수·배포한 고정 스크립트만 돌린다면, 일반 서버리스 함수(Cloud Run·Lambda)나 워커 큐로 충분합니다.
+- **단기 HTML·CSS 정적 프리뷰 렌더링:** 서버 사이드 코드 실행이 필요 없는 프론트엔드 미리보기는 브라우저 내 WebAssembly(Pyodide)나 클라이언트 샌드박스 `iframe`으로 처리하는 편이 무료이면서 응답도 즉각적입니다.
+
+## 4. 월 5만 건 실비용 계산과 유휴 요금 폭주 방지 세팅
+
+### 월 5만 건 코드 실행 에이전트 실행 시 월간 실비용 비교
+
+동일한 상용 코딩 에이전트 워크로드에 대해 **2026년 12월 31일 환율(1,334.80원/달러)** 기준으로 월간 인프라 청구액을 계산했습니다. 조건은 <strong>월 50,000건 세션, 표준 2 vCPU · 4 GiB RAM 급 기준, 건당 실제 코드 실행 6초(월 300,000초) + LLM 응답 대기 유휴 24초(월 1,200,000초) = 총 30초 세션(월 1,500,000초)</strong>입니다.
+
+| 플랫폼 (적용 요금제) | 30초 내내 유지 시 월 비용 | 실행 6초 후 종료·절전 시 월 비용 | 무료 크레딧 · 핵심 과금 함정 |
+| :--- | :--- | :--- | :--- |
+| **E2B**<br />(Pro · 2 vCPU · 4 GiB) | Pro $150 + 150만초($69.00)<br />**약 $219.00/월** (약 29.2만 원) | Pro $150 + 30만초($13.80)<br />**약 $163.80/월** (약 21.9만 원) | Hobby는 1회성 **$100 크레딧**<br />Pro **$150 기본료**는 크레딧 미포함 |
+| **Modal Sandbox**<br />(Starter · 1코어(2vCPU)·4 GiB) | 활성 $6.59 + 대기 $2.30 = $8.89<br />월 $30 크레딧 차감 후 **$0/월** | 활성 $6.59만 발생<br />월 $30 크레딧 차감 후 **$0/월** | **매월 $30 무료 크레딧** 제공<br />수동 고정 예약 시 $32.97로 상승 |
+| **Daytona**<br />(Pay-as-you-go · 2 vCPU·4 GiB) | 150만초 × $0.000046/초<br />**약 $69.00/월** (약 9.2만 원) | 30만초 × $0.000046/초<br />**약 $13.80/월** (약 1.8만 원) | 가입 **$200 무료 크레딧**<br />정지 볼륨 5 GiB 초과 시 디스크 누적 |
+| **Cloudflare Sandbox**<br />(Workers Paid · `standard-3` 2vCPU·8GiB) | CPU $11.55 + RAM $29.78 + 디스크 $1.63 + $5 ≈ **$47.96/월** (약 6.4만 원) | 6초 직후 종료 시 RAM·디스크 80%↓<br />**약 $22.84/월** (약 3.0만 원) | `standard-3`는 8 GiB RAM 할당<br />`sleepAfter` 10분 방치 시 **메모리 과금 폭증** |
+
+*(※ Cloudflare Sandbox의 경우 2 vCPU가 필요한 사양인 `standard-3`(2 vCPU·8 GiB) 기준으로 산정했으며, 0.5 vCPU·4 GiB인 `standard-1`을 쓰고 6초 직후 `destroy()` 하면 월 $15 이하까지 내려갑니다.)*
+
+표에서 드러나듯 <strong>단기 실행·대기 반복 워크로드에서는 매월 $30 크레딧과 탄력 버스트가 작동하는 Modal($0/월)과 고정비가 없는 Daytona($13.8~$69/월)</strong>가 초기 비용 압박이 가장 적습니다. 반면 멀티 테넌트 격리와 메모리 동결·MCP 연결이 최우선인 대규모 상용 에이전트에서는 E2B Pro($163.8~$219/월)가 예측 가능한 운영 경계를 제공합니다.
+
+### 유휴 요금 누수와 상태 유실을 막는 Before / After 실전 세팅
+
+실무에서 가장 흔한 실수는 샌드박스를 열어 두고 `kill()`이나 `sleepAfter` 단축 없이 기본 타임아웃(5~10분)으로 방치해 대기 시간 비용을 10배씩 태우거나, Cloudflare 절전 후 파일이 날아간 줄 모르고 다음 턴을 이어가는 장애입니다. 아래처럼 **짧은 유휴 타임아웃 + 실행 직후 즉시 정리 또는 상태 동결**을 코드에 박아 두어야 안전합니다.
+
+```typescript
+// [Before — 위험한 구성: 기본 10분 대기 방치 + 절전 시 작업 파일 증발]
+import { getSandbox } from "@cloudflare/sandbox";
+
+export async function runUntrustedCode(env: Env, sessionId: string, code: string) {
+  // sleepAfter 기본값(10m) 동안 8 GiB 컨테이너 메모리가 계속 과금됨
+  const sandbox = getSandbox(env.Sandbox, sessionId);
+  const res = await sandbox.exec(`python3 -c ${JSON.stringify(code)}`);
+  return res.stdout; // 10분 뒤 자동 절전되면 /workspace 파일 모두 소실
+}
+
+
+// [After — Cloudflare: 짧은 sleepAfter + 스냅샷 보존 / E2B: 즉시 pause 또는 kill]
+import { getSandbox } from "@cloudflare/sandbox";
+import { Sandbox } from "e2b";
+
+// 1) Cloudflare Sandbox: 2분 내 유휴 절전 + 필요 시 R2/스냅샷으로 상태 보존
+export async function runSafeEdgeCode(env: Env, sessionId: string, code: string) {
+  const sandbox = getSandbox(env.Sandbox, sessionId, {
+    sleepAfter: "2m", // 10분 대기 낭비 차단
+  });
+  try {
+    const res = await sandbox.exec(`python3 -c ${JSON.stringify(code)}`, {
+      timeout: 15000, // 무한 루프 15초 강제 차단
+    });
+    return { ok: res.exitCode === 0, stdout: res.stdout, stderr: res.stderr };
+  } finally {
+    // 단발성 코드 검증이면 즉시 destroy() 호출로 RAM·디스크 과금 중단
+    await sandbox.destroy();
+  }
+}
+
+// 2) E2B Sandbox: 대화형 세션은 pause()로 메모리 보존 + 과금 0원 전환
+export async function runE2BSession(code: string, existingId?: string) {
+  const sbx = existingId
+    ? await Sandbox.connect(existingId)
+    : await Sandbox.create({ timeoutMs: 180_000 });
+  try {
+    return await sbx.runCode(code);
+  } finally {
+    // 다음 사용자 턴까지 메모리·파일은 유지하되 vCPU/RAM 초당 과금은 정지
+    await sbx.betaPause();
+  }
+}
+```
+
+프로덕션 파이프라인에서는 위 코드와 함께 <strong>네트워크 아웃바운드 화이트리스트(내부 메타데이터 IP <code>169.254.169.254</code> 차단)</strong>와 **세션당 최대 실행 시간(`timeout`) 상한**을 반드시 강제해야 SSRF 공격과 무한 `while` 루프로 인한 월말 청구서 폭탄을 동시에 막을 수 있습니다.
+
+## 참고 출처
+
+- [E2B 공식 가격표 및 Hobby·Pro·Enterprise 한도 문서 (e2b.dev/pricing)](https://e2b.dev/pricing)
+- [E2B 공식 샌드박스 라이프사이클 및 MCP 문서 (e2b.dev/docs)](https://e2b.dev/docs)
+- [Modal 공식 가격표 및 Starter·Team 컴퓨팅 단가 (modal.com/pricing)](https://modal.com/pricing)
+- [Modal 공식 Sandboxes 아키텍처 및 탄력 리소스 가이드 (modal.com/docs/guide/sandbox)](https://modal.com/docs/guide/sandbox)
+- [Daytona 공식 가격 정책 및 초당 과금 안내 (daytona.io/pricing)](https://www.daytona.io/pricing)
+- [Daytona 공식 샌드박스 문서 및 라이프사이클 가이드 (daytona.io/docs)](https://www.daytona.io/docs)
+- [Cloudflare Sandbox SDK 공식 문서 및 sleepAfter 가이드 (developers.cloudflare.com/sandbox)](https://developers.cloudflare.com/sandbox/)
+- [Cloudflare Containers 공식 요금 및 인스턴스 사양 (developers.cloudflare.com/containers/pricing)](https://developers.cloudflare.com/containers/pricing/)
