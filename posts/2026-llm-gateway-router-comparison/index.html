@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-llm-gateway-router-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-llm-gateway-router-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-gateway-router-comparison.svg"><meta property="article:published_time" content="2026-12-28T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-28T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-llm-gateway-router-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey","description":"2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-llm-gateway-router-comparison.svg"],"datePublished":"2026-12-28T00:00:00.000Z","dateModified":"2026-12-28T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-llm-gateway-router-comparison/"},"keywords":"LLM게이트웨이, OpenRouter, LiteLLM, CloudflareAIGateway, Portkey, PrismaAIRS, BYOK"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey","item":"https://jungrakhyun.github.io/specnote/posts/2026-llm-gateway-router-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenRouter에 내 OpenAI·Anthropic API 키(BYOK)를 연결해 쓰면 매달 5.5% 플랫폼 수수료를 내야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 월간 정가 기준 25,000달러 이하 사용량까지는 수수료가 0%입니다. Standard와 Business 플랜 모두 BYOK(Bring Your Own Key) 호출에 대해 월 $25,000 무료 한도를 제공하며, 이 한도를 초과하는 사용분부터 5% 플랫폼 수수료가 선불 크레딧에서 차감됩니다."}},{"@type":"Question","name":"Cloudflare AI Gateway 무료 플랜만으로 상용 LLM 서비스의 캐싱과 폴백 라우팅을 무제한 운영할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"조건부로 가능합니다. 내 API 키(BYOK)를 직접 연결하면 엣지 캐싱(요청당 25MB·TTL 최대 1개월), 동적 라우팅, 속도 제한 기능이 무료로 열리지만, Unified Billing(통합 결제)을 켜면 분당 200요청(60초당 200회) 하드 리밋과 5% 크레딧 수수료가 걸리며 2026년 9월 24일 이후 신규 게이트웨이는 Workers Logs 일일 0.5GB·7일 보관 한도를 따릅니다."}},{"@type":"Question","name":"LiteLLM 오픈소스(MIT) Proxy를 사내 서버에 띄우면 추가 라이선스 없이 팀원 50명의 SSO 로그인과 감사 로그를 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 무료 오픈소스 버전의 SSO 연동은 최대 5명까지만 지원합니다. 6명 이상의 Okta·Entra ID 기반 SSO, SCIM 프로비저닝, 장기 감사 로그, AWS/HashiCorp 시크릿 매니저 연동과 멀티 리전 제어는 연간 맞춤 계약 방식의 LiteLLM Enterprise 라이선스 키가 필요합니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.B9Em7ovZ.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-28T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 28일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 28일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 20분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 LLM 게이트웨이 비교: OpenRouter·LiteLLM·Cloudflare·Portkey</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS)의 BYOK·수수료, 캐싱·폴백, 보안 패치와 월간 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-llm-gateway-router-comparison.svg" alt="2026년 12월 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey 아키텍처·수수료·한도 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>네 서비스 모두 공급사 토큰 단가 마크업은 0%이지만, 선불 크레딧 충전 수수료(OpenRouter 5.5~8% · Cloudflare Unified Billing 5%)와 로그 기반 월 구독(Portkey Production 월 $49) 때문에 트래픽 구조에 따라 월 유지비가 수십만 원 벌어집니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>LiteLLM Proxy는 MIT 무료 셀프호스팅과 가상 키·MCP 게이트웨이가 강점이지만 2026년 12월 CVSS 9.9 가상 키 우회 취약점(GHSA-6g5v-v6mm-qqfv) 패치 버전 적용과 Postgres·Redis 운영이 필수이며, Portkey는 2026년 5월 Palo Alto Networks 인수 후 Prisma AIRS AI Gateway로 통합됐습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>단일 키로 300개 이상 모델을 바로 붙이려면 OpenRouter(BYOK 월 $25,000 무료), BYOK 무료 엣지 캐싱·속도 제한은 Cloudflare AI Gateway, 사내 VPC 통제와 MCP 접근 제어는 LiteLLM, 엔터프라이즈 런타임 보안과 시맨틱 캐싱은 Portkey가 유리합니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-llm-게이트웨이가-하는-4가지-핵심-역할" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: LLM 게이트웨이가 하는 4가지 핵심 역할</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-llm-게이트웨이-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 LLM 게이트웨이 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-openrouter-단일-키-멀티모델-마켓--byok-25000-무료" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. OpenRouter (단일 키 멀티모델 마켓 · BYOK $25,000 무료)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-litellm-proxy-사내-통제-표준--가상-키--mcp-게이트웨이" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. LiteLLM Proxy (사내 통제 표준 · 가상 키 · MCP 게이트웨이)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-cloudflare-ai-gateway-byok-무료-엣지-캐싱--200req60s-주의" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Cloudflare AI Gateway (BYOK 무료 엣지 캐싱 · 200req/60s 주의)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-portkey--prisma-airs-ai-gateway-시맨틱-캐싱--엔터프라이즈-보안" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Portkey / Prisma AIRS AI Gateway (시맨틱 캐싱 · 엔터프라이즈 보안)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--워크로드-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발팀 · 워크로드 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-llm-게이트웨이를-앞단에-두지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 LLM 게이트웨이를 앞단에 두지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-보안폴백-실전-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월간 실비용 시뮬레이션과 보안·폴백 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#시나리오별-월간-실비용-비교-byok-대량-호출-vs-통합-크레딧-결제" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">시나리오별 월간 실비용 비교 (BYOK 대량 호출 vs 통합 크레딧 결제)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#장애-폴백과-보안을-동시에-잡는-before--after-실전-세팅" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">장애 폴백과 보안을 동시에 잡는 Before / After 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>프로덕션 AI 서비스가 OpenAI 단일 SDK 호출에서 벗어나 Claude, Gemini, DeepSeek까지 함께 라우팅하기 시작하면, 모델별 응답 스키마 변환과 429 장애 폴백, 부서별 토큰 예산 통제가 곧바로 개발 병목이 됩니다. 이때 “토큰 마크업 0%“라는 문구만 보고 LLM 게이트웨이를 골랐다가, 선불 크레딧 수수료 5~8%나 로그 초과 과금, 혹은 60초당 200회 속도 제한에 발목을 잡히는 팀이 적지 않습니다.</p>
+<p>이 글에서는 <strong>2026년 12월 28일 기준 OpenRouter, LiteLLM Proxy, Cloudflare AI Gateway, Portkey(Prisma AIRS AI Gateway) 공식 가격표·기술 문서·보안 권고문</strong>을 교차 검증해 게이트웨이 동작 원리, 과금·한도 함정, 직군·팀 규모별 선택 기준, 월간 실비용과 보안·폴백 설정 코드까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-llm-게이트웨이가-하는-4가지-핵심-역할">1. 원리부터 짚기: LLM 게이트웨이가 하는 4가지 핵심 역할</h2>
+<p>LLM 게이트웨이는 애플리케이션 서버와 상용·오픈웨이트 모델 API 사이에 서는 지능형 리버스 프록시입니다. 일반적인 HTTP 로드밸런서와 달리 프롬프트 토큰과 JSON 도구 호출 규격을 해석해 실시간으로 트래픽을 제어합니다.</p>
+<ul>
+<li><strong>통합 스키마 변환과 무중단 폴백(Fallback):</strong> 애플리케이션은 OpenAI 호환 형식 하나로 요청을 보내고, 게이트웨이가 내부에서 Anthropic Messages API나 Google Vertex 포맷으로 번역합니다. 주력 공급사가 <code>429</code> 한도 초과나 <code>503</code> 장애를 뱉으면 0.1초 안에 예비 공급사나 다른 리전 모델로 자동 우회합니다.</li>
+<li><strong>BYOK(자체 키 연결) vs 통합 크레딧 결제:</strong> 게이트웨이에 내 공급사 키를 등록해 공급사에 직접 결제하는 BYOK 방식과, 게이트웨이 플랫폼에 카드를 충전해 여러 모델을 한 번에 결제하는 통합 결제(Unified Billing) 방식이 있습니다. <strong>같은 0% 토큰 마크업이라도 통합 결제는 5~8%의 크레딧 충전 수수료</strong>가 붙어 대량 트래픽에서 원가 차이가 큽니다.</li>
+<li><strong>정확 일치 캐싱(Exact) vs 시맨틱 캐싱(Semantic):</strong> Cloudflare AI Gateway의 기본 캐시는 프롬프트 문자열과 파라미터가 100% 같을 때만 적중합니다. 반면 Portkey나 LiteLLM(Redis 벡터 연동)의 시맨틱 캐싱은 “환불 규정 알려줘”와 “환불 절차가 어떻게 되나요”처럼 의미가 유사한 질문을 임베딩 거리로 판별해 LLM 호출 자체를 생략합니다.</li>
+<li><strong>가상 키(Virtual Key) · MCP · 가드레일 통제:</strong> 2026년 하반기 이후 게이트웨이는 단순 LLM 호출을 넘어 프롬프트 인젝션 탐지, 개인정보(PII) 마스킹, 그리고 <a href="/specnote/posts/2026-mcp-server-beginner-guide/">2026 MCP 입문 가이드</a>에서 다룬 MCP 서버 도구 호출 권한 제어까지 한 계층에서 감사하는 AI 제어 평면으로 확장됐습니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 하반기 LLM 게이트웨이 생태계 4대 핵심 변화</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) OpenRouter BYOK 25,000달러 무료 한도와 Auto Router 세분화:</strong> OpenRouter는 BYOK 호출에 대해 월 25,000달러(정가 기준)까지 0% 무료 한도를 열어주고 초과분만 5%를 받습니다. 또한 일반 라우터(<code>openrouter/auto</code>) 외에 코딩 에이전트 전용 <code>openrouter/auto-code</code>, 속도 우선 <code>:nitro</code>, 최저가 우선 <code>:floor</code>, 영구 미보관 필터 <code>zdr: true</code>를 별도 마크업 없이 제공합니다.<br/>
+<strong>2) LiteLLM 2026년 12월 CVSS 9.9 보안 패치와 MCP 가드레일:</strong> BerriAI는 2026년 12월 가상 키가 대소문자 혼합 <code>Content-Type</code> 헤더로 요청 검증을 우회해 마스터 키·상위 API 키를 노출할 수 있는 치명적 취약점(<strong>GHSA-6g5v-v6mm-qqfv, CVSS 9.9</strong>)을 <code>1.108.33</code>·<code>1.112.9</code>·<code>1.113.7</code>·<code>1.114.1</code>·<code>1.115.0</code>에서 패치했습니다. <code>post_mcp_call</code> 도구 결과 필터링과 <code>user_url_allowed_hosts</code> 화이트리스트도 강화됐습니다.<br/>
+<strong>3) Cloudflare AI Gateway 9월 24일 로그 체계 전환과 Unified Billing 제한:</strong> 2026년 9월 24일 이후 최초 생성된 게이트웨이는 기존 건수제(무료 10만·유료 1,000만 건) 대신 <strong>Workers Logs</strong>(무료 일 0.5GB·7일 보관 / 유료 월 50GB·10GB-월 포함) 과금으로 편입됐습니다. 또한 Unified Billing 사용 시 계정당 <strong>60초당 200요청</strong>(오류 코드 <code>2018</code>) 제한이 걸리므로 상용 서비스는 BYOK 전환이 필수입니다.<br/>
+<strong>4) Portkey, Palo Alto Networks 인수 완료 및 Prisma AIRS 통합:</strong> Palo Alto Networks는 2026년 5월 29일 Portkey 인수를 공식 완료하고 엔터프라이즈 게이트웨이 역량을 <strong>Prisma AIRS AI Gateway</strong>로 통합했습니다. 기존 Portkey Cloud(개발자 무료·Production 월 $49)와 MIT 오픈소스 저장소(<code>Portkey-AI/gateway</code>) 역시 병행 운영됩니다.</p></div></div>
+<h2 id="2-2026년-12월-llm-게이트웨이-4종-정밀-비교">2. 2026년 12월 LLM 게이트웨이 4종 정밀 비교</h2>
+<p>네 플랫폼의 2026년 12월 기준 과금 구조, 수수료·구독료, 무료 한도, 보안·라우팅 핵심 기능을 4개 항목으로 정리했습니다. <em>(※ 2026년 12월 말 서울외국환중개 매매기준율 약 1,333원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">게이트웨이 (기반)</th><th style="text-align:left">과금 구조 · 수수료 / 구독료</th><th style="text-align:left">무료 한도 · 속도 제한</th><th style="text-align:left">캐싱 · 폴백 · 가드레일 · 제약</th></tr></thead><tbody><tr><td style="text-align:left"><strong>OpenRouter</strong><br/>(관리형 SaaS · 통합 마켓)</td><td style="text-align:left"><strong>토큰 마크업 0%</strong> (정가 통과)<br/>크레딧 충전 <strong>5.5%</strong> (최소 $0.80 · 암호화폐 5%)<br/>Business <strong>8%</strong> · BYOK 초과 <strong>5%</strong></td><td style="text-align:left">무료 모델(<code>:free</code>) <strong>20 RPM · 일 50회</strong><br/><em>($10 이상 누적 충전 시 <strong>일 1,000회</strong>)</em><br/>BYOK <strong>월 $25,000 무료</strong> · 유료 한도 없음</td><td style="text-align:left">300+ 모델 통합 · <code>:nitro</code>·<code>:floor</code>·<code>zdr: true</code><br/><code>openrouter/auto</code> · <code>auto-code</code> 동적 라우팅<br/><strong>자체 시맨틱 캐싱 없음 · 사내 VPC 불가</strong></td></tr><tr><td style="text-align:left"><strong>LiteLLM Proxy</strong><br/>(MIT 오픈소스 · 엔터프라이즈)</td><td style="text-align:left"><strong>OSS $0</strong> (자체 서버·DB 비용 별도)<br/><strong>Enterprise 연간 맞춤 견적</strong><br/><em>(요청 용량·멀티리전 기준, 30일 체험)</em></td><td style="text-align:left">OSS 요청·가상 키·토큰 <strong>무제한</strong><br/>단, 내장 <strong>SSO는 5명까지 무료</strong><br/><em>(6명+·Vault 연동은 Enterprise)</em></td><td style="text-align:left">100+ LLM · MCP 서버 도구별 권한 제어<br/>Redis 캐싱 · 폴백 · 예산 한도<br/><strong>12월 CVSS 9.9 패치 필수 · Postgres/Redis 운영</strong></td></tr><tr><td style="text-align:left"><strong>Cloudflare AI Gateway</strong><br/>(글로벌 엣지 프록시)</td><td style="text-align:left"><strong>핵심 게이트웨이 $0</strong> (전 플랜 무료)<br/>Unified Billing 크레딧 <strong>5%</strong> (Enterprise 면제)<br/>Guardrails는 Workers AI 토큰 종량 과금</td><td style="text-align:left">계좌당 게이트웨이 <strong>10개</strong> (유료 <strong>20개</strong>)<br/>BYOK 속도 제한 없음 · <strong>Unified 200req/60s</strong><br/>Logs: 9/24 이후 Workers Logs (일 0.5GB·7일)</td><td style="text-align:left">Exact 캐싱(최대 25MB·TTL 1개월) · DLP 2종<br/>Dynamic Routing · Logpush(최대 4잡)<br/><strong>시맨틱 캐싱 미제공 · Legacy 10만 로그 한도</strong></td></tr><tr><td style="text-align:left"><strong>Portkey / Prisma AIRS</strong><br/>(SaaS · MIT OSS 병행)</td><td style="text-align:left"><strong>OSS $0</strong> (<code>Portkey-AI/gateway</code> MIT)<br/>Developer <strong>$0</strong> · Production <strong>월 $49</strong><br/><em>(초과 10만 로그당 $9 · BYOK 마크업 0%)</em></td><td style="text-align:left">Developer <strong>월 1만 로그</strong> (보관 3일)<br/>Production <strong>월 10만 로그</strong> (보관 30일)<br/>Enterprise <strong>1,000만+ 로그</strong> (VPC·SOC2)</td><td style="text-align:left"><strong>시맨틱 캐싱</strong> · 자동 재시도 · 서킷 브레이커<br/>PII·인젝션 런타임 보안(Prisma AIRS 연계)<br/><strong>SaaS는 요청 수 급증 시 로그 과금 누적</strong></td></tr></tbody></table>
+<h3 id="1-openrouter-단일-키-멀티모델-마켓--byok-25000-무료">1. OpenRouter (단일 키 멀티모델 마켓 · BYOK $25,000 무료)</h3>
+<p>별도 서버를 띄우지 않고 API 키 하나만으로 GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4 등 수백 개 상용·오픈모델을 즉시 호출하고 싶을 때 가장 진입 장벽이 낮은 관리형 라우터입니다. <a href="/specnote/posts/2026-llm-api-pricing-comparison/">2026 LLM API 비교</a>에서 다룬 여러 공급사 계정을 일일이 개설하고 법인카드를 쪼개 넣는 번거로움을 한 번에 없애줍니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 프롬프트 길이와 난이도에 맞춰 모델을 자동 배정하는 <code>openrouter/auto</code> 및 <code>openrouter/auto-code</code> 라우터를 별도 중개 마크업 없이 씁니다. 요청 본문에 <code>zdr: true</code>를 넘기면 프롬프트를 저장하지 않는 Zero Data Retention 엔드포인트로만 트래픽을 묶을 수 있습니다.</li>
+<li><strong>비용 감각:</strong> 카드 크레딧 충전 시 5.5%(최소 $0.80, 암호화폐 USDC는 5% 정률) 수수료가 붙지만, 내 공급사 키를 붙이는 BYOK를 쓰면 <strong>월 $25,000(약 3,330만 원) 정가 사용량까지 플랫폼 수수료가 $0</strong>입니다. 무료 모델(<code>:free</code>)도 생애 누적 $10만 한 번 충전해 두면 일일 한도가 50회에서 1,000회(분당 20회)로 즉시 올라갑니다.</li>
+<li><strong>주의할 제약:</strong> OpenRouter 자체 엣지 캐싱(Exact/Semantic)이나 사내 폐쇄망 VPC 배포는 지원하지 않습니다. 또한 Business 플랜(8% 수수료)으로 올리지 않으면 미국·유럽 리전 고정 라우팅이나 다중 워크스페이스 권한 관리가 제한됩니다.</li>
+</ul>
+<h3 id="2-litellm-proxy-사내-통제-표준--가상-키--mcp-게이트웨이">2. LiteLLM Proxy (사내 통제 표준 · 가상 키 · MCP 게이트웨이)</h3>
+<p>MIT 라이선스로 공개된 Python 기반 프록시 서버로, AWS·GCP·사내 쿠버네티스 클러스터 안에 직접 띄워 100개 이상의 LLM 공급사와 사내 로컬 vLLM을 단일 OpenAI 엔드포인트로 통합합니다. 2026년 들어서는 단순 모델 프록시를 넘어 사내 에이전트가 호출하는 MCP(Model Context Protocol) 서버들의 인증과 도구 목록까지 제어하는 거버넌스 게이트웨이로 진화했습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 부서·팀·애플리케이션별로 가상 키(Virtual Key)를 발급해 월별 달러 예산 상한, IP 허용 목록(<code>allowed_ips</code>), 모델 접근 권한, MCP 도구별 필터링을 세밀하게 통제할 수 있습니다. <a href="/specnote/posts/2026-serverless-gpu-inference-comparison/">2026 서버리스 GPU·AI 추론 비교</a>처럼 Together·Fireworks·사내 GPU 엔드포인트를 섞어 부하 분산(Load Balancing)하기에 최적입니다.</li>
+<li><strong>비용 감각:</strong> 오픈소스 코어와 5명 이하 SSO, 기본 가상 키·예산 관리는 소프트웨어 비용 $0입니다. 다만 운영 DB(PostgreSQL)와 캐시·동시성 제어용 Redis 인스턴스 인프라 비용은 직접 부담해야 하며, 6명 이상 조직 SSO·SCIM·HashiCorp Vault 연동이 필요한 Enterprise는 요청 용량 기준 연간 계약을 맺습니다.</li>
+<li><strong>주의할 제약:</strong> <strong>2026년 12월 공개된 CVSS 9.9 가상 키 우회 취약점(<code>GHSA-6g5v-v6mm-qqfv</code>)</strong> 때문에 12월 중순 패치 버전(<code>1.115.0</code> 이상 또는 각 마이너 패치 브랜치) 미만 버전을 외부망에 노출하면 가상 키로 마스터 키·공급사 키를 탈취당할 수 있습니다. 업그레이드 후 커스텀 가드레일에서 <code>user_api_key_auth</code> 객체가 기본 제거되므로 기존 가드레일 코드 점검도 필수입니다.</li>
+</ul>
+
+<h3 id="3-cloudflare-ai-gateway-byok-무료-엣지-캐싱--200req60s-주의">3. Cloudflare AI Gateway (BYOK 무료 엣지 캐싱 · 200req/60s 주의)</h3>
+<p>전 세계 300개 이상 Cloudflare 엣지 네트워크 위에서 동작하는 제로 인프라 프록시입니다. 애플리케이션의 Base URL 끝단에 Cloudflare 게이트웨이 주소만 끼워 넣으면, 별도 서버 관리나 추가 월 구독료 없이 전 세계 어디서나 낮은 지연 시간으로 캐싱과 속도 제한, 관측 로그를 얻을 수 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 내 API 키(BYOK)를 통과시키는 구조에서는 요청 캐싱(요청당 최대 25MB · TTL 최대 1개월), 조건부 동적 라우팅, 속도 제한, 기본 DLP 2종(금융·식별번호) 탐지가 <strong>완전 무료</strong>입니다. 기존 서비스에 코드 한 줄만 바꿔 캐싱과 장애 폴백을 얹는 데 드는 시간이 5분 남짓입니다.</li>
+<li><strong>비용 감각:</strong> BYOK 사용 시 수수료 0%이며, 여러 공급사 결제를 한 장으로 묶는 Unified Billing을 켤 때만 선불 크레딧에 5% 수수료가 붙습니다. 단, 2026년 9월 24일 이후 신규 게이트웨이는 Workers Logs 체계를 따라 무료 플랜은 일 0.5GB·7일 보관, Workers Paid($5/월 기본)는 월 50GB 수집이 기본 포함됩니다.</li>
+<li><strong>주의할 제약:</strong> Unified Billing 모드는 계정 전체 합산 <strong>60초당 200요청(약 3.3 RPS)</strong>으로 하드 리밋이 묶여 있어 초과 시 <code>429</code>(코드 <code>2018</code>) 오류가 떨어집니다. 상용 트래픽에서는 반드시 BYOK 모드로 전환해 이 제한을 풀어야 하며, 의미가 비슷한 문장을 묶는 시맨틱 캐싱은 제공하지 않습니다.</li>
+</ul>
+<h3 id="4-portkey--prisma-airs-ai-gateway-시맨틱-캐싱--엔터프라이즈-보안">4. Portkey / Prisma AIRS AI Gateway (시맨틱 캐싱 · 엔터프라이즈 보안)</h3>
+<p>Portkey는 자동 재시도·서킷 브레이커·시맨틱 캐싱·가드레일을 한 몸에 묶은 제어 평면으로 자리 잡은 뒤, <strong>2026년 5월 29일 Palo Alto Networks에 인수되며 엔터프라이즈 라인업이 Prisma AIRS AI Gateway로 통합</strong>됐습니다. 여전히 MIT 오픈소스 게이트웨이(<code>Portkey-AI/gateway</code>)와 개발자용 Portkey Cloud 플랜을 함께 운영해 스타트업부터 대기업 보안팀까지 폭넓게 씁니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 단순 문자열 캐싱이 아닌 임베딩 기반 시맨틱 캐싱과 공급사 장애 시 지수 백오프 재시도·회로 차단기(Circuit Breaker)가 네이티브로 들어 있습니다. Prisma AIRS 통합 덕분에 프롬프트 인젝션 방어, 민감 데이터 유출 차단, 에이전트 신원 인증 같은 런타임 보안 정책을 코드 수정 없이 게이트웨이 규칙으로 강제할 수 있습니다.</li>
+<li><strong>비용 감각:</strong> BYOK 토큰 마크업은 0%이고, SaaS는 처리 토큰이 아니라 <strong>월간 기록 로그 수</strong>로 과금합니다. Developer($0)는 월 1만 로그(3일 보관), Production($49/월, 약 6.5만 원)은 월 10만 로그(30일 보관, 초과 10만 건당 $9)를 제공합니다.</li>
+<li><strong>주의할 제약:</strong> Developer 플랜은 로그 보관이 3일에 불과해 프로덕션 운영이 어렵고, 호출량이 월 수백만 건으로 커지면 SaaS 로그 초과 비용이 누적됩니다. 로그 단가를 아끼려면 MIT 오픈소스 코어를 직접 호스팅하거나, <a href="/specnote/posts/2026-llm-observability-eval-comparison/">2026 LLM 옵저버빌리티·평가 비교</a>에서 다룬 Langfuse·Helicone과 역할 분담을 검토해야 합니다.</li>
+</ul>
+<h2 id="3-개발팀--워크로드-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발팀 · 워크로드 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>LLM 게이트웨이는 <strong>“API 계정을 한 곳에서 결제하고 싶은지, 아니면 내 키(BYOK) 위에서 보안·캐싱·비용 통제를 얻고 싶은지”</strong>에 따라 정답이 명확히 갈립니다.</p>
+<ol>
+<li><strong>초기 스타트업 · AI 에이전트 프로토타입 (법인카드 1장으로 300개 모델 테스트) → OpenRouter (Standard)</strong>
+Anthropic·OpenAI·DeepSeek 계정을 각각 뚫고 티어 상향을 기다릴 시간 없이 즉시 호출 가능하며, 월 $10만 한 번 충전해 두면 <code>:free</code> 테스트 모델도 일 1,000회까지 열립니다.</li>
+<li><strong>이미 OpenAI·Anthropic·Google 직접 계약을 맺은 웹 서비스 (추가 비용 $0 엣지 캐싱·폴백) → Cloudflare AI Gateway (BYOK)</strong>
+서브 밀리초 엣지 프록시와 최대 1개월 Exact 캐싱, 기본 DLP 필터를 월 $0에 얻고, Unified Billing의 5% 수수료와 200req/60s 제한도 깔끔하게 피할 수 있습니다.</li>
+<li><strong>사내 데이터가 외부 게이트웨이 SaaS를 거치면 안 되는 금융·B2B·대규모 AI 팀 → LiteLLM Proxy (최신 패치 OSS/Enterprise)</strong>
+사내 VPC 안에서 PostgreSQL·Redis와 함께 운영하며 부서별 가상 키 예산, 로컬 vLLM 혼합 라우팅, MCP 서버 접근 제어를 한 번에 통합합니다.</li>
+<li><strong>FAQ 챗봇·반복 질문 비중이 높아 시맨틱 캐싱으로 API 원가를 깎으려는 팀 → Portkey (Production 월 $49 또는 MIT OSS)</strong>
+비슷한 문장의 임베딩 캐싱과 가드레일·서킷 브레이커를 즉시 켜서 상위 LLM 호출량 자체를 20~40% 덜어낼 수 있습니다.</li>
+<li><strong>보안팀 감사를 통과해야 하는 대기업 에이전트·멀티클라우드 인프라 → Prisma AIRS AI Gateway (Portkey Enterprise)</strong>
+SOC 2 Type 2·HIPAA·전용 VPC 배포와 실시간 인젝션 차단, 에이전트 권한 통제를 Palo Alto Networks 보안 관제(Strata Cloud Manager)와 연동합니다.</li>
+</ol>
+<h3 id="이럴-땐-llm-게이트웨이를-앞단에-두지-마세요">이럴 땐 LLM 게이트웨이를 앞단에 두지 마세요</h3>
+<ul>
+<li><strong>OpenAI 또는 Anthropic 단일 공급사만 쓰며 월 API 지출이 $200 미만인 소규모 앱:</strong> 프록시 한 홉을 추가하면 네트워크 지연(약 10~40ms)과 장애 포인트만 늘어납니다. 공식 SDK의 기본 재시도(Retry) 옵션과 프롬프트 캐싱만으로 충분합니다.</li>
+<li><strong>오디오·비디오 실시간 WebRTC 스트리밍(OpenAI Realtime API 등)이 주력인 서비스:</strong> 일반 REST HTTP 프록시 방식의 게이트웨이를 거치면 WebRTC 저지연 연결이나 초장시간 스트리밍 세션 유지가 깨지거나 타임아웃에 걸리기 쉽습니다.</li>
+<li><strong>단순 비용 대시보드와 프롬프트 평가(Eval)가 목적인 경우:</strong> 라우팅이나 폴백이 필요 없다면 게이트웨이 프록시 대신 OpenTelemetry(<code>gen_ai.*</code>) 비동기 텔레메트리만 Langfuse나 Braintrust로 쏘는 편이 응답 지연을 0ms로 유지하는 데 유리합니다.</li>
+</ul>
+<h2 id="4-월간-실비용-시뮬레이션과-보안폴백-실전-세팅">4. 월간 실비용 시뮬레이션과 보안·폴백 실전 세팅</h2>
+<h3 id="시나리오별-월간-실비용-비교-byok-대량-호출-vs-통합-크레딧-결제">시나리오별 월간 실비용 비교 (BYOK 대량 호출 vs 통합 크레딧 결제)</h3>
+<p>동일한 프로덕션 트래픽에 대해 <strong>2026년 12월 말 환율(약 1,333원/달러)</strong> 기준으로 순수 LLM 토큰 원가 외에 게이트웨이에 추가로 지불하는 플랫폼·인프라 비용만 비교했습니다. 시나리오 A는 <strong>자체 공급사 키(BYOK)로 월 200만 요청(원가 기준 $5,000 사용, 100% 정상 로깅)</strong>을 처리하는 팀이고, 시나리오 B는 <strong>공급사 계약 없이 통합 결제로 월 50만 요청(원가 $3,000)</strong>을 쓰는 팀입니다. <em>(※ 시나리오 A의 토큰 원가 $5,000 및 시나리오 B의 $3,000 자체는 어느 도구를 쓰든 동일하므로 순수 추가 비용만 산정)</em></p>
+<table><thead><tr><th style="text-align:left">게이트웨이 (적용 방식)</th><th style="text-align:left">시나리오 A: BYOK 월 200만 요청 · 토큰 $5,000 (순수 추가 비용)</th><th style="text-align:left">시나리오 B: 통합 결제 월 50만 요청 · 토큰 $3,000 (순수 추가 비용)</th><th style="text-align:left">비용 급등 트리거 · 절감 핵심</th></tr></thead><tbody><tr><td style="text-align:left"><strong>OpenRouter</strong><br/>(Standard · BYOK)</td><td style="text-align:left">BYOK $25,000 무료 한도 이내<br/>추가 수수료 <strong>$0/월</strong> (0원)</td><td style="text-align:left">크레딧 충전 5.5% 수수료<br/>$3,000 × 5.5% = <strong>$165/월</strong> (약 22만 원)</td><td style="text-align:left"><strong>BYOK 월 $25,000 초과분 5%</strong><br/>Business 플랜 전환 시 수수료 8%로 상승</td></tr><tr><td style="text-align:left"><strong>LiteLLM Proxy</strong><br/>(OSS 자체 호스팅)</td><td style="text-align:left">라이선스 <strong>$0</strong> + 서버·DB(EC2+RDS+Redis)<br/>인프라 실비 <strong>약 $45~$80/월</strong> (약 6만~10.7만 원)</td><td style="text-align:left">통합 결제 미제공 (자체 키·클라우드 연결)<br/><em>단, 6명+ SSO·감사 시 Enterprise 계약</em></td><td style="text-align:left"><strong>Redis/DB 미구성 시 OOM 장애</strong><br/>12월 CVSS 9.9 패치(1.115.0+) 필수</td></tr><tr><td style="text-align:left"><strong>Cloudflare AI Gateway</strong><br/>(BYOK vs Unified)</td><td style="text-align:left"><strong>게이트웨이 $0</strong> (BYOK 무제한)<br/>Workers Logs(월 50GB) 포함 <strong>약 $5/월</strong> (약 6,700원)</td><td style="text-align:left">Unified Billing 5% 수수료 = <strong>$150/월</strong><br/><em>단, <strong>200req/60s 제한</strong>으로 상용 스파이크 불가</em></td><td style="text-align:left"><strong>Unified 60초당 200요청 하드 리밋</strong><br/>Guardrails 활성화 시 Workers AI 토큰 과금</td></tr><tr><td style="text-align:left"><strong>Portkey</strong><br/>(Cloud Production / OSS)</td><td style="text-align:left">Cloud: $49(10만) + 초과 190만(19×$9)<br/>= <strong>$220/월</strong> (약 29.3만 원) <em>(OSS 호스팅 시 인프라비만)</em></td><td style="text-align:left">통합 결제 미제공 (BYOK 전용)<br/><em>시맨틱 캐싱 20% 적중 시 토큰 $600 절감 가능</em></td><td style="text-align:left"><strong>전 요청 풀 로깅 시 로그 초과비 급증</strong><br/>샘플링·캐싱 적중률로 토큰비 상쇄 필요</td></tr></tbody></table>
+<p>표에서 보듯 <strong>내 API 키를 이미 보유한 중규모 팀(시나리오 A)</strong>은 OpenRouter BYOK($0)와 Cloudflare AI Gateway($5 수준)가 비용 누수가 가장 적고, 반대로 반복 질문이 많은 RAG·고객지원 봇이라면 Portkey($220)나 LiteLLM(인프라 $45~$80)의 시맨틱 캐싱으로 LLM 원가 $5,000 자체를 15~30% 깎아 플랫폼 비용을 회수하는 전략이 유효합니다.</p>
+<h3 id="장애-폴백과-보안을-동시에-잡는-before--after-실전-세팅">장애 폴백과 보안을 동시에 잡는 Before / After 실전 세팅</h3>
+<p>실무에서 가장 흔한 사고는 구형 LiteLLM 설정에 IP 제한 없이 가상 키를 풀거나, OpenRouter·Cloudflare 요청에 폴백 순서와 데이터 비보관(<code>zdr</code>) 옵션을 걸지 않아 장애와 개인정보 유출이 동시에 터지는 경우입니다. 아래 설정처럼 <strong>LiteLLM 1.115.0+ 보안 화이트리스트 + OpenRouter ZDR/폴백 + Cloudflare 바이패스 헤더</strong>를 적용하면 안정성과 비용을 한 번에 확보할 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#8B949E"># [Before — 구버전 LiteLLM 취약 구성: 리다이렉트·호스트 제한·폴백 순서 부재]</span></span>
+<span class="line"><span style="color:#7EE787">model_list</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">  - </span><span style="color:#7EE787">model_name</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">prod-chat</span></span>
+<span class="line"><span style="color:#7EE787">    litellm_params</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">      model</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">openai/gpt-6.2-sol</span></span>
+<span class="line"><span style="color:#7EE787">      api_key</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">os.environ/OPENAI_API_KEY</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># [After — LiteLLM 1.115.0+ 보안 패치 적용 + 3중 폴백 + MCP 허용 호스트 명시]</span></span>
+<span class="line"><span style="color:#7EE787">model_list</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#E6EDF3">  - </span><span style="color:#7EE787">model_name</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">prod-chat</span></span>
+<span class="line"><span style="color:#7EE787">    litellm_params</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">      model</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">openai/gpt-6.2-sol</span></span>
+<span class="line"><span style="color:#7EE787">      api_key</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">os.environ/OPENAI_API_KEY</span></span>
+<span class="line"><span style="color:#E6EDF3">  - </span><span style="color:#7EE787">model_name</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">prod-chat-backup</span></span>
+<span class="line"><span style="color:#7EE787">    litellm_params</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">      model</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">anthropic/claude-sonnet-5-5</span></span>
+<span class="line"><span style="color:#7EE787">      api_key</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">os.environ/ANTHROPIC_API_KEY</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#7EE787">router_settings</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">  routing_strategy</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">simple-shuffle</span></span>
+<span class="line"><span style="color:#7EE787">  num_retries</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">2</span></span>
+<span class="line"><span style="color:#7EE787">  timeout</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">25</span></span>
+<span class="line"><span style="color:#7EE787">  fallbacks</span><span style="color:#E6EDF3">: [{</span><span style="color:#A5D6FF">&quot;prod-chat&quot;</span><span style="color:#E6EDF3">: [</span><span style="color:#A5D6FF">&quot;prod-chat-backup&quot;</span><span style="color:#E6EDF3">]}]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#7EE787">general_settings</span><span style="color:#E6EDF3">:</span></span>
+<span class="line"><span style="color:#7EE787">  master_key</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">os.environ/LITELLM_MASTER_KEY</span></span>
+<span class="line"><span style="color:#8B949E">  # 2026년 12월 보안 권고 반영: 내부 MCP/OAuth 허용 호스트 명시 + 가상 키 IP 통제</span></span>
+<span class="line"><span style="color:#7EE787">  user_url_allowed_hosts</span><span style="color:#E6EDF3">: [</span><span style="color:#A5D6FF">&quot;mcp-internal.company.local&quot;</span><span style="color:#E6EDF3">]</span></span>
+<span class="line"><span style="color:#7EE787">  enforce_user_param</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">true</span></span></code></pre>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="python"><code><span class="line"><span style="color:#8B949E"># OpenRouter: ZDR(데이터 영구 미보관) 강제 + 공급사 우선순위 폴백 예시</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> requests</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">resp </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> requests.post(</span></span>
+<span class="line"><span style="color:#A5D6FF">    &quot;https://openrouter.ai/api/v1/chat/completions&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    headers</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span><span style="color:#A5D6FF">&quot;Authorization&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#FF7B72">f</span><span style="color:#A5D6FF">&quot;Bearer </span><span style="color:#FF7B72">{</span><span style="color:#79C0FF">OPENROUTER_API_KEY</span><span style="color:#FF7B72">}</span><span style="color:#A5D6FF">&quot;</span><span style="color:#E6EDF3">},</span></span>
+<span class="line"><span style="color:#FFA657">    json</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;model&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;anthropic/claude-sonnet-5-5&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;messages&quot;</span><span style="color:#E6EDF3">: [{</span><span style="color:#A5D6FF">&quot;role&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;user&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">&quot;content&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;계약서 조항 요약해 줘.&quot;</span><span style="color:#E6EDF3">}],</span></span>
+<span class="line"><span style="color:#A5D6FF">        &quot;provider&quot;</span><span style="color:#E6EDF3">: {</span></span>
+<span class="line"><span style="color:#A5D6FF">            &quot;order&quot;</span><span style="color:#E6EDF3">: [</span><span style="color:#A5D6FF">&quot;anthropic&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">&quot;google-vertex&quot;</span><span style="color:#E6EDF3">],</span></span>
+<span class="line"><span style="color:#A5D6FF">            &quot;allow_fallbacks&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">True</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#A5D6FF">            &quot;zdr&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">True</span><span style="color:#E6EDF3">,  </span><span style="color:#8B949E"># Zero Data Retention 엔드포인트로만 라우팅 강제</span></span>
+<span class="line"><span style="color:#E6EDF3">        },</span></span>
+<span class="line"><span style="color:#E6EDF3">    },</span></span>
+<span class="line"><span style="color:#FFA657">    timeout</span><span style="color:#FF7B72">=</span><span style="color:#79C0FF">30</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span></code></pre>
+<h3 id="실무-도입-시-자주-막히는-트러블슈팅-3가지">실무 도입 시 자주 막히는 트러블슈팅 3가지</h3>
+<ol>
+<li><strong>Cloudflare AI Gateway에서 <code>429</code> (에러 코드 <code>2018</code>)가 간헐적으로 떨어질 때:</strong>
+공급사 한도 초과가 아니라 Cloudflare Unified Billing 계정의 기본 속도 제한(60초당 200요청)에 걸린 신호입니다. 상용 트래픽은 대시보드에서 Unified Billing 대신 BYOK(자체 공급사 키) 연결로 전환해야 200req/60s 제약이 해제됩니다.</li>
+<li><strong>LiteLLM 1.115.0+ 보안 패치 업데이트 직후 커스텀 가드레일이나 사내 MCP 연동이 실패할 때:</strong>
+2026년 12월 보안 강화로 인해 커스텀 가드레일 함수에 <code>user_api_key_auth</code> 자격 객체가 기본 전달되지 않으며, MCP OAuth 및 OpenAPI 호출은 화이트리스트 외 내부 IP 접근과 HTTP 리다이렉트를 차단합니다. <code>general_settings.user_url_allowed_hosts</code>에 사내 MCP 호스트를 명시하고 가드레일 입력 파라미터를 점검해야 합니다.</li>
+<li><strong>OpenRouter에서 무료 모델(<code>:free</code>) 테스트 중 갑자기 일일 50회 제한으로 막힐 때:</strong>
+생애 누적 크레딧 결제액이 $10 미만인 계정은 무료 모델이 일 50회(매일 00:00 UTC 초기화)로 묶여 있습니다. 최소 $10 크레딧을 한 번 충전해 두면 구독 유지 없이도 무료 모델 한도가 일 1,000회로 상향되며, 실패한 요청도 일일 횟수에 포함되므로 클라이언트 재시도 루프를 제한해야 합니다.</li>
+</ol>
+<p><em>(확인 기준 날짜: 2026년 12월 28일, 원/달러 환율 2026년 12월 말 서울외국환중개 매매기준율 약 1,333원/달러 기준)</em></p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://openrouter.ai/pricing" target="_blank" rel="noopener noreferrer">OpenRouter 공식 가격표 및 BYOK·크레딧 수수료 안내 (openrouter.ai/pricing)</a></li>
+<li><a href="https://openrouter.ai/docs/guides/routing/provider-selection" target="_blank" rel="noopener noreferrer">OpenRouter 공식 기술 문서 · Provider Routing · ZDR · Rate Limits (openrouter.ai/docs)</a></li>
+<li><a href="https://docs.litellm.ai/docs/proxy/virtual_keys" target="_blank" rel="noopener noreferrer">LiteLLM 공식 기술 문서 · Proxy Virtual Keys · MCP Gateway · Security (docs.litellm.ai)</a></li>
+<li><a href="https://developers.cloudflare.com/ai-gateway/configuration/pricing/" target="_blank" rel="noopener noreferrer">Cloudflare AI Gateway 공식 문서 · Pricing · Limits · Workers Logs (developers.cloudflare.com)</a></li>
+<li><a href="https://portkey.ai/pricing" target="_blank" rel="noopener noreferrer">Portkey 공식 가격표 및 Developer·Production·Enterprise 비교 (portkey.ai/pricing)</a></li>
+<li><a href="https://github.com/Portkey-AI/gateway" target="_blank" rel="noopener noreferrer">Portkey 오픈소스 AI Gateway GitHub 저장소 (github.com/Portkey-AI/gateway)</a></li>
+<li><a href="https://www.paloaltonetworks.com/prisma/cloud/ai-runtime-security" target="_blank" rel="noopener noreferrer">Palo Alto Networks 공식 발표 · Portkey 인수 및 Prisma AIRS AI Gateway 통합 (paloaltonetworks.com)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. OpenRouter에 내 OpenAI·Anthropic API 키(BYOK)를 연결해 쓰면 매달 5.5% 플랫폼 수수료를 내야 하나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 월간 정가 기준 25,000달러 이하 사용량까지는 수수료가 0%입니다. Standard와 Business 플랜 모두 BYOK(Bring Your Own Key) 호출에 대해 월 $25,000 무료 한도를 제공하며, 이 한도를 초과하는 사용분부터 5% 플랫폼 수수료가 선불 크레딧에서 차감됩니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Cloudflare AI Gateway 무료 플랜만으로 상용 LLM 서비스의 캐싱과 폴백 라우팅을 무제한 운영할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">조건부로 가능합니다. 내 API 키(BYOK)를 직접 연결하면 엣지 캐싱(요청당 25MB·TTL 최대 1개월), 동적 라우팅, 속도 제한 기능이 무료로 열리지만, Unified Billing(통합 결제)을 켜면 분당 200요청(60초당 200회) 하드 리밋과 5% 크레딧 수수료가 걸리며 2026년 9월 24일 이후 신규 게이트웨이는 Workers Logs 일일 0.5GB·7일 보관 한도를 따릅니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. LiteLLM 오픈소스(MIT) Proxy를 사내 서버에 띄우면 추가 라이선스 없이 팀원 50명의 SSO 로그인과 감사 로그를 쓸 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 무료 오픈소스 버전의 SSO 연동은 최대 5명까지만 지원합니다. 6명 이상의 Okta·Entra ID 기반 SSO, SCIM 프로비저닝, 장기 감사 로그, AWS/HashiCorp 시크릿 매니저 연동과 멀티 리전 제어는 연간 맞춤 계약 방식의 LiteLLM Enterprise 라이선스 키가 필요합니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/LLM%EA%B2%8C%EC%9D%B4%ED%8A%B8%EC%9B%A8%EC%9D%B4/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LLM게이트웨이</a><a href="/specnote/tags/OpenRouter/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#OpenRouter</a><a href="/specnote/tags/LiteLLM/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LiteLLM</a><a href="/specnote/tags/CloudflareAIGateway/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#CloudflareAIGateway</a><a href="/specnote/tags/Portkey/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Portkey</a><a href="/specnote/tags/PrismaAIRS/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#PrismaAIRS</a><a href="/specnote/tags/BYOK/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#BYOK</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-llm-게이트웨이가-하는-4가지-핵심-역할" data-toc-link="1-원리부터-짚기-llm-게이트웨이가-하는-4가지-핵심-역할" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: LLM 게이트웨이가 하는 4가지 핵심 역할</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-llm-게이트웨이-4종-정밀-비교" data-toc-link="2-2026년-12월-llm-게이트웨이-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 LLM 게이트웨이 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-openrouter-단일-키-멀티모델-마켓--byok-25000-무료" data-toc-link="1-openrouter-단일-키-멀티모델-마켓--byok-25000-무료" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. OpenRouter (단일 키 멀티모델 마켓 · BYOK $25,000 무료)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-litellm-proxy-사내-통제-표준--가상-키--mcp-게이트웨이" data-toc-link="2-litellm-proxy-사내-통제-표준--가상-키--mcp-게이트웨이" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. LiteLLM Proxy (사내 통제 표준 · 가상 키 · MCP 게이트웨이)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-cloudflare-ai-gateway-byok-무료-엣지-캐싱--200req60s-주의" data-toc-link="3-cloudflare-ai-gateway-byok-무료-엣지-캐싱--200req60s-주의" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Cloudflare AI Gateway (BYOK 무료 엣지 캐싱 · 200req/60s 주의)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-portkey--prisma-airs-ai-gateway-시맨틱-캐싱--엔터프라이즈-보안" data-toc-link="4-portkey--prisma-airs-ai-gateway-시맨틱-캐싱--엔터프라이즈-보안" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Portkey / Prisma AIRS AI Gateway (시맨틱 캐싱 · 엔터프라이즈 보안)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--워크로드-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발팀--워크로드-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발팀 · 워크로드 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-llm-게이트웨이를-앞단에-두지-마세요" data-toc-link="이럴-땐-llm-게이트웨이를-앞단에-두지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 LLM 게이트웨이를 앞단에 두지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월간-실비용-시뮬레이션과-보안폴백-실전-세팅" data-toc-link="4-월간-실비용-시뮬레이션과-보안폴백-실전-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월간 실비용 시뮬레이션과 보안·폴백 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#시나리오별-월간-실비용-비교-byok-대량-호출-vs-통합-크레딧-결제" data-toc-link="시나리오별-월간-실비용-비교-byok-대량-호출-vs-통합-크레딧-결제" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">시나리오별 월간 실비용 비교 (BYOK 대량 호출 vs 통합 크레딧 결제)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#장애-폴백과-보안을-동시에-잡는-before--after-실전-세팅" data-toc-link="장애-폴백과-보안을-동시에-잡는-before--after-실전-세팅" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">장애 폴백과 보안을 동시에 잡는 Before / After 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-link="실무-도입-시-자주-막히는-트러블슈팅-3가지" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">실무 도입 시 자주 막히는 트러블슈팅 3가지</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-sandbox-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-sandbox-comparison.svg" alt="2026년 12월 E2B, Modal, Daytona, Cloudflare Sandbox 격리 아키텍처·요금제·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-sandbox-comparison/">2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-31T00:00:00.000Z">2026년 12월 31일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI샌드박스</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#E2B</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-memory-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-memory-comparison.svg" alt="2026년 12월 Mem0, Zep, Letta, Supermemory 아키텍처·요금제·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-memory-comparison/">2026 AI 에이전트 메모리 비교: Mem0·Zep·Letta·Supermemory</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Mem0, Zep(Graphiti), Letta, Supermemory의 메모리 아키텍처·BYOK·MCP 지원, 클라우드 요금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-30T00:00:00.000Z">2026년 12월 30일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI메모리</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Mem0</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-frameworks-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg" alt="2026년 12월 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0 아키텍처·과금·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-frameworks-comparison/">2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-29T00:00:00.000Z">2026년 12월 29일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI에이전트</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#LangGraph</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

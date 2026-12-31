@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-sandbox-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-sandbox-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-sandbox-comparison.svg"><meta property="article:published_time" content="2026-12-31T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-31T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-sandbox-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare","description":"2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-sandbox-comparison.svg"],"datePublished":"2026-12-31T00:00:00.000Z","dateModified":"2026-12-31T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-sandbox-comparison/"},"keywords":"AI샌드박스, E2B, Modal, Daytona, CloudflareSandbox, MicroVM, 코드실행격리"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-sandbox-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"E2B Pro(월 $150)를 구독하면 매월 사용할 수 있는 컴퓨팅 크레딧이 기본 포함되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, E2B Pro 플랜의 월 $150는 동시 실행 한도(100개)와 최대 24시간 세션 유지를 여는 플랫폼 기본료이며, 실제 vCPU와 RAM 사용량은 별도로 초당 종량 과금됩니다. 무료 컴퓨팅 크레딧은 Hobby 플랜 가입 시 1회성으로 지급되는 $100까지만 제공됩니다."}},{"@type":"Question","name":"Cloudflare Sandbox가 sleepAfter 유휴 타임아웃으로 절전 상태에 들어가도 /workspace 안의 작업 파일은 유지되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, sleepAfter(기본 10분)로 컨테이너가 절전되면 실행 중인 프로세스 및 메모리와 함께 임시 파일시스템 상태가 초기화됩니다. 작업 결과물이나 Git 리포지토리를 다음 호출까지 유지하려면 snapshotContainer()로 스냅샷을 저장하거나 R2·외부 스토리지로 백업해야 합니다."}},{"@type":"Question","name":"Modal Sandbox를 생성할 때 CPU와 메모리를 크게 예약해 두어도 에이전트가 쉬는 동안에는 최소 비용만 청구되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, Modal Sandbox는 예약한 요청치(request)와 실제 사용량(actual) 중 큰 값을 초 단위로 과금합니다. 별도 cpu와 memory를 고정 예약하지 않으면 0.125코어·128 MiB 기본선에서 대기해 유휴 비용이 매우 낮지만, 처음부터 4코어·8 GiB를 명시 예약하면 쉬는 동안에도 예약치 전체 요금이 청구됩니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.B9Em7ovZ.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-31T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 31일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 31일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 17분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 에이전트 샌드박스 비교: E2B·Modal·Daytona·Cloudflare</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox의 격리 아키텍처·콜드 스타트·유휴 과금과 월간 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-agent-sandbox-comparison.svg" alt="2026년 12월 E2B, Modal, Daytona, Cloudflare Sandbox 격리 아키텍처·요금제·한도 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>E2B는 Firecracker MicroVM과 메모리 보존 일시정지(Pause/Resume)·MCP 게이트웨이가 강점이지만 Pro 고정비가 월 $150(약 20만 원)이고, Modal은 gVisor 기반 탄력 버스트(max(request, actual))와 월 $30 무료 크레딧을 제공합니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>Daytona는 기본 $0 월정액에 $200 가입 크레딧·90ms 미만 컨테이너 시작·GPU 연동을 갖추었고, Cloudflare Sandbox는 Workers Paid 월 $5 위에서 Active CPU만 10ms 단위로 과금해 대기 비중이 높은 엣지 에이전트에 유리합니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>월 5만 건 코드 실행 에이전트에서 실제 청구서를 좌우하는 변수는 순수 실행 시간보다 LLM 응답을 기다리는 유휴(Idle) 점유 시간이므로, 자동 절전(sleepAfter·autoStop)과 탄력 버스트 설계를 먼저 잡아야 합니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-왜-일반-docker-대신-전용-ai-샌드박스를-쓸까" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 왜 일반 Docker 대신 전용 AI 샌드박스를 쓸까</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-에이전트-샌드박스-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 에이전트 샌드박스 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-e2b-firecracker-microvm-표준--pauseresume과-mcp-게이트웨이" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. E2B (Firecracker MicroVM 표준 · Pause/Resume과 MCP 게이트웨이)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-modal-sandbox-탄력-버스트-과금--ai-추론과-gpu-통합" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. Modal Sandbox (탄력 버스트 과금 · AI 추론과 GPU 통합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-daytona-90ms-미만-기동--0-기본료와-다국어gpu-개발-환경" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. Daytona (90ms 미만 기동 · $0 기본료와 다국어·GPU 개발 환경)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-cloudflare-sandbox-10ms-active-cpu-과금--workers-엣지-통합" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Cloudflare Sandbox (10ms Active CPU 과금 · Workers 엣지 통합)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-전용-ai-샌드박스를-쓰지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 전용 AI 샌드박스를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-5만-건-실비용-계산과-유휴-요금-폭주-방지-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월 5만 건 실비용 계산과 유휴 요금 폭주 방지 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월-5만-건-코드-실행-에이전트-실행-시-월간-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월 5만 건 코드 실행 에이전트 실행 시 월간 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#유휴-요금-누수와-상태-유실을-막는-before--after-실전-세팅" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">유휴 요금 누수와 상태 유실을 막는 Before / After 실전 세팅</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>AI 코딩 에이전트나 데이터 분석 봇이 생성한 코드를 호스트 서버에서 <code>exec()</code>로 바로 돌리면 파일시스템 탈취와 리소스 고갈 위험에 그대로 노출됩니다. 반대로 일반 Docker 컨테이너만 띄워 두면 콜드 스타트가 수 초씩 걸리거나, 에이전트가 LLM 응답을 기다리며 멈춰 있는 80%의 유휴 시간 동안에도 비싼 CPU·메모리 요금이 그대로 청구됩니다.</p>
+<p>이 글에서는 <strong>2026년 12월 31일 기준 E2B, Modal Sandbox, Daytona, Cloudflare Sandbox 공식 가격표와 아키텍처 문서</strong>를 교차 검증해 격리 커널의 원리, 2026년 말 기준 요금·한도 차이, 워크로드 유형별 추천, 월 5만 건 실비용 계산과 유휴 폭주 방지 코드까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-왜-일반-docker-대신-전용-ai-샌드박스를-쓸까">1. 원리부터 짚기: 왜 일반 Docker 대신 전용 AI 샌드박스를 쓸까</h2>
+<p>AI가 짠 미검증 코드는 신뢰할 수 없는(Untrusted) 다중 테넌트 워크로드이므로, 일반 웹 애플리케이션 컨테이너와 전혀 다른 세 가지 기술 기준을 요구합니다.</p>
+<ul>
+<li><strong>커널 격리 강도 (Sysbox vs gVisor vs Firecracker MicroVM):</strong> 표준 Docker 컨테이너는 호스트 리눅스 커널을 공유하기 때문에 커널 취약점 한 번에 호스트 전체가 뚫릴 수 있습니다. <strong>Firecracker MicroVM</strong>(E2B 등)은 세션마다 경량 가상 머신과 독립 게스트 커널을 올려 하드웨어 수준의 경계를 만들고, <strong>gVisor</strong>(Modal)는 유저스페이스 커널로 시스템 콜(Syscall)을 가로채 검증합니다. Daytona는 기본 속도를 위해 시스템 컨테이너 런타임인 <strong>Sysbox</strong>를 쓰되 고보안·특수 OS용 전용 VM 옵션을 함께 제공합니다.</li>
+<li><strong>유휴 시간 과금 구조 (Provisioned vs Active Compute vs Elastic Burst):</strong> 에이전트는 코드를 2초 돌린 뒤 LLM이 다음 툴을 고를 때까지 15~30초씩 멍하니 대기합니다. 이때 할당된 스펙 전체를 초당 청구하는 플랫폼과, 대기 중에는 CPU를 0원 처리하거나 최소 기본선(<code>0.125코어</code>)으로 낮추는 플랫폼 사이의 월말 청구서 격차는 3배 이상 벌어집니다.</li>
+<li><strong>콜드 스타트와 메모리 스냅샷 복원:</strong> <code>pip install</code>이나 <code>npm install</code>을 매 세션 반복하면 응답 속도가 무너집니다. 최근 샌드박스들은 미리 의존성을 깔아 둔 이미지에 더해 실행 중 메모리 상태까지 통째로 찍어 두는 <strong>메모리 스냅샷(Snapshot &amp; Fork)</strong>으로 복원 시간을 수백 밀리초 이하로 낮추는 데 집중하고 있습니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 AI 에이전트 샌드박스 생태계 4대 핵심 변화</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) E2B Pause/Resume 정착과 200+ MCP 게이트웨이 확장:</strong> E2B는 Firecracker MicroVM의 메모리와 디스크 상태를 보존한 채 일시정지(Pause)했다가 재개(Resume)해 유휴 과금을 0원으로 끊는 구조를 주력으로 밀고 있습니다. Docker MCP Catalog 기반 200여 개 도구를 바로 붙이는 내장 MCP 게이트웨이도 함께 제공합니다.<br/>
+<strong>2) Modal Sandbox 탄력 버스트(Elastic Burst)와 메모리 스냅샷:</strong> Modal은 별도 고정 예약을 걸지 않으면 0.125코어·128 MiB 최소선으로 대기하다 연산 시에만 자동 버스트하는 <code>max(request, actual)</code> 과금을 적용합니다. CPU 메모리 스냅샷 정식 지원(GPU 스냅샷 알파)으로 무거운 Python 이미지 부팅을 3~10배 단축했습니다.<br/>
+<strong>3) Daytona 90ms 미만 기동과 컨테이너 런타임 보안 재점검:</strong> Daytona는 사전 예열 풀 기반으로 90ms 미만 컨테이너 시작과 월정액 $0·$200 무료 크레딧을 내세우며 빠르게 확산됐습니다. 다만 2026년 하반기 컨테이너 런타임(Sysbox 등) 경계 보안 이슈인 <em>SyncJack</em> 연구 공개 이후, 민감한 미검증 코드에는 전용 VM 분리를 병행하는 흐름이 뚜렷합니다.<br/>
+<strong>4) Cloudflare Sandbox SDK(<code>@cloudflare/sandbox</code>)와 Active CPU 과금:</strong> Cloudflare는 Workers와 Durable Objects 위에 올린 전용 컨테이너 샌드박스 SDK를 출시해 10ms 단위 Active CPU 과금과 <code>sleepAfter</code>(기본 10분) 자동 절전·<code>snapshotContainer()</code> 복원을 지원합니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-에이전트-샌드박스-4종-정밀-비교">2. 2026년 12월 AI 에이전트 샌드박스 4종 정밀 비교</h2>
+<p>네 플랫폼의 2026년 12월 기준 격리 아키텍처, 콜드 스타트·상태 보존, GPU·MCP 지원, 공식 요금제와 무료 한도를 5개 열로 정리했습니다. <em>(※ 2026년 12월 31일 서울외국환중개 매매기준율 1,334.80원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">플랫폼</th><th style="text-align:left">격리 아키텍처 · 기동 속도</th><th style="text-align:left">유휴 과금 · 상태 보존</th><th style="text-align:left">GPU · 주요 SDK</th><th style="text-align:left">요금제 · 무료 한도 (초당 과금)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>E2B</strong></td><td style="text-align:left"><strong>Firecracker MicroVM</strong><br/>독립 게스트 커널<br/>서브초 단위 기동</td><td style="text-align:left">실행 중 초당 과금<br/><strong>Pause 시 과금 중단</strong><br/>(메모리·디스크 보존)</td><td style="text-align:left">GPU 미주력(CPU 중심)<br/>Python · TypeScript SDK<br/><strong>200+ MCP 게이트웨이</strong></td><td style="text-align:left"><strong>Hobby $0</strong>: 1회성 <strong>$100</strong> 크레딧 (20동시·1시간)<br/><strong>Pro $150/월</strong>: 기본료 (100동시·24시간)<br/>vCPU $0.000014/초 · RAM $0.0000045/GiB-초</td></tr><tr><td style="text-align:left"><strong>Modal Sandbox</strong></td><td style="text-align:left"><strong>gVisor</strong> 유저스페이스 커널<br/>서브초~초 단위 기동<br/><em>(메모리 스냅샷 3~10배↑)</em></td><td style="text-align:left"><strong>탄력 버스트 과금</strong><br/><code>max(request, actual)</code><br/>대기 시 0.125코어·128MB</td><td style="text-align:left"><strong>T4~H100·B300 GPU</strong><br/>초당 GPU 연동 최적화<br/>Python 네이티브 SDK</td><td style="text-align:left"><strong>Starter $0</strong>: 매월 <strong>$30</strong> 무료 크레딧 (250동시)<br/><strong>Team $250/월</strong>: 매월 $100 크레딧 (1만 동시)<br/>물리코어 $0.0000131/초 · RAM $0.00000222/GiB-초</td></tr><tr><td style="text-align:left"><strong>Daytona</strong></td><td style="text-align:left"><strong>Sysbox 컨테이너</strong> 기본<br/>(전용 Linux·Win·Mac VM)<br/><strong>90ms 미만</strong> 초고속 기동</td><td style="text-align:left">활성 실행 초당 과금<br/>유휴 자동 정지(Idle Stop)<br/>스냅샷·포크 지원</td><td style="text-align:left"><strong>RTX 4090·5090~B200</strong><br/>선점형(Preemptible) ~30%↓<br/>Python·TS·Go·Ruby·Java</td><td style="text-align:left"><strong>기본 $0/월</strong>: 가입 <strong>$200</strong> 무료 크레딧 (100동시)<br/>vCPU $0.0504/시간 · RAM $0.0162/GiB-시간<br/>디스크 $0.000108/GiB-시간 (5 GiB 무료)</td></tr><tr><td style="text-align:left"><strong>Cloudflare Sandbox</strong></td><td style="text-align:left"><strong>MicroVM · 리눅스 컨테이너</strong><br/>Durable Object 1:1 바인딩<br/>지연(Lazy) 초기화</td><td style="text-align:left"><strong>CPU는 Active만 과금</strong><br/>RAM·디스크는 점유 과금<br/><code>sleepAfter</code> 기본 <strong>10분</strong></td><td style="text-align:left">GPU 추론은 Workers AI 분리<br/>TypeScript(<code>@cloudflare/sandbox</code>)<br/>Workers·R2 네이티브</td><td style="text-align:left"><strong>Workers Paid $5/월</strong>: 375 vCPU분·25 GiB-h 포함<br/>초과 CPU $0.000020/vCPU-초 (10ms 단위)<br/>RAM $0.0000025/GiB-초 · 디스크 $0.00000007/GB-초</td></tr></tbody></table>
+<h3 id="1-e2b-firecracker-microvm-표준--pauseresume과-mcp-게이트웨이">1. E2B (Firecracker MicroVM 표준 · Pause/Resume과 MCP 게이트웨이)</h3>
+<p>코드 인터프리터와 자율 코딩 에이전트 레퍼런스에서 가장 널리 검증된 전용 샌드박스 클라우드입니다. <a href="/specnote/posts/2026-ai-agent-frameworks-comparison/">2026 AI 에이전트 프레임워크 비교</a>에서 다룬 LangGraph나 OpenAI Agents SDK 툴에 코드 두 줄로 바로 연결하기 쉽습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 세션마다 Firecracker MicroVM 독립 커널을 떼어 주어 커널 격리 수준이 높고, 실행 도중 <code>pause</code>를 걸면 디스크뿐 아니라 <strong>메모리 상태까지 그대로 동결</strong>한 채 컴퓨팅 과금을 0원으로 멈출 수 있습니다. 200개 이상의 도구를 연결하는 MCP 게이트웨이도 강점입니다.</li>
+<li><strong>비용 감각:</strong> Hobby 플랜은 월정액 없이 <strong>$100 일회성 크레딧</strong>(약 13.3만 원)으로 충분한 PoC가 가능하며, 2 vCPU · 4 GiB RAM 기준 시간당 단가는 약 $0.1656(약 221원)으로 합리적입니다.</li>
+<li><strong>주의할 제약:</strong> 상용 서비스로 넘어가 동시 실행 100개나 1시간 이상 세션을 쓰려면 <strong>월 $150(약 20만 원) Pro 기본료</strong>를 먼저 내야 하며, 이 $150에는 컴퓨팅 크레딧이 포함되지 않아 종량 요금이 그대로 합산됩니다. 또한 Hobby 플랜 최대 세션 시간이 1시간으로 묶여 있어 장기 실행 에이전트에는 맞지 않습니다.</li>
+</ul>
+<h3 id="2-modal-sandbox-탄력-버스트-과금--ai-추론과-gpu-통합">2. Modal Sandbox (탄력 버스트 과금 · AI 추론과 GPU 통합)</h3>
+<p>별도 샌드박스 전문 업체가 아니라 서버리스 Python·GPU 클라우드로 출발했기 때문에, <a href="/specnote/posts/2026-serverless-gpu-inference-comparison/">2026 서버리스 GPU·AI 추론 비교</a>처럼 에이전트 코드 실행과 자체 AI 모델 추론·데이터 전처리를 한 인프라에 묶을 때 강합니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> CPU·메모리를 미리 과하게 잡아 두지 않아도 작업 부하에 맞춰 자동으로 자원을 늘리는 <strong>탄력 버스트(<code>max(request, actual)</code>)</strong> 구조가 돋보입니다. 여기에 메모리 스냅샷을 켜면 PyTorch·Pandas처럼 무거운 라이브러리 초기화 시간을 3~10배 줄여 줍니다.</li>
+<li><strong>비용 감각:</strong> Starter 플랜이 월 고정비 $0에 <strong>매월 $30(약 4만 원)의 반복 무료 크레딧</strong>을 줍니다. 물리 1코어(2 vCPU) 초당 단가가 $0.0000131(시간당 약 $0.047), 메모리는 GiB당 $0.00000222/초(시간당 약 $0.008)로 4종 중 순수 연산 단가가 가장 낮은 편입니다.</li>
+<li><strong>주의할 제약:</strong> TypeScript·Go 백엔드 팀에게는 Python 중심 SDK가 낯설 수 있고, 생성 시 <code>cpu=2, memory=4096</code>처럼 높은 최소 예약치를 수동 지정해 버리면 유휴 대기 시간에도 예약치 전체 요금이 청구되므로 기본 탄력 모드를 유지해야 유리합니다.</li>
+</ul>
+
+<h3 id="3-daytona-90ms-미만-기동--0-기본료와-다국어gpu-개발-환경">3. Daytona (90ms 미만 기동 · $0 기본료와 다국어·GPU 개발 환경)</h3>
+<p>초기 오픈소스 개발환경 도구에서 AI 에이전트 전용 인프라로 진화한 플랫폼입니다. E2B와 2 vCPU · 4 GiB 시간당 단가($0.1656/시간)는 동일하지만, 고정 구독료를 없애고 초고속 기동과 다양한 OS·GPU 옵션을 결합했습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 사전 예열된 컨테이너 풀 덕분에 <strong>90ms 미만</strong>으로 샌드박스를 띄우고, Python·TypeScript는 물론 Go·Ruby·Java SDK와 내장 LSP(Language Server Protocol)까지 지원합니다. RTX 4090·5090부터 H100·H200·B200 GPU, Windows·macOS 런타임까지 한 API로 다룹니다.</li>
+<li><strong>비용 감각:</strong> 기본 요금제 월정액이 <strong>$0</strong>이고 가입 즉시 <strong>$200 무료 크레딧</strong>(약 26.7만 원)을 주어 초기 운영 부담이 작습니다. 테스트·배치성 작업에는 약 30% 저렴한 선점형(Preemptible) 연산도 선택할 수 있습니다.</li>
+<li><strong>주의할 제약:</strong> 기본 모드가 Sysbox 시스템 컨테이너여서 순수 MicroVM 대비 공격 표면 관리에 신경 써야 하며, 정지(Stopped) 상태로 장기 보관하는 영구 볼륨은 5 GiB 초과 시 시간당 GiB당 $0.000108의 디스크 비용이 계속 누적되므로 TTL 정리 규칙이 필요합니다.</li>
+</ul>
+<h3 id="4-cloudflare-sandbox-10ms-active-cpu-과금--workers-엣지-통합">4. Cloudflare Sandbox (10ms Active CPU 과금 · Workers 엣지 통합)</h3>
+<p>이미 Cloudflare Workers나 R2, Durable Objects로 AI 서비스 백엔드를 운영 중인 팀이라면 별도 외부 샌드박스 벤더 키를 발급받지 않고 TypeScript 코드 한 번으로 격리 환경을 붙일 수 있습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> Durable Object가 <code>sandboxId</code>를 1:1로 묶어 라우팅을 보장하고, <code>getSandbox()</code> 호출 시점에는 대기하다가 실제 <code>.exec()</code>가 불릴 때만 컨테이너를 띄우는 지연 초기화로 낭비를 막습니다. CPU 요금은 <strong>실제 사용한 10ms 단위 Active CPU</strong>에만 부과됩니다.</li>
+<li><strong>비용 감각:</strong> Workers Paid <strong>월 $5(약 6,700원)</strong> 기본 요금에 매월 375 vCPU-분(22,500 vCPU-초), 25 GiB-시간 메모리, 200 GB-시간 디스크가 기본 포함됩니다. 소규모 서비스나 간헐적 코드 검증 툴은 추가 과금 없이 월 $5 안에서 소화하기 쉽습니다.</li>
+<li><strong>주의할 제약:</strong> CPU는 활성 사용분만 내지만 <strong>메모리($0.0000025/GiB-초)와 디스크는 컨테이너가 깨어 있는 동안 할당된 인스턴스 사양 전체(<code>standard-1</code> 4 GiB ~ <code>standard-4</code> 12 GiB)로 과금</strong>됩니다. 게다가 <code>sleepAfter</code> 기본값이 10분이라 짧은 작업을 마친 뒤 컨테이너를 명시적으로 잠재우거나 끄지 않으면 10분 내내 메모리 요금이 샙니다.</li>
+</ul>
+<h2 id="3-서비스-유형-5가지별-맞춤-추천과-비추천-기준">3. 서비스 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>샌드박스 플랫폼은 <strong>“주력 백엔드 언어”</strong>와 <strong>“세션 중간에 메모리를 동결해 재개해야 하는가”</strong> 두 기준으로 선택이 갈립니다.</p>
+<ol>
+<li><strong>대기 시간이 긴 대화형 코딩·분석 에이전트(Pause/Resume 필수) → E2B (Hobby PoC → Pro)</strong>
+사용자가 다음 지시를 내릴 때까지 30분~수 시간 동안 열린 터미널·파일·메모리 상태를 보존하면서 유휴 요금을 0원으로 끊어야 한다면 Firecracker Pause/Resume이 완성된 E2B가 가장 안정적입니다.</li>
+<li><strong>Python AI 백엔드 + 대용량 패키지·GPU 연산 통합 → Modal Sandbox (Starter $0)</strong>
+매월 $30 무료 크레딧과 탄력 버스트(<code>0.125코어</code> 대기), 메모리 스냅샷이 맞물려 소규모~중규모 Python 에이전트 팀이 인프라 비용을 0원대에 가깝게 유지하기 좋습니다.</li>
+<li><strong>고정 구독료 없이 빠른 다국어 SDK·GPU·IDE급 작업공간 필요 → Daytona (Pay-as-you-go)</strong>
+월 $150 고정비가 부담스러운 초기 스타트업이나, Go·Java·TS 백엔드에서 90ms 미만으로 가벼운 리눅스·GPU 개발 환경을 띄워 <a href="/specnote/posts/2026-ai-coding-cli-agents-comparison/">2026 AI 코딩 CLI 비교</a> 워크플로우를 자동화할 때 유리합니다.</li>
+<li><strong>Cloudflare Workers 기반 풀스택 TypeScript 앱 · MCP 도구 호스팅 → Cloudflare Sandbox</strong>
+<a href="/specnote/posts/2026-mcp-server-beginner-guide/">2026 MCP 입문 가이드</a>처럼 가벼운 MCP 서버나 사용자별 단발 코드 실행기를 엣지 Worker 내부에서 월 $5 기본료로 묶어 운영할 때 인프라 복잡도가 가장 낮습니다.</li>
+<li><strong>완전 사내 폐쇄망 · 금융권 자체 VPC 격리 필수 → Daytona 자체 호스팅 또는 Firecracker/Kata 직접 구축</strong>
+외부 클라우드로 소스 코드와 사내 데이터가 한 바이트도 나가면 안 되는 보안 환경이라면 관리형 SaaS 대신 자체 호스팅 옵션이나 사내 Kubernetes 위 Kata Containers 구성을 선택해야 합니다.</li>
+</ol>
+<h3 id="이럴-땐-전용-ai-샌드박스를-쓰지-마세요">이럴 땐 전용 AI 샌드박스를 쓰지 마세요</h3>
+<ul>
+<li><strong>단순 JSON 파싱 · 정규식 · 사칙연산 수준의 결정론적 로직:</strong> LLM이 Python 코드를 짜서 샌드박스에 넘기는 대신 애플리케이션 내부의 안전한 네이티브 함수(Tool)로 구현하면 콜드 스타트 지연과 샌드박스 비용이 모두 사라집니다.</li>
+<li><strong>신뢰할 수 있는 사내 배치 스크립트 실행:</strong> 외부 사용자나 LLM이 임의의 코드를 생성하지 않고 개발자가 미리 검수·배포한 고정 스크립트만 돌린다면, 일반 서버리스 함수(Cloud Run·Lambda)나 워커 큐로 충분합니다.</li>
+<li><strong>단기 HTML·CSS 정적 프리뷰 렌더링:</strong> 서버 사이드 코드 실행이 필요 없는 프론트엔드 미리보기는 브라우저 내 WebAssembly(Pyodide)나 클라이언트 샌드박스 <code>iframe</code>으로 처리하는 편이 무료이면서 응답도 즉각적입니다.</li>
+</ul>
+<h2 id="4-월-5만-건-실비용-계산과-유휴-요금-폭주-방지-세팅">4. 월 5만 건 실비용 계산과 유휴 요금 폭주 방지 세팅</h2>
+<h3 id="월-5만-건-코드-실행-에이전트-실행-시-월간-실비용-비교">월 5만 건 코드 실행 에이전트 실행 시 월간 실비용 비교</h3>
+<p>동일한 상용 코딩 에이전트 워크로드에 대해 <strong>2026년 12월 31일 환율(1,334.80원/달러)</strong> 기준으로 월간 인프라 청구액을 계산했습니다. 조건은 <strong>월 50,000건 세션, 표준 2 vCPU · 4 GiB RAM 급 기준, 건당 실제 코드 실행 6초(월 300,000초) + LLM 응답 대기 유휴 24초(월 1,200,000초) = 총 30초 세션(월 1,500,000초)</strong>입니다.</p>
+<table><thead><tr><th style="text-align:left">플랫폼 (적용 요금제)</th><th style="text-align:left">30초 내내 유지 시 월 비용</th><th style="text-align:left">실행 6초 후 종료·절전 시 월 비용</th><th style="text-align:left">무료 크레딧 · 핵심 과금 함정</th></tr></thead><tbody><tr><td style="text-align:left"><strong>E2B</strong><br/>(Pro · 2 vCPU · 4 GiB)</td><td style="text-align:left">Pro $150 + 150만초($69.00)<br/><strong>약 $219.00/월</strong> (약 29.2만 원)</td><td style="text-align:left">Pro $150 + 30만초($13.80)<br/><strong>약 $163.80/월</strong> (약 21.9만 원)</td><td style="text-align:left">Hobby는 1회성 <strong>$100 크레딧</strong><br/>Pro <strong>$150 기본료</strong>는 크레딧 미포함</td></tr><tr><td style="text-align:left"><strong>Modal Sandbox</strong><br/>(Starter · 1코어(2vCPU)·4 GiB)</td><td style="text-align:left">활성 $6.59 + 대기 $2.30 = $8.89<br/>월 $30 크레딧 차감 후 <strong>$0/월</strong></td><td style="text-align:left">활성 $6.59만 발생<br/>월 $30 크레딧 차감 후 <strong>$0/월</strong></td><td style="text-align:left"><strong>매월 $30 무료 크레딧</strong> 제공<br/>수동 고정 예약 시 $32.97로 상승</td></tr><tr><td style="text-align:left"><strong>Daytona</strong><br/>(Pay-as-you-go · 2 vCPU·4 GiB)</td><td style="text-align:left">150만초 × $0.000046/초<br/><strong>약 $69.00/월</strong> (약 9.2만 원)</td><td style="text-align:left">30만초 × $0.000046/초<br/><strong>약 $13.80/월</strong> (약 1.8만 원)</td><td style="text-align:left">가입 <strong>$200 무료 크레딧</strong><br/>정지 볼륨 5 GiB 초과 시 디스크 누적</td></tr><tr><td style="text-align:left"><strong>Cloudflare Sandbox</strong><br/>(Workers Paid · <code>standard-3</code> 2vCPU·8GiB)</td><td style="text-align:left">CPU $11.55 + RAM $29.78 + 디스크 $1.63 + $5 ≈ <strong>$47.96/월</strong> (약 6.4만 원)</td><td style="text-align:left">6초 직후 종료 시 RAM·디스크 80%↓<br/><strong>약 $22.84/월</strong> (약 3.0만 원)</td><td style="text-align:left"><code>standard-3</code>는 8 GiB RAM 할당<br/><code>sleepAfter</code> 10분 방치 시 <strong>메모리 과금 폭증</strong></td></tr></tbody></table>
+<p><em>(※ Cloudflare Sandbox의 경우 2 vCPU가 필요한 사양인 <code>standard-3</code>(2 vCPU·8 GiB) 기준으로 산정했으며, 0.5 vCPU·4 GiB인 <code>standard-1</code>을 쓰고 6초 직후 <code>destroy()</code> 하면 월 $15 이하까지 내려갑니다.)</em></p>
+<p>표에서 드러나듯 <strong>단기 실행·대기 반복 워크로드에서는 매월 $30 크레딧과 탄력 버스트가 작동하는 Modal($0/월)과 고정비가 없는 Daytona($13.8~$69/월)</strong>가 초기 비용 압박이 가장 적습니다. 반면 멀티 테넌트 격리와 메모리 동결·MCP 연결이 최우선인 대규모 상용 에이전트에서는 E2B Pro($163.8~$219/월)가 예측 가능한 운영 경계를 제공합니다.</p>
+<h3 id="유휴-요금-누수와-상태-유실을-막는-before--after-실전-세팅">유휴 요금 누수와 상태 유실을 막는 Before / After 실전 세팅</h3>
+<p>실무에서 가장 흔한 실수는 샌드박스를 열어 두고 <code>kill()</code>이나 <code>sleepAfter</code> 단축 없이 기본 타임아웃(5~10분)으로 방치해 대기 시간 비용을 10배씩 태우거나, Cloudflare 절전 후 파일이 날아간 줄 모르고 다음 턴을 이어가는 장애입니다. 아래처럼 <strong>짧은 유휴 타임아웃 + 실행 직후 즉시 정리 또는 상태 동결</strong>을 코드에 박아 두어야 안전합니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#8B949E">// [Before — 위험한 구성: 기본 10분 대기 방치 + 절전 시 작업 파일 증발]</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> { getSandbox } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> &quot;@cloudflare/sandbox&quot;</span><span style="color:#E6EDF3">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> runUntrustedCode</span><span style="color:#E6EDF3">(</span><span style="color:#FFA657">env</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Env</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">sessionId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">code</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">) {</span></span>
+<span class="line"><span style="color:#8B949E">  // sleepAfter 기본값(10m) 동안 8 GiB 컨테이너 메모리가 계속 과금됨</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> sandbox</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> getSandbox</span><span style="color:#E6EDF3">(env.Sandbox, sessionId);</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> res</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> sandbox.</span><span style="color:#D2A8FF">exec</span><span style="color:#E6EDF3">(</span><span style="color:#A5D6FF">`python3 -c ${</span><span style="color:#79C0FF">JSON</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">stringify</span><span style="color:#A5D6FF">(</span><span style="color:#E6EDF3">code</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#E6EDF3">);</span></span>
+<span class="line"><span style="color:#FF7B72">  return</span><span style="color:#E6EDF3"> res.stdout; </span><span style="color:#8B949E">// 10분 뒤 자동 절전되면 /workspace 파일 모두 소실</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E">// [After — Cloudflare: 짧은 sleepAfter + 스냅샷 보존 / E2B: 즉시 pause 또는 kill]</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> { getSandbox } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> &quot;@cloudflare/sandbox&quot;</span><span style="color:#E6EDF3">;</span></span>
+<span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> { Sandbox } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> &quot;e2b&quot;</span><span style="color:#E6EDF3">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E">// 1) Cloudflare Sandbox: 2분 내 유휴 절전 + 필요 시 R2/스냅샷으로 상태 보존</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> runSafeEdgeCode</span><span style="color:#E6EDF3">(</span><span style="color:#FFA657">env</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Env</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">sessionId</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">code</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> sandbox</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> getSandbox</span><span style="color:#E6EDF3">(env.Sandbox, sessionId, {</span></span>
+<span class="line"><span style="color:#E6EDF3">    sleepAfter: </span><span style="color:#A5D6FF">&quot;2m&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#8B949E">// 10분 대기 낭비 차단</span></span>
+<span class="line"><span style="color:#E6EDF3">  });</span></span>
+<span class="line"><span style="color:#FF7B72">  try</span><span style="color:#E6EDF3"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    const</span><span style="color:#79C0FF"> res</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> sandbox.</span><span style="color:#D2A8FF">exec</span><span style="color:#E6EDF3">(</span><span style="color:#A5D6FF">`python3 -c ${</span><span style="color:#79C0FF">JSON</span><span style="color:#A5D6FF">.</span><span style="color:#D2A8FF">stringify</span><span style="color:#A5D6FF">(</span><span style="color:#E6EDF3">code</span><span style="color:#A5D6FF">)</span><span style="color:#A5D6FF">}`</span><span style="color:#E6EDF3">, {</span></span>
+<span class="line"><span style="color:#E6EDF3">      timeout: </span><span style="color:#79C0FF">15000</span><span style="color:#E6EDF3">, </span><span style="color:#8B949E">// 무한 루프 15초 강제 차단</span></span>
+<span class="line"><span style="color:#E6EDF3">    });</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#E6EDF3"> { ok: res.exitCode </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> 0</span><span style="color:#E6EDF3">, stdout: res.stdout, stderr: res.stderr };</span></span>
+<span class="line"><span style="color:#E6EDF3">  } </span><span style="color:#FF7B72">finally</span><span style="color:#E6EDF3"> {</span></span>
+<span class="line"><span style="color:#8B949E">    // 단발성 코드 검증이면 즉시 destroy() 호출로 RAM·디스크 과금 중단</span></span>
+<span class="line"><span style="color:#FF7B72">    await</span><span style="color:#E6EDF3"> sandbox.</span><span style="color:#D2A8FF">destroy</span><span style="color:#E6EDF3">();</span></span>
+<span class="line"><span style="color:#E6EDF3">  }</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E">// 2) E2B Sandbox: 대화형 세션은 pause()로 메모리 보존 + 과금 0원 전환</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> async</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> runE2BSession</span><span style="color:#E6EDF3">(</span><span style="color:#FFA657">code</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">existingId</span><span style="color:#FF7B72">?:</span><span style="color:#79C0FF"> string</span><span style="color:#E6EDF3">) {</span></span>
+<span class="line"><span style="color:#FF7B72">  const</span><span style="color:#79C0FF"> sbx</span><span style="color:#FF7B72"> =</span><span style="color:#E6EDF3"> existingId</span></span>
+<span class="line"><span style="color:#FF7B72">    ?</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> Sandbox.</span><span style="color:#D2A8FF">connect</span><span style="color:#E6EDF3">(existingId)</span></span>
+<span class="line"><span style="color:#FF7B72">    :</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> Sandbox.</span><span style="color:#D2A8FF">create</span><span style="color:#E6EDF3">({ timeoutMs: </span><span style="color:#79C0FF">180_000</span><span style="color:#E6EDF3"> });</span></span>
+<span class="line"><span style="color:#FF7B72">  try</span><span style="color:#E6EDF3"> {</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> sbx.</span><span style="color:#D2A8FF">runCode</span><span style="color:#E6EDF3">(code);</span></span>
+<span class="line"><span style="color:#E6EDF3">  } </span><span style="color:#FF7B72">finally</span><span style="color:#E6EDF3"> {</span></span>
+<span class="line"><span style="color:#8B949E">    // 다음 사용자 턴까지 메모리·파일은 유지하되 vCPU/RAM 초당 과금은 정지</span></span>
+<span class="line"><span style="color:#FF7B72">    await</span><span style="color:#E6EDF3"> sbx.</span><span style="color:#D2A8FF">betaPause</span><span style="color:#E6EDF3">();</span></span>
+<span class="line"><span style="color:#E6EDF3">  }</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span></code></pre>
+<p>프로덕션 파이프라인에서는 위 코드와 함께 <strong>네트워크 아웃바운드 화이트리스트(내부 메타데이터 IP <code>169.254.169.254</code> 차단)</strong>와 <strong>세션당 최대 실행 시간(<code>timeout</code>) 상한</strong>을 반드시 강제해야 SSRF 공격과 무한 <code>while</code> 루프로 인한 월말 청구서 폭탄을 동시에 막을 수 있습니다.</p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://e2b.dev/pricing" target="_blank" rel="noopener noreferrer">E2B 공식 가격표 및 Hobby·Pro·Enterprise 한도 문서 (e2b.dev/pricing)</a></li>
+<li><a href="https://e2b.dev/docs" target="_blank" rel="noopener noreferrer">E2B 공식 샌드박스 라이프사이클 및 MCP 문서 (e2b.dev/docs)</a></li>
+<li><a href="https://modal.com/pricing" target="_blank" rel="noopener noreferrer">Modal 공식 가격표 및 Starter·Team 컴퓨팅 단가 (modal.com/pricing)</a></li>
+<li><a href="https://modal.com/docs/guide/sandbox" target="_blank" rel="noopener noreferrer">Modal 공식 Sandboxes 아키텍처 및 탄력 리소스 가이드 (modal.com/docs/guide/sandbox)</a></li>
+<li><a href="https://www.daytona.io/pricing" target="_blank" rel="noopener noreferrer">Daytona 공식 가격 정책 및 초당 과금 안내 (daytona.io/pricing)</a></li>
+<li><a href="https://www.daytona.io/docs" target="_blank" rel="noopener noreferrer">Daytona 공식 샌드박스 문서 및 라이프사이클 가이드 (daytona.io/docs)</a></li>
+<li><a href="https://developers.cloudflare.com/sandbox/" target="_blank" rel="noopener noreferrer">Cloudflare Sandbox SDK 공식 문서 및 sleepAfter 가이드 (developers.cloudflare.com/sandbox)</a></li>
+<li><a href="https://developers.cloudflare.com/containers/pricing/" target="_blank" rel="noopener noreferrer">Cloudflare Containers 공식 요금 및 인스턴스 사양 (developers.cloudflare.com/containers/pricing)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. E2B Pro(월 $150)를 구독하면 매월 사용할 수 있는 컴퓨팅 크레딧이 기본 포함되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, E2B Pro 플랜의 월 $150는 동시 실행 한도(100개)와 최대 24시간 세션 유지를 여는 플랫폼 기본료이며, 실제 vCPU와 RAM 사용량은 별도로 초당 종량 과금됩니다. 무료 컴퓨팅 크레딧은 Hobby 플랜 가입 시 1회성으로 지급되는 $100까지만 제공됩니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Cloudflare Sandbox가 sleepAfter 유휴 타임아웃으로 절전 상태에 들어가도 /workspace 안의 작업 파일은 유지되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, sleepAfter(기본 10분)로 컨테이너가 절전되면 실행 중인 프로세스 및 메모리와 함께 임시 파일시스템 상태가 초기화됩니다. 작업 결과물이나 Git 리포지토리를 다음 호출까지 유지하려면 snapshotContainer()로 스냅샷을 저장하거나 R2·외부 스토리지로 백업해야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Modal Sandbox를 생성할 때 CPU와 메모리를 크게 예약해 두어도 에이전트가 쉬는 동안에는 최소 비용만 청구되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, Modal Sandbox는 예약한 요청치(request)와 실제 사용량(actual) 중 큰 값을 초 단위로 과금합니다. 별도 cpu와 memory를 고정 예약하지 않으면 0.125코어·128 MiB 기본선에서 대기해 유휴 비용이 매우 낮지만, 처음부터 4코어·8 GiB를 명시 예약하면 쉬는 동안에도 예약치 전체 요금이 청구됩니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%83%8C%EB%93%9C%EB%B0%95%EC%8A%A4/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI샌드박스</a><a href="/specnote/tags/E2B/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#E2B</a><a href="/specnote/tags/Modal/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Modal</a><a href="/specnote/tags/Daytona/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#Daytona</a><a href="/specnote/tags/CloudflareSandbox/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#CloudflareSandbox</a><a href="/specnote/tags/MicroVM/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#MicroVM</a><a href="/specnote/tags/%EC%BD%94%EB%93%9C%EC%8B%A4%ED%96%89%EA%B2%A9%EB%A6%AC/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#코드실행격리</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-왜-일반-docker-대신-전용-ai-샌드박스를-쓸까" data-toc-link="1-원리부터-짚기-왜-일반-docker-대신-전용-ai-샌드박스를-쓸까" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 왜 일반 Docker 대신 전용 AI 샌드박스를 쓸까</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-에이전트-샌드박스-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-에이전트-샌드박스-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 에이전트 샌드박스 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-e2b-firecracker-microvm-표준--pauseresume과-mcp-게이트웨이" data-toc-link="1-e2b-firecracker-microvm-표준--pauseresume과-mcp-게이트웨이" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. E2B (Firecracker MicroVM 표준 · Pause/Resume과 MCP 게이트웨이)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-modal-sandbox-탄력-버스트-과금--ai-추론과-gpu-통합" data-toc-link="2-modal-sandbox-탄력-버스트-과금--ai-추론과-gpu-통합" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. Modal Sandbox (탄력 버스트 과금 · AI 추론과 GPU 통합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-daytona-90ms-미만-기동--0-기본료와-다국어gpu-개발-환경" data-toc-link="3-daytona-90ms-미만-기동--0-기본료와-다국어gpu-개발-환경" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. Daytona (90ms 미만 기동 · $0 기본료와 다국어·GPU 개발 환경)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-cloudflare-sandbox-10ms-active-cpu-과금--workers-엣지-통합" data-toc-link="4-cloudflare-sandbox-10ms-active-cpu-과금--workers-엣지-통합" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Cloudflare Sandbox (10ms Active CPU 과금 · Workers 엣지 통합)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-전용-ai-샌드박스를-쓰지-마세요" data-toc-link="이럴-땐-전용-ai-샌드박스를-쓰지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 전용 AI 샌드박스를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-5만-건-실비용-계산과-유휴-요금-폭주-방지-세팅" data-toc-link="4-월-5만-건-실비용-계산과-유휴-요금-폭주-방지-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월 5만 건 실비용 계산과 유휴 요금 폭주 방지 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월-5만-건-코드-실행-에이전트-실행-시-월간-실비용-비교" data-toc-link="월-5만-건-코드-실행-에이전트-실행-시-월간-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월 5만 건 코드 실행 에이전트 실행 시 월간 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#유휴-요금-누수와-상태-유실을-막는-before--after-실전-세팅" data-toc-link="유휴-요금-누수와-상태-유실을-막는-before--after-실전-세팅" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">유휴 요금 누수와 상태 유실을 막는 Before / After 실전 세팅</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-serverless-gpu-inference-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-serverless-gpu-inference-comparison.svg" alt="2026년 12월 RunPod Serverless, Modal, Together AI, Fireworks AI 요금·콜드 스타트·추론 속도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">20분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-serverless-gpu-inference-comparison/">2026 서버리스 GPU·AI 추론 비교: RunPod·Modal·Together·Fireworks</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 RunPod Serverless, Modal, Together AI, Fireworks AI의 H100·B200 초당 요금, 오픈모델 토큰 단가, 콜드 스타트, 무료 한도와 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-27T00:00:00.000Z">2026년 12월 27일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#서버리스GPU</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI추론</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-memory-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-memory-comparison.svg" alt="2026년 12월 Mem0, Zep, Letta, Supermemory 아키텍처·요금제·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-memory-comparison/">2026 AI 에이전트 메모리 비교: Mem0·Zep·Letta·Supermemory</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Mem0, Zep(Graphiti), Letta, Supermemory의 메모리 아키텍처·BYOK·MCP 지원, 클라우드 요금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-30T00:00:00.000Z">2026년 12월 30일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI메모리</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Mem0</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-frameworks-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg" alt="2026년 12월 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0 아키텍처·과금·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-frameworks-comparison/">2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-29T00:00:00.000Z">2026년 12월 29일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI에이전트</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#LangGraph</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>

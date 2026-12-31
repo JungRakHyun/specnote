@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/specnote/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/specnote/icons/apple-touch-icon.png"><link rel="manifest" href="/specnote/manifest.webmanifest"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="스펙노트"><link rel="canonical" href="https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-frameworks-comparison/"><link rel="alternate" type="application/rss+xml" title="스펙노트 RSS" href="/specnote/rss.xml"><!-- Primary Meta Tags --><title>2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK | 스펙노트 (SpecNote)</title><meta name="description" content="2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다."><meta name="author" content="스펙노트 편집부"><!-- Search Engine Verification (구글/네이버/빙) --><meta name="google-site-verification" content="1r9axE2uczIThCoMnFY-eTh9NsP47UbpI9I2zwNq1SE"><!-- Open Graph / Naver / KakaoTalk / Facebook --><meta property="og:type" content="article"><meta property="og:site_name" content="스펙노트 (SpecNote)"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK | 스펙노트 (SpecNote)"><meta property="og:description" content="2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다."><meta property="og:url" content="https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-frameworks-comparison/"><meta property="og:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg"><meta property="article:published_time" content="2026-12-29T00:00:00.000Z"><meta property="article:modified_time" content="2026-12-29T00:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK | 스펙노트 (SpecNote)"><meta name="twitter:description" content="2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다."><meta name="twitter:image" content="https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg"><!-- Pretendard Korean Editorial Font --><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- Light-First Editorial Theme (사용자가 다크 모드를 직접 선택한 경우에만 적용) --><script>
+      (() => {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script><!-- Google AdSense (clientId 설정 시 자동 활성화) --><!-- Google Analytics 4 --><!-- JSON-LD Structured Data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"스펙노트 (SpecNote)","url":"https://jungrakhyun.github.io/specnote/","description":"최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.","inLanguage":"ko-KR"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK","description":"2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다.","image":["https://jungrakhyun.github.io/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg"],"datePublished":"2026-12-29T00:00:00.000Z","dateModified":"2026-12-29T00:00:00.000Z","inLanguage":"ko-KR","author":{"@type":"Person","name":"스펙노트 편집부"},"publisher":{"@type":"Organization","name":"SpecNote","url":"https://jungrakhyun.github.io/specnote/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-frameworks-comparison/"},"keywords":"AI에이전트, LangGraph, CrewAI, OpenAIAgentsSDK, GoogleADK, MCP, A2A"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://jungrakhyun.github.io/specnote/"},{"@type":"ListItem","position":2,"name":"AI 코딩·개발","item":"https://jungrakhyun.github.io/specnote/category/dev-coding/"},{"@type":"ListItem","position":3,"name":"2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK","item":"https://jungrakhyun.github.io/specnote/posts/2026-ai-agent-frameworks-comparison/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenAI Agents SDK로 Anthropic Claude나 Google Gemini 모델도 함께 호출할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, 가능합니다. OpenAI Agents SDK는 MIT 오픈소스로 공개된 모델 독립적 런타임이며 LiteLLM 연동이나 커스텀 모델 프로바이더 어댑터를 통해 100개 이상의 외부 LLM을 연결할 수 있습니다. 다만 Responses API 전용 서버 호스팅 도구와 자동 컨텍스트 압축 같은 일부 네이티브 기능은 OpenAI 모델에서 가장 매끄럽게 동작합니다."}},{"@type":"Question","name":"CrewAI AMP 무료 Basic 플랜만으로 소규모 팀의 사내 자동화 에이전트를 상시 운영할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 상용 팀 운영에는 부족합니다. CrewAI AMP Basic 플랜($0)은 시각적 스튜디오와 MCP 내보내기 기능을 제공하지만 월간 워크플로우 실행 횟수가 50회로 제한되며, 기존 $25 셀프서브 유료 플랜이 정리되면서 상용 확장은 Enterprise 맞춤 계약이나 오픈소스 코어 자체 호스팅(Docker·Kubernetes)으로 풀어야 합니다."}},{"@type":"Question","name":"Vertex AI Agent Engine에 Google ADK 에이전트를 올리면 대화 턴 사이의 대기 시간도 요금이 청구되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 대화 턴 사이의 유휴 대기 시간은 과금에서 제외됩니다. Vertex AI Agent Engine은 에이전트가 실제로 도구 호출과 추론을 실행하는 활성 시간만 초 단위로 계산해 vCPU 시간당 $0.085, 메모리 GiB당 $0.009를 부과하며, 세션과 Memory Bank 장기 저장소 비용($0.30/GiB-월 수준)만 별도 합산됩니다."}}]}</script><link rel="stylesheet" href="/specnote/_astro/BaseLayout.B9Em7ovZ.css"></head><body class="min-h-screen flex flex-col"><header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"><!-- Editorial Masthead Brand --><a href="/specnote/" class="flex items-center gap-2.5 group shrink-0"><svg class="h-8 w-8 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div class="flex items-baseline gap-1.5"><span class="text-xl font-black tracking-tight text-slate-950 dark:text-white">스펙노트</span><span class="hidden sm:inline text-xs font-bold tracking-wider uppercase text-blue-700 dark:text-blue-400">SpecNote</span></div></a><!-- Desktop Editorial Nav --><nav aria-label="카테고리 메뉴" class="hidden md:flex h-full items-center gap-1"><a href="/specnote/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">전체</a><a href="/specnote/category/ai-tools/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">IT 기기·스펙</a><a href="/specnote/category/automation/" class="relative flex h-full items-center px-3 text-sm font-semibold transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">업무 자동화</a><a href="/specnote/apps/" class="relative flex h-full items-center gap-1.5 px-3 text-sm font-bold transition-colors text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>추천 앱</a></nav><!-- Actions --><div class="flex items-center gap-2"><button type="button" id="open-search-btn" aria-label="글 검색 열기" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><span class="hidden sm:inline text-xs font-medium">리포트 검색</span><kbd class="hidden lg:inline-block rounded bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700">/</kbd></button><button type="button" id="pwa-install-btn" aria-label="SpecNote 앱 설치" title="모바일·PC에 앱으로 설치" class="hidden items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/70 px-3 py-1.5 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"><svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"></path><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"></path></svg><span>앱 설치</span></button><button type="button" id="theme-toggle-btn" aria-label="다크 모드 전환" title="라이트/다크 테마 전환" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><svg class="h-4 w-4 hidden dark:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z"></path></svg><svg class="h-4 w-4 block dark:hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z" clip-rule="evenodd"></path></svg></button></div></div><!-- Mobile Category Bar --><nav aria-label="모바일 카테고리 메뉴" class="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 px-4 py-2"><a href="/specnote/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">전체</a><a href="/specnote/category/ai-tools/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 툴 비교</a><a href="/specnote/category/dev-coding/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">AI 코딩·개발</a><a href="/specnote/category/tech-gear/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">IT 기기·스펙</a><a href="/specnote/category/automation/" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">업무 자동화</a><a href="/specnote/apps/" class="shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-colors bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">추천 앱</a></nav></header><main class="flex-1"><div id="reading-progress" aria-hidden="true"></div><div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12"><!-- Breadcrumbs --><nav aria-label="브레드크럼" class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><a href="/specnote/" class="hover:text-blue-600 dark:hover:text-blue-400">홈</a><span>/</span><a href="/specnote/category/dev-coding/" class="hover:text-blue-600 dark:hover:text-blue-400">AI 코딩·개발</a><span>/</span><span class="text-slate-700 dark:text-slate-300 truncate max-w-xs sm:max-w-md">2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK</span></nav><div class="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start"><!-- Main Article Column (DOM 순서 우선 → 모바일/SEO 최적화, 데스크톱은 우측 배치) --><article class="min-w-0 lg:order-2 max-w-[740px] w-full"><!-- Header --><header class="mb-8"><div class="flex flex-wrap items-center gap-2 text-xs font-semibold"><a href="/specnote/category/dev-coding/" class="rounded-full bg-blue-50 dark:bg-blue-950/70 px-3 py-1 text-blue-700 dark:text-blue-300">AI 코딩·개발</a><span class="text-slate-400">·</span><time datetime="2026-12-29T00:00:00.000Z" class="text-slate-500 dark:text-slate-400 font-normal">2026년 12월 29일</time><span class="text-slate-400">·</span><span class="text-emerald-600 dark:text-emerald-400 font-medium">업데이트 2026년 12월 29일</span><span class="text-slate-400">·</span><span class="text-slate-500 dark:text-slate-400 font-normal">약 18분 읽기</span></div><h1 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">2026 AI 에이전트 프레임워크 비교: LangGraph·CrewAI·OpenAI·ADK</h1><p class="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">2026년 12월 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0의 상태 관리·MCP·A2A 지원, 클라우드 배포 과금과 월간 실비용을 비교했습니다.</p></header><!-- Cover Image --><figure class="mb-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 shadow-sm"><img src="/specnote/images/covers/2026-ai-agent-frameworks-comparison.svg" alt="2026년 12월 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK 2.0 아키텍처·과금·한도 비교 커버" loading="eager" decoding="async" class="aspect-[16/9] w-full object-cover"></figure><!-- FTC / 공정위 제휴 고지 (affiliateType이 none이 아닐 때 자동 표시) --><!-- TL;DR 핵심 3줄 요약 카드 --><section class="mb-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/40 dark:to-indigo-950/20 p-5 sm:p-6"><h2 class="text-sm font-extrabold tracking-tight text-blue-800 dark:text-blue-300 flex items-center gap-2"><span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white">✓</span>30초 핵심 요약</h2><ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>네 프레임워크 모두 오픈소스 코어(MIT·Apache 2.0)는 $0이지만, 관리형 클라우드로 올리면 CrewAI AMP는 Basic 월 50회 실행 제한 뒤 맞춤 견적으로 넘어가고, LangSmith Deployment는 좌석당 월 $39 + LSU 종량 과금이 붙습니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>복잡한 상태 분기와 중단 후 재개(Checkpointing)는 LangGraph(v1.x), 역할 분담 멀티 에이전트 프로토타입은 CrewAI(v1.x), 초경량 핸드오프와 샌드박스 격리는 OpenAI Agents SDK, Go·Java·TS 다국어 백엔드와 A2A 연동은 Google ADK 2.0이 유리합니다.</span></li><li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400"></span><span>동일한 월 5만 건 멀티스텝 에이전트 트래픽도 자체 Cloud Run·VPS 호스팅($15~$35/월)과 관리형 Agent Runtime의 인프라 비용 차이가 크지만, 실제 청구서 비중의 80% 이상은 에이전트 루프가 태우는 LLM 토큰 배수에서 발생합니다.</span></li></ul></section><!-- 모바일 전용 접이식 목차 --><details id="mobile-toc" class="lg:hidden mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-5 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><summary class="flex cursor-pointer items-center justify-between text-xs font-extrabold tracking-wider uppercase text-slate-900 dark:text-white list-none"><span>목차 바로가기</span><span class="text-slate-400">▾</span></summary><ul class="mt-3 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-왜-프레임워크마다-아키텍처와-비용이-갈릴까" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">1. 원리부터 짚기: 왜 프레임워크마다 아키텍처와 비용이 갈릴까</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-에이전트-프레임워크-4종-정밀-비교" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">2. 2026년 12월 AI 에이전트 프레임워크 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#1-langgraph-정밀-상태-그래프--내구성-실행-표준" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">1. LangGraph (정밀 상태 그래프 · 내구성 실행 표준)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#2-crewai-역할-분담-프로토타입--crew--flow-결합" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">2. CrewAI (역할 분담 프로토타입 · Crew + Flow 결합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#3-openai-agents-sdk-초경량-핸드오프--샌드박스--보이스-통합" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">3. OpenAI Agents SDK (초경량 핸드오프 · 샌드박스 · 보이스 통합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#4-google-adk-20-다국어-엔터프라이즈--a2a-표준--유휴-비과금" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">4. Google ADK 2.0 (다국어 엔터프라이즈 · A2A 표준 · 유휴 비과금)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#이럴-땐-에이전트-프레임워크를-쓰지-마세요" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">이럴 땐 에이전트 프레임워크를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-5만-건-실비용-계산과-무한-루프-방지-실전-세팅" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">4. 월 5만 건 실비용 계산과 무한 루프 방지 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#월-5만-건-멀티스텝-에이전트-실행-시-월간-인프라-실비용-비교" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">월 5만 건 멀티스텝 에이전트 실행 시 월간 인프라 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800 pl-3"><a href="#무한-루프와-상태-유실을-막는-before--after-실전-세팅" data-mobile-toc-link class="block py-1 text-[13px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 leading-snug">무한 루프와 상태 유실을 막는 Before / After 실전 세팅</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-mobile-toc-link class="block py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 leading-snug">참고 출처</a></li></ul></details><!-- AdSense: Post Top --><!-- Article Body --><div class="prose-tech"><p>AI 에이전트 프레임워크는 모두 오픈소스 무료 라이선스이지만, 상태 저장 없이 <code>while</code> 루프만 돌리다 프로덕션에서 무한 재시도로 토큰 예산을 하루 만에 태우거나, 관리형 클라우드 과금 한도에 막혀 아키텍처를 통째로 뜯어고치는 팀이 적지 않습니다. 특히 2026년 들어 각 진영이 자체 클라우드 런타임(LangSmith Deployment, CrewAI AMP, Agents API, Vertex AI Agent Engine)과 MCP·A2A 프로토콜을 전면 개편하면서 프레임워크 선택이 곧 운영 인프라 비용과 직결되기 시작했습니다.</p>
+<p>이 글에서는 <strong>2026년 12월 29일 기준 LangGraph, CrewAI, OpenAI Agents SDK, Google ADK(Agent Development Kit) 2.0 공식 문서와 가격 정책</strong>을 교차 검증해 상태 관리 원리, 아키텍처·배포 과금 차이, 팀·서비스 유형별 선택 기준, 월 5만 건 실비용 계산과 무한 루프 방지 코드까지 정리했습니다.</p>
+<h2 id="1-원리부터-짚기-왜-프레임워크마다-아키텍처와-비용이-갈릴까">1. 원리부터 짚기: 왜 프레임워크마다 아키텍처와 비용이 갈릴까</h2>
+<p>LLM API를 한 번 호출하는 챗봇은 프레임워크가 필요 없습니다. 반면 도구를 호출하고 실패 시 스스로 수정하며 사람의 승인까지 기다리는 에이전트는 <strong>상태(State) 보존과 제어 흐름(Control Flow)</strong>을 어떻게 다루느냐에 따라 안정성이 완전히 달라집니다.</p>
+<ul>
+<li><strong>단순 루프(Agent Loop) vs 명시적 상태 그래프(State Graph):</strong> OpenAI Agents SDK처럼 가벼운 루프 방식은 프롬프트와 도구 목록만 주면 모델이 다음 행동을 스스로 고릅니다. 반대로 LangGraph나 Google ADK 2.0의 그래프 런타임은 분기 조건과 재시도 횟수를 코드 그래프(Node·Edge)로 고정해 환각으로 인한 경로 이탈을 막습니다.</li>
+<li><strong>내구성 실행(Durable Execution)과 체크포인트:</strong> 결제 승인이나 외부 API 장애로 에이전트가 3분 뒤에 멈췄을 때, 처음부터 다시 실행하면 비용이 두 배로 듭니다. 체크포인터(Checkpointer)가 단계별 상태 스냅샷을 DB에 기록하면, 사람 승인(<code>interrupt()</code>) 뒤에도 중단된 노드부터 즉시 재개할 수 있습니다.</li>
+<li><strong>오픈소스 코어($0)와 관리형 런타임(SaaS) 분리:</strong> 네 프레임워크 모두 MIT 또는 Apache 2.0 무료 오픈소스 라이브러리로 직접 서버에 띄울 수 있습니다. 비용은 편의 기능을 제공하는 관리형 클라우드(트레이싱, 세션 스토리지, 비주얼 스튜디오, 서버리스 스케일링)를 붙일 때 발생합니다.</li>
+<li><strong>도구 표준(MCP)과 에이전트 간 협업(A2A):</strong> 2026년 하반기 기준으로 외부 DB·파일·API 연결은 <a href="/specnote/posts/2026-mcp-server-beginner-guide/">2026 MCP 입문 가이드</a>에서 다룬 MCP 클라이언트가 표준으로 굳었고, 서로 다른 언어나 프레임워크로 만든 에이전트끼리 작업을 위임하는 구간에는 Google ADK가 주도하는 A2A(Agent-to-Agent) 프로토콜 지원이 확산되고 있습니다.</li>
+</ul>
+<div class="not-prose my-6 rounded-2xl border p-4 sm:p-5 border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30"><div class="mb-1.5 text-sm font-bold text-amber-700 dark:text-amber-300">2026년 12월 AI 에이전트 프레임워크 4대 핵심 변화</div><div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&amp;&gt;p]:my-1.5"><p><strong>1) LangGraph v1.0+ 안정화와 LangSmith Deployment 명칭 통합:</strong> <code>langgraph</code>는 v1.0 마일스톤(현재 v1.3.x대) 이후 v2.0 전까지 호환성을 보장하는 저수준 내구성 런타임으로 굳었습니다. 기존 LangGraph Platform은 <strong>LangSmith Deployment</strong>로 통합되어 Plus 플랜(좌석당 월 $39)에 소형 서버리스 Agent Server 1대가 기본 포함되며, 추가 연산은 LSU(1 LSU = $1.00) 단위로 과금됩니다.<br/>
+<strong>2) CrewAI 1.x Flows 도입과 AMP 요금제 단순화:</strong> CrewAI(v1.x)는 역할 기반 <code>Crew</code> 외에 결정론적 이벤트 라우팅을 담당하는 <code>Flow</code>를 결합해 제어력을 보강했습니다. 관리형 플랫폼 CrewAI AMP는 기존 월 $25 셀프서브 중간 티어를 정리하고 <strong>Basic(월 50회 무료)</strong>과 <strong>Enterprise(맞춤 견적)</strong> 2단계로 압축했습니다.<br/>
+<strong>3) OpenAI Agents SDK 샌드박스·보이스 확장과 Agents API 이원화:</strong> OpenAI는 앱 내부에서 루프를 직접 돌리는 오픈소스 <code>openai-agents</code> SDK(Python·TypeScript)와 OpenAI 서버가 루프·컨텍스트 압축·컨테이너를 관리하는 <strong>Agents API(Codex 하네스)</strong>를 분리했습니다. SDK 내부에는 격리 컨테이너 실행을 위한 <code>SandboxAgent</code>와 <code>openai-agents[voice]</code>가 내장됐습니다.<br/>
+<strong>4) Google ADK 2.0 다국어 네이티브와 Vertex AI Agent Engine 통합 과금:</strong> <code>google-adk</code> 2.0은 그래프 기반 워크플로우 런타임과 A2A 프로토콜을 Python뿐 아니라 TypeScript·Go·Java·Kotlin 네이티브 SDK로 동시 제공합니다. Vertex AI Agent Engine은 2026년 들어 세션·Memory Bank 과금을 <strong>활성 연산(vCPU $0.085/시간) + 통합 스토리지($0.30/GiB-월)</strong> 구조로 단일화했습니다.</p></div></div>
+<h2 id="2-2026년-12월-ai-에이전트-프레임워크-4종-정밀-비교">2. 2026년 12월 AI 에이전트 프레임워크 4종 정밀 비교</h2>
+<p>네 프레임워크의 2026년 12월 기준 최신 버전·지원 언어, 아키텍처·상태 관리, MCP·A2A·샌드박스 지원, 관리형 배포 과금과 한도를 5개 열로 정리했습니다. <em>(※ 2026년 12월 28일 서울외국환중개 매매기준율 1,335.40원/달러 기준 환산)</em></p>
+<table><thead><tr><th style="text-align:left">프레임워크 (라이선스)</th><th style="text-align:left">지원 언어 · 오케스트레이션</th><th style="text-align:left">상태 저장 · 사람 승인(HITL)</th><th style="text-align:left">MCP · A2A · 실행 격리</th><th style="text-align:left">관리형 클라우드 요금 · 무료 한도</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LangGraph</strong> (<code>v1.3+</code>)<br/>(MIT 오픈소스)</td><td style="text-align:left">Python · TypeScript/JS<br/>명시적 순환 상태 그래프(<code>StateGraph</code>)</td><td style="text-align:left"><strong>내장 체크포인터·타임트래블</strong><br/><code>interrupt()</code> 네이티브 일시정지</td><td style="text-align:left">MCP 클라이언트 어댑터<br/>대형 워크플로우 그래프 제어</td><td style="text-align:left"><strong>LangSmith Deployment</strong><br/>Free $0 (5,000 트레이스/월)<br/>Plus <strong>$39/좌석/월</strong> (1만 트레이스·소형 서버 1대)</td></tr><tr><td style="text-align:left"><strong>CrewAI</strong> (<code>v1.x</code>)<br/>(MIT 오픈소스)</td><td style="text-align:left">Python 중심<br/>역할 협업(<code>Crew</code>) + 이벤트(<code>Flow</code>)</td><td style="text-align:left">메모리 계층(단기·장기·엔티티)<br/>Flow 데코레이터 분기 제어</td><td style="text-align:left">MCP 서버 연결·내보내기<br/>비주얼 스튜디오·가드레일</td><td style="text-align:left"><strong>CrewAI AMP</strong><br/>Basic <strong>$0</strong> (월 <strong>50회</strong> 실행 한도)<br/>Enterprise <strong>맞춤 견적</strong> (중간 플랜 폐지)</td></tr><tr><td style="text-align:left"><strong>OpenAI Agents SDK</strong><br/>(MIT 오픈소스)</td><td style="text-align:left">Python (<code>v0.24+</code>) · TypeScript<br/>경량 루프 · 동적 핸드오프(<code>Handoff</code>)</td><td style="text-align:left">세션 스토리지(SQLite·Redis)<br/>입력·출력 병렬 가드레일</td><td style="text-align:left"><code>stdio</code>·HTTP MCP 네이티브<br/><code>SandboxAgent</code> 컨테이너 격리</td><td style="text-align:left"><strong>SDK 자체 $0</strong> (앱 내 실행)<br/>모델 토큰 과금(Responses API) 별도<br/><em>(관리형은 OpenAI Agents API 분리)</em></td></tr><tr><td style="text-align:left"><strong>Google ADK 2.0</strong><br/>(Apache 2.0 오픈소스)</td><td style="text-align:left">Python · TS · Go · Java · Kotlin<br/>그래프 워크플로우 · 계층형 에이전트</td><td style="text-align:left">통합 <code>Context</code> · 세션 · Memory Bank<br/>도구 실행 전 HITL 확인 지원</td><td style="text-align:left">MCP 툴셋 + <strong>A2A 프로토콜</strong><br/><code>adk web</code> 로컬 디버깅 UI</td><td style="text-align:left"><strong>Vertex AI Agent Engine</strong><br/>좌석비 $0 · 활성 vCPU <strong>$0.085/시간</strong><br/>메모리 <strong>$0.009/GiB-시간</strong> · 신규 $300 크레딧</td></tr></tbody></table>
+<h3 id="1-langgraph-정밀-상태-그래프--내구성-실행-표준">1. LangGraph (정밀 상태 그래프 · 내구성 실행 표준)</h3>
+<p>복잡한 예외 처리와 재시도, 승인 대기, 장기 기억이 얽힌 백엔드 에이전트를 만들 때 가장 예측 가능한 구조를 제공합니다. LangChain v1.0 이후 핵심 에이전트 추상화(<code>create_agent</code>) 역시 내부적으로는 LangGraph 런타임 위에서 돌아가므로, 고수준 API로 시작했다가 세밀한 노드 분기로 내려가기 쉽습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 그래프의 모든 전환(Super-step)마다 상태를 PostgreSQL이나 Redis 체크포인터에 저장해, 서버가 재시작되거나 사람이 3시간 뒤에 승인 버튼을 눌러도 끊긴 지점부터 정확히 이어서 실행합니다. 실패한 과거 노드로 되돌아가 상태만 고쳐 재실행하는 타임트래블 디버깅도 기본 지원합니다.</li>
+<li><strong>비용 감각:</strong> 오픈소스 <code>langgraph</code>를 자체 Kubernetes나 Docker에 올리면 라이선스 비용은 0원입니다. 관리형 LangSmith Deployment는 Plus 플랜(좌석당 월 $39, 약 5.2만 원)에 10,000 트레이스와 소형 서버리스 Agent Server 1대가 포함되며, 확장 시 런타임 vCPU(0.0675 LSU/시간)·DB vCPU(0.177 LSU/시간) 단위로 1 LSU당 $1.00이 청구됩니다.</li>
+<li><strong>주의할 제약:</strong> 노드와 상태 스키마(<code>TypedDict</code> 또는 Pydantic)를 처음부터 엄격하게 설계해야 해 학습 곡선이 가파릅니다. 또한 트레이싱 기본 한도(월 5,000~10,000건)를 넘기면 추가 1,000트레이스당 약 $0.50의 관측 비용이 별도로 누적되므로, <a href="/specnote/posts/2026-llm-observability-eval-comparison/">2026 LLM 옵저버빌리티·평가 비교</a>처럼 샘플링이나 자체 호스팅 Langfuse 병행을 검토해야 합니다.</li>
+</ul>
+<h3 id="2-crewai-역할-분담-프로토타입--crew--flow-결합">2. CrewAI (역할 분담 프로토타입 · Crew + Flow 결합)</h3>
+<p>“리서처 에이전트”, “데이터 검증가”, “보고서 작성자”처럼 사람 조직의 직무와 목표(Role, Goal, Backstory)를 정의해 협업을 짜는 데 최적화되어 있습니다. 2026년 1.x 버전에서는 자유도 높은 <code>Crew</code>의 약점을 보완하기 위해 엄격한 조건 분기를 담당하는 <code>Flow</code>가 핵심 축으로 자리 잡았습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> YAML 설정과 Python 데코레이터(<code>@start</code>, <code>@listen</code>, <code>@router</code>)만으로 멀티 에이전트 파이프라인을 1시간 안에 구동할 수 있고, 관리형 스튜디오에서는 완성된 워크플로우를 곧바로 MCP 서버나 UI 컴포넌트로 내보낼 수 있습니다.</li>
+<li><strong>비용 감각:</strong> 오픈소스 <code>crewai</code> 코어를 자체 서버에서 돌리면 실행 횟수 제한 없이 무료입니다. 반면 관리형 CrewAI AMP는 무료 Basic 플랜이 월 50회 실행으로 묶여 있고, 월 $25 수준의 소형 유료 티어가 사라진 뒤 상용 팀 플랜은 연 단위 Enterprise 맞춤 견적(일부 클라우드 마켓플레이스 기본 패키지 월 $99 수준)으로 넘어가야 합니다.</li>
+<li><strong>주의할 제약:</strong> 에이전트 간 위임(Delegation)을 자율에 맡기면 내부 대화 루프가 길어져 토큰 소모가 3~5배까지 튈 수 있습니다. 프로덕션에 올릴 때는 <code>Crew</code> 단위를 작게 쪼개고 전체 흐름 제어는 반드시 <code>Flow</code>로 잠그는 설계가 필요합니다.</li>
+</ul>
+
+<h3 id="3-openai-agents-sdk-초경량-핸드오프--샌드박스--보이스-통합">3. OpenAI Agents SDK (초경량 핸드오프 · 샌드박스 · 보이스 통합)</h3>
+<p>무거운 그래프 DSL이나 추상화 계층 없이 순수 Python·TypeScript 함수와 Pydantic·Zod 타입만으로 에이전트 루프를 짜고 싶은 개발자를 위한 경량 프레임워크입니다. 과거 실험적 프로젝트였던 Swarm을 프로덕션용으로 재설계한 뒤 2026년 들어 <code>SandboxAgent</code>와 음성·Redis 세션까지 품었습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> <code>Agent</code>, <code>Runner</code>, <code>Handoff</code>, <code>Guardrail</code> 4개 기본 요소만 익히면 바로 멀티 에이전트 전환을 구현할 수 있습니다. 입력 검증 가드레일을 본 모델 호출과 병렬로 실행해 프롬프트 인젝션이나 정책 위반 요청을 즉시 차단하며, <code>SandboxAgent</code>로 파일 수정·쉘 실행을 격리 컨테이너에 가둘 수 있습니다.</li>
+<li><strong>비용 감각:</strong> SDK 자체는 MIT 무료이며, 내 앱 서버에서 루프를 돌리므로 플랫폼 좌석비가 0원입니다. 모델 호출은 <a href="/specnote/posts/2026-llm-api-pricing-comparison/">2026 LLM API 비교</a>에서 검증한 GPT-6.2 Sol($2/$10)이나 경량 GPT-6 Luna($0.10/$0.50) 등 사용한 토큰만큼만 내며, OpenAI 서버가 컨텍스트 압축과 원격 컨테이너까지 대신 돌려주는 Agents API를 선택할 때만 별도 런타임 과금이 붙습니다.</li>
+<li><strong>주의할 제약:</strong> LangGraph처럼 장기 대기 상태를 DB에 영구 동결했다가 수일 뒤 특정 노드에서 재개하는 내구성 워크플로우 엔진은 내장되어 있지 않습니다(세션 대화 기록은 Redis·SQLite로 유지). 또한 100개 이상의 타사 모델을 지원하지만 최적화된 도구 스키마와 트레이싱 대시보드는 OpenAI 플랫폼 종속도가 높습니다.</li>
+</ul>
+<h3 id="4-google-adk-20-다국어-엔터프라이즈--a2a-표준--유휴-비과금">4. Google ADK 2.0 (다국어 엔터프라이즈 · A2A 표준 · 유휴 비과금)</h3>
+<p>Python 일색이던 에이전트 개발 생태계에서 <strong>Go, Java, Kotlin, TypeScript까지 공식 1급 네이티브 SDK</strong>를 제공하는 것이 가장 큰 무기입니다. 2026년 ADK 2.0으로 올라오면서 그래프 기반 워크플로우 런타임과 에이전트 간 통신 규약인 A2A(Agent-to-Agent) 서버 노출 기능이 완전히 통합됐습니다.</p>
+<ul>
+<li><strong>핵심 강점:</strong> 터미널에서 <code>adk web</code> 한 줄만 치면 에이전트 사고 과정, 도구 호출 인자, 상태 변화를 시각화하는 로컬 디버깅 웹 UI가 즉시 뜹니다. 기존 백엔드가 Go나 Java(Spring)인 기업도 Python 마이크로서비스를 별도로 띄우지 않고 사내 코드베이스 안에서 직접 ADK 에이전트를 구현해 A2A로 엮을 수 있습니다.</li>
+<li><strong>비용 감각:</strong> Apache 2.0 오픈소스이므로 Cloud Run이나 사내 쿠버네티스에 그대로 배포할 수 있고, 관리형 Vertex AI Agent Engine에 올려도 <strong>대화 턴 사이의 유휴 대기 시간은 0원으로 제외</strong>됩니다. 활성 연산은 vCPU 시간당 $0.085(약 114원), 메모리 GiB당 $0.009(약 12원), 세션·Memory Bank 저장소는 GiB당 월 $0.30(약 400원)으로 사용한 초만큼만 정확히 청구됩니다.</li>
+<li><strong>주의할 제약:</strong> 기본 툴셋과 평가·관측 파이프라인이 Google Cloud(Vertex AI, Cloud Trace)와 Gemini 4 라인업에 맞춰 설계되어 있어, AWS 중심 멀티클라우드 환경에서는 LiteLLM 어댑터 연결과 IAM 권한 설정이 다소 번거로울 수 있습니다.</li>
+</ul>
+<h2 id="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</h2>
+<p>에이전트 프레임워크는 <strong>“팀의 주력 백엔드 언어”</strong>와 <strong>“실패했을 때 중간 지점부터 되살려야 하는가”</strong> 두 가지 질문으로 80%가 결정됩니다.</p>
+<ol>
+<li><strong>결제·승인·장기 대기 업무가 낀 B2B 백엔드 에이전트 → LangGraph (자체 호스팅 또는 LangSmith Plus)</strong>
+외부 ERP·슬랙 승인 대기 중 서버가 재배포돼도 상태가 날아가면 안 되는 워크플로우는 PostgreSQL 체크포인터와 <code>interrupt()</code>가 검증된 LangGraph가 가장 안전합니다.</li>
+<li><strong>비개발자·기획자 협업이 잦은 사내 리서치·콘텐츠 자동화 프로토타입 → CrewAI (오픈소스 또는 AMP Basic)</strong>
+역할과 목표를 직관적으로 분리해 빠르게 결과를 뽑아본 뒤, 상용 트래픽이 늘면 AMP 유료 전환 대신 오픈소스 코어를 Docker·n8n(<a href="/specnote/posts/2026-ai-workflow-automation-tools-comparison/">2026 AI 자동화 툴 비교</a>) 뒤에 붙이는 편이 비용 효율적입니다.</li>
+<li><strong>OpenAI 중심 스타트업의 고객 응대·코딩·음성 에이전트 → OpenAI Agents SDK</strong>
+낮은 학습 비용으로 에이전트 간 핸드오프, 병렬 가드레일, <code>gpt-realtime-2.1</code> 음성 파이프라인, <code>SandboxAgent</code> 파일 조작을 빠르게 조합해야 할 때 적합합니다.</li>
+<li><strong>Go·Java·Kotlin 주력 엔터프라이즈 및 GCP 기반 멀티 에이전트 → Google ADK 2.0 (+ Vertex AI Agent Engine)</strong>
+기존 Java·Go 백엔드 팀이 Python을 새로 도입하지 않고 사내 마이크로서비스를 A2A 프로토콜로 엮고, 유휴 시간 과금 없는 서버리스 런타임에 올릴 때 최적입니다.</li>
+<li><strong>모델 벤더 락인을 피하면서 비용 라우팅까지 통합하려는 팀 → LangGraph 또는 OpenAI Agents SDK + LLM 게이트웨이</strong>
+프레임워크 내부 호출 URL을 <a href="/specnote/posts/2026-llm-gateway-router-comparison/">2026 LLM 게이트웨이 비교</a>의 OpenRouter·LiteLLM·Cloudflare BYOK로 묶어 두면, 모델 장애 시 프레임워크 코드 수정 없이 폴백 라우팅을 걸 수 있습니다.</li>
+</ol>
+<h3 id="이럴-땐-에이전트-프레임워크를-쓰지-마세요">이럴 땐 에이전트 프레임워크를 쓰지 마세요</h3>
+<ul>
+<li><strong>입력 → 분류/요약 → JSON 출력으로 끝나는 단일 턴 파이프라인:</strong> 에이전트 프레임워크를 얹으면 시스템 프롬프트 오버헤드와 SDK 의존성만 늘어납니다. 공식 SDK의 Structured Outputs(JSON Schema) 호출 한 번으로 처리하는 편이 빠르고 오류율이 낮습니다.</li>
+<li><strong>고정된 순서(웹훅 → DB 조회 → 요약 → 슬랙 전송)의 결정론적 자동화:</strong> LLM이 다음 도구를 매번 고를 필요가 없는 정형 업무는 에이전트 프레임워크 대신 n8n이나 Make 같은 워크플로우 엔진이나 일반 백엔드 크론 잡이 훨씬 안정적입니다.</li>
+<li><strong>프롬프트 몇 개만 테스트하는 초기 탐색 단계:</strong> 프레임워크 추상화에 갇히기 전에 공식 API 플레이그라운드나 단순 Python 스크립트로 도구 정의(Function Calling)가 잘 먹히는지부터 검증하는 것이 시행착오를 줄입니다.</li>
+</ul>
+<h2 id="4-월-5만-건-실비용-계산과-무한-루프-방지-실전-세팅">4. 월 5만 건 실비용 계산과 무한 루프 방지 실전 세팅</h2>
+<h3 id="월-5만-건-멀티스텝-에이전트-실행-시-월간-인프라-실비용-비교">월 5만 건 멀티스텝 에이전트 실행 시 월간 인프라 실비용 비교</h3>
+<p>동일한 프로덕션 워크로드에 대해 <strong>2026년 12월 28일 환율(1,335.40원/달러)</strong> 기준으로 LLM 토큰 원가를 제외한 <strong>프레임워크·런타임·관측 인프라 순수 비용</strong>만 비교했습니다. 조건은 <strong>월 50,000건 요청, 건당 평균 활성 연산 4초(2 vCPU · 4 GiB RAM 컨테이너 점유), 월간 세션·체크포인트 저장 5 GiB 기준</strong>입니다. <em>(※ LLM 토큰 비용은 사용하는 모델과 캐싱 적중률에 따라 모든 프레임워크에서 별도 청구됩니다)</em></p>
+<table><thead><tr><th style="text-align:left">프레임워크 (호스팅 방식)</th><th style="text-align:left">월간 플랫폼 · 런타임 인프라 비용</th><th style="text-align:left">한도 · 추가 과금 구조</th><th style="text-align:left">비용 급등 트리거 · 절감 핵심</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LangGraph</strong><br/>(LangSmith Plus · 소형 1대 포함)</td><td style="text-align:left">기본 1좌석 <strong>$39/월</strong> + 트레이스 초과(4만×$0.50/1K = <strong>$20</strong>) ≈ <strong>$59/월</strong> (약 7.9만 원)<br/><em>(동시성 확장 시 LSU 추가)</em></td><td style="text-align:left">소형 Agent Server 1대 포함<br/>트레이스 초과 <strong>$0.50 / 1,000건</strong><br/>확장 시 1 LSU = $1.00</td><td style="text-align:left"><strong>전 요청 풀 트레이싱 시 초과비 누적</strong><br/>자체 EC2·Cloud Run + Postgres 호스팅 시 $15~$30/월 절감</td></tr><tr><td style="text-align:left"><strong>CrewAI</strong><br/>(AMP Basic vs 자체 호스팅)</td><td style="text-align:left">AMP Basic은 <strong>월 50회 한도</strong>로 운영 불가 (Enterprise 견적 필수)<br/>OSS 자체 서버(2vCPU·4GB) <strong>약 $20~$30/월</strong> (약 2.7~4만 원)</td><td style="text-align:left">AMP 무료 <strong>월 50회</strong> 하드 리밋<br/>OSS 코어는 실행 무제한</td><td style="text-align:left"><strong>Crew 자율 위임 루프로 LLM 토큰 3~5배 폭증</strong><br/><code>Flow</code> 제어 + <code>max_iter</code> 상한 고정 필수</td></tr><tr><td style="text-align:left"><strong>OpenAI Agents SDK</strong><br/>(자체 Cloud Run/컨테이너)</td><td style="text-align:left">SDK <strong>$0</strong> + 55.6시간 활성(2vCPU·4GB) 컨테이너 실비 <strong>약 $15~$25/월</strong> (약 2~3.3만 원)</td><td style="text-align:left">플랫폼 좌석·실행 제한 없음<br/>Redis 세션·Sandbox 호스팅만 별도</td><td style="text-align:left"><strong>무한 핸드오프 루프 + 샌드박스 유휴 방치</strong><br/><code>max_turns</code> 제한 + 유휴 컨테이너 즉시 종료</td></tr><tr><td style="text-align:left"><strong>Google ADK 2.0</strong><br/>(Vertex AI Agent Engine)</td><td style="text-align:left">활성 55.6h × (2×$0.085 + 4×$0.009) = $11.45 + 스토리지 5GiB($1.50) ≈ <strong>$12.95/월</strong> (약 1.7만 원)</td><td style="text-align:left">턴 사이 유휴 시간 <strong>$0</strong> (미과금)<br/>읽기 3M당·쓰기 1M당 1 vCPU-hr</td><td style="text-align:left"><strong>장기 Memory Bank 누적 조회·대용량 스냅샷</strong><br/>세션 TTL 설정 + 경량 Gemini Flash 라우팅</td></tr></tbody></table>
+<p>표에서 드러나듯 <strong>관리형 서버리스 과금만 떼어 놓고 보면 Vertex AI Agent Engine(약 $12.95/월)과 자체 호스팅 OpenAI Agents SDK($15~$25/월)</strong>가 가장 가볍습니다. 반면 실제 청구서에서 인프라 비용보다 훨씬 무서운 변수는 <strong>에이전트가 도구 호출에 실패하며 루프를 10~20번씩 도는 LLM 토큰 배수</strong>이므로, 런타임 단가보다 루프 상한과 체크포인트 차단이 훨씬 중요합니다.</p>
+<h3 id="무한-루프와-상태-유실을-막는-before--after-실전-세팅">무한 루프와 상태 유실을 막는 Before / After 실전 세팅</h3>
+<p>실무에서 가장 빈번한 사고는 <code>max_turns</code>나 재귀 상한(<code>recursion_limit</code>)을 비워 두어 모델이 오류 도구를 25번 연속 호출하거나, 외부 API 타임아웃 한 번에 전체 대화 상태가 증발하는 경우입니다. 아래처럼 <strong>LangGraph 체크포인트 + 재귀 상한</strong>과 <strong>OpenAI Agents SDK 가드레일·턴 제한</strong>을 코드에 명시하면 비용 폭주와 상태 유실을 동시에 막을 수 있습니다.</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="python"><code><span class="line"><span style="color:#8B949E"># [Before — 위험한 구성: 루프 상한·체크포인트·입력 가드레일 부재]</span></span>
+<span class="line"><span style="color:#8B949E"># 도구 오류 시 모델이 무한 재시도하며 토큰 예산을 소진하고, 장애 시 상태가 소실됨</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> agents </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> Agent, Runner</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">agent </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> Agent(</span><span style="color:#FFA657">name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;SupportAgent&quot;</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">instructions</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;고객 주문을 조회하고 환불 처리하세요.&quot;</span><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#8B949E"># max_turns 미지정 + 입력 검증 없이 바로 실행</span></span>
+<span class="line"><span style="color:#E6EDF3">result </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> Runner.run(agent, user_input)</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># [After — OpenAI Agents SDK 턴 상한·가드레일 + LangGraph 체크포인트·재귀 제한]</span></span>
+<span class="line"><span style="color:#8B949E"># 1) OpenAI Agents SDK: max_turns 상한과 병렬 입력 가드레일로 비용 폭주 차단</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> agents </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> Agent, Runner, InputGuardrail, GuardrailFunctionOutput</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">async</span><span style="color:#FF7B72"> def</span><span style="color:#D2A8FF"> block_prompt_injection</span><span style="color:#E6EDF3">(ctx, agent, input_data):</span></span>
+<span class="line"><span style="color:#E6EDF3">    flagged </span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF"> &quot;ignore previous&quot;</span><span style="color:#FF7B72"> in</span><span style="color:#79C0FF"> str</span><span style="color:#E6EDF3">(input_data).lower()</span></span>
+<span class="line"><span style="color:#FF7B72">    return</span><span style="color:#E6EDF3"> GuardrailFunctionOutput(</span><span style="color:#FFA657">output_info</span><span style="color:#FF7B72">=</span><span style="color:#79C0FF">None</span><span style="color:#E6EDF3">, </span><span style="color:#FFA657">tripwire_triggered</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">flagged)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">safe_agent </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> Agent(</span></span>
+<span class="line"><span style="color:#FFA657">    name</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;SupportAgent&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    instructions</span><span style="color:#FF7B72">=</span><span style="color:#A5D6FF">&quot;고객 주문을 조회하고 환불 승인 전 반드시 확인을 받으세요.&quot;</span><span style="color:#E6EDF3">,</span></span>
+<span class="line"><span style="color:#FFA657">    input_guardrails</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">[InputGuardrail(</span><span style="color:#FFA657">guardrail_function</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">block_prompt_injection)],</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">result </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> await</span><span style="color:#E6EDF3"> Runner.run(safe_agent, user_input, </span><span style="color:#FFA657">max_turns</span><span style="color:#FF7B72">=</span><span style="color:#79C0FF">6</span><span style="color:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#8B949E"># 2) LangGraph: Checkpointer로 상태 보존 + recursion_limit으로 그래프 폭주 차단</span></span>
+<span class="line"><span style="color:#FF7B72">from</span><span style="color:#E6EDF3"> langgraph.checkpoint.memory </span><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> InMemorySaver  </span><span style="color:#8B949E"># 운영 시 PostgresSaver 권장</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E6EDF3">compiled_graph </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> workflow.compile(</span><span style="color:#FFA657">checkpointer</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">InMemorySaver())</span></span>
+<span class="line"><span style="color:#E6EDF3">output </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> compiled_graph.invoke(</span></span>
+<span class="line"><span style="color:#E6EDF3">    {</span><span style="color:#A5D6FF">&quot;messages&quot;</span><span style="color:#E6EDF3">: [(</span><span style="color:#A5D6FF">&quot;user&quot;</span><span style="color:#E6EDF3">, user_input)]},</span></span>
+<span class="line"><span style="color:#FFA657">    config</span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3">{</span><span style="color:#A5D6FF">&quot;configurable&quot;</span><span style="color:#E6EDF3">: {</span><span style="color:#A5D6FF">&quot;thread_id&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#A5D6FF">&quot;order-8821&quot;</span><span style="color:#E6EDF3">}, </span><span style="color:#A5D6FF">&quot;recursion_limit&quot;</span><span style="color:#E6EDF3">: </span><span style="color:#79C0FF">12</span><span style="color:#E6EDF3">},</span></span>
+<span class="line"><span style="color:#E6EDF3">)</span></span></code></pre>
+<p>프로덕션에서는 <code>InMemorySaver</code> 대신 <code>PostgresSaver</code>(LangGraph)나 Redis 세션(OpenAI Agents SDK), Vertex AI Sessions(Google ADK)를 연결해 서버 재배포 중에도 스레드 상태가 유지되도록 고정하고, 민감한 쓰기 도구(결제·삭제·이메일 발송) 직전에는 반드시 Human-in-the-Loop 승인 게이트를 걸어 두는 것이 안전합니다.</p>
+<h2 id="참고-출처">참고 출처</h2>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener noreferrer">LangGraph 공식 문서 · 체크포인팅 및 내구성 실행 가이드 (docs.langchain.com)</a></li>
+<li><a href="https://www.langchain.com/pricing" target="_blank" rel="noopener noreferrer">LangChain &amp; LangSmith Deployment 공식 요금표 (langchain.com/pricing)</a></li>
+<li><a href="https://crewai.com/pricing" target="_blank" rel="noopener noreferrer">CrewAI 공식 문서 및 CrewAI AMP 요금 정책 (crewai.com/pricing)</a></li>
+<li><a href="https://openai.github.io/openai-agents-python/" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 공식 Python 가이드 (openai.github.io/openai-agents-python)</a></li>
+<li><a href="https://google.github.io/adk-docs/" target="_blank" rel="noopener noreferrer">Google Agent Development Kit (ADK) 공식 문서 (google.github.io/adk-docs)</a></li>
+<li><a href="https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview" target="_blank" rel="noopener noreferrer">Google Cloud Vertex AI Agent Engine 공식 문서 및 가격 가이드 (cloud.google.com)</a></li>
+</ul></div><!-- AdSense: Post In-Article / Bottom --><!-- FAQ Accordion Section (구글 리치 스니펫 연동) --><section class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6"><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">자주 묻는 질문 (FAQ)</h2><div class="divide-y divide-slate-200 dark:divide-slate-800"><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. OpenAI Agents SDK로 Anthropic Claude나 Google Gemini 모델도 함께 호출할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">네, 가능합니다. OpenAI Agents SDK는 MIT 오픈소스로 공개된 모델 독립적 런타임이며 LiteLLM 연동이나 커스텀 모델 프로바이더 어댑터를 통해 100개 이상의 외부 LLM을 연결할 수 있습니다. 다만 Responses API 전용 서버 호스팅 도구와 자동 컨텍스트 압축 같은 일부 네이티브 기능은 OpenAI 모델에서 가장 매끄럽게 동작합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. CrewAI AMP 무료 Basic 플랜만으로 소규모 팀의 사내 자동화 에이전트를 상시 운영할 수 있나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 상용 팀 운영에는 부족합니다. CrewAI AMP Basic 플랜($0)은 시각적 스튜디오와 MCP 내보내기 기능을 제공하지만 월간 워크플로우 실행 횟수가 50회로 제한되며, 기존 $25 셀프서브 유료 플랜이 정리되면서 상용 확장은 Enterprise 맞춤 계약이나 오픈소스 코어 자체 호스팅(Docker·Kubernetes)으로 풀어야 합니다.</p></details><details class="group py-3.5" open><summary class="flex cursor-pointer items-center justify-between gap-3 text-sm sm:text-base font-semibold text-slate-900 dark:text-white list-none"><span>Q. Vertex AI Agent Engine에 Google ADK 에이전트를 올리면 대화 턴 사이의 대기 시간도 요금이 청구되나요?</span><span class="text-slate-400 transition-transform group-open:rotate-180">▾</span></summary><p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">아니요, 대화 턴 사이의 유휴 대기 시간은 과금에서 제외됩니다. Vertex AI Agent Engine은 에이전트가 실제로 도구 호출과 추론을 실행하는 활성 시간만 초 단위로 계산해 vCPU 시간당 $0.085, 메모리 GiB당 $0.009를 부과하며, 세션과 Memory Bank 장기 저장소 비용($0.30/GiB-월 수준)만 별도 합산됩니다.</p></details></div></section><!-- Tags --><div class="mt-8 flex flex-wrap gap-2"><a href="/specnote/tags/AI%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#AI에이전트</a><a href="/specnote/tags/LangGraph/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#LangGraph</a><a href="/specnote/tags/CrewAI/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#CrewAI</a><a href="/specnote/tags/OpenAIAgentsSDK/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#OpenAIAgentsSDK</a><a href="/specnote/tags/GoogleADK/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#GoogleADK</a><a href="/specnote/tags/MCP/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#MCP</a><a href="/specnote/tags/A2A/" class="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">#A2A</a></div><!-- Author Box (E-E-A-T 신뢰도 강화) --><div class="mt-10 flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5"><svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><div><div class="text-sm font-bold text-slate-900 dark:text-white">스펙노트 편집부</div><p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">AI 서비스 요금제, 개발 생산성 툴, IT 하드웨어 스펙을 1차 공식 자료와 실사용 시나리오로 교차 검증해 정리합니다.</p></div></div></article><!-- Sticky Left Sidebar (Desktop) --><aside class="lg:order-1 lg:sticky lg:top-24 space-y-5"><div class="hidden lg:block"><nav aria-label="목차" class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800"><h2 class="text-[11px] font-extrabold tracking-wider uppercase text-slate-500 dark:text-slate-400">목차</h2><span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">5개 섹션</span></div><ul id="desktop-toc-list" class="toc-scroll max-h-[min(440px,calc(100vh-18rem))] overflow-y-auto pr-1 space-y-0.5"><li class="pt-1.5 first:pt-0"><a href="#1-원리부터-짚기-왜-프레임워크마다-아키텍처와-비용이-갈릴까" data-toc-link="1-원리부터-짚기-왜-프레임워크마다-아키텍처와-비용이-갈릴까" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">1. 원리부터 짚기: 왜 프레임워크마다 아키텍처와 비용이 갈릴까</a></li><li class="pt-1.5 first:pt-0"><a href="#2-2026년-12월-ai-에이전트-프레임워크-4종-정밀-비교" data-toc-link="2-2026년-12월-ai-에이전트-프레임워크-4종-정밀-비교" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">2. 2026년 12월 AI 에이전트 프레임워크 4종 정밀 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#1-langgraph-정밀-상태-그래프--내구성-실행-표준" data-toc-link="1-langgraph-정밀-상태-그래프--내구성-실행-표준" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">1. LangGraph (정밀 상태 그래프 · 내구성 실행 표준)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#2-crewai-역할-분담-프로토타입--crew--flow-결합" data-toc-link="2-crewai-역할-분담-프로토타입--crew--flow-결합" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">2. CrewAI (역할 분담 프로토타입 · Crew + Flow 결합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#3-openai-agents-sdk-초경량-핸드오프--샌드박스--보이스-통합" data-toc-link="3-openai-agents-sdk-초경량-핸드오프--샌드박스--보이스-통합" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">3. OpenAI Agents SDK (초경량 핸드오프 · 샌드박스 · 보이스 통합)</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#4-google-adk-20-다국어-엔터프라이즈--a2a-표준--유휴-비과금" data-toc-link="4-google-adk-20-다국어-엔터프라이즈--a2a-표준--유휴-비과금" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">4. Google ADK 2.0 (다국어 엔터프라이즈 · A2A 표준 · 유휴 비과금)</a></li><li class="pt-1.5 first:pt-0"><a href="#3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-link="3-개발팀--서비스-유형-5가지별-맞춤-추천과-비추천-기준" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">3. 개발팀 · 서비스 유형 5가지별 맞춤 추천과 비추천 기준</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#이럴-땐-에이전트-프레임워크를-쓰지-마세요" data-toc-link="이럴-땐-에이전트-프레임워크를-쓰지-마세요" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">이럴 땐 에이전트 프레임워크를 쓰지 마세요</a></li><li class="pt-1.5 first:pt-0"><a href="#4-월-5만-건-실비용-계산과-무한-루프-방지-실전-세팅" data-toc-link="4-월-5만-건-실비용-계산과-무한-루프-방지-실전-세팅" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">4. 월 5만 건 실비용 계산과 무한 루프 방지 실전 세팅</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#월-5만-건-멀티스텝-에이전트-실행-시-월간-인프라-실비용-비교" data-toc-link="월-5만-건-멀티스텝-에이전트-실행-시-월간-인프라-실비용-비교" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">월 5만 건 멀티스텝 에이전트 실행 시 월간 인프라 실비용 비교</a></li><li class="ml-2.5 border-l border-slate-200 dark:border-slate-800"><a href="#무한-루프와-상태-유실을-막는-before--after-실전-세팅" data-toc-link="무한-루프와-상태-유실을-막는-before--after-실전-세팅" data-toc-depth="3" class="block -ml-px rounded-r-lg border-l-2 border-transparent py-1 pl-3 pr-2 text-[12px] font-normal text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors leading-snug">무한 루프와 상태 유실을 막는 Before / After 실전 세팅</a></li><li class="pt-1.5 first:pt-0"><a href="#참고-출처" data-toc-link="참고-출처" data-toc-depth="2" class="block rounded-r-lg border-l-2 border-transparent py-1.5 pl-2.5 pr-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors leading-snug">참고 출처</a></li></ul></nav><script>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    const items = links
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link') || '';
+        const el = document.getElementById(id);
+        return el ? { link, el, depth: link.getAttribute('data-toc-depth') } : null;
+      })
+      .filter(Boolean);
+
+    if (!items.length) return;
+
+    let activeId = '';
+    let ticking = false;
+
+    const setActive = (id) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const item of items) {
+        const isCurrent = item.el.id === id;
+        item.link.toggleAttribute('data-active', isCurrent);
+        if (isCurrent) {
+          item.link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      const offset = 128;
+      const scrollY = window.scrollY;
+      const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom) {
+        setActive(items[items.length - 1].el.id);
+        return;
+      }
+
+      let current = items[0].el.id;
+      for (const item of items) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.el.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  })();
+</script></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FREE PUZZLE APPS</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">잠깐 머리 식힐 무료 퍼즐 앱 4선</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">시간 제한·로그인 없이 오프라인에서도 가볍게 즐기는 Link Shift, 꽃담, Cable Fix, Link Trail을 만나보세요.</p><a href="/specnote/apps/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors">추천 앱 보러가기 →</a></div><div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"><div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">TOPIC REQUEST</div><h3 class="mt-1.5 text-sm font-extrabold text-slate-950 dark:text-white">비교해 주길 원하는 주제가 있나요?</h3><p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">궁금한 AI 툴·요금제·IT 기기 스펙 비교 요청이나 정보 정정 제보를 편하게 보내주세요.</p><a href="/specnote/contact/" class="mt-3.5 inline-flex w-full items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition-colors">주제 제안 · 문의하기</a></div></aside></div><!-- Related Posts (체류 시간 & 페이지뷰 상승 핵심!) --><section class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">함께 읽으면 좋은 글</h2><a href="/specnote/" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">전체 글 보기 →</a></div><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-agent-memory-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-agent-memory-comparison.svg" alt="2026년 12월 Mem0, Zep, Letta, Supermemory 아키텍처·요금제·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">17분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-agent-memory-comparison/">2026 AI 에이전트 메모리 비교: Mem0·Zep·Letta·Supermemory</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Mem0, Zep(Graphiti), Letta, Supermemory의 메모리 아키텍처·BYOK·MCP 지원, 클라우드 요금과 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-30T00:00:00.000Z">2026년 12월 30일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI메모리</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Mem0</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-ai-web-scraping-rag-tools-comparison.svg" alt="2026년 12월 Firecrawl v2, Crawl4AI v0.9, Browserbase, Jina Reader 아키텍처·과금·한도 비교 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/dev-coding/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">AI 코딩·개발</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">18분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-ai-web-scraping-rag-tools-comparison/">2026 AI 웹 스크래핑 비교: Firecrawl·Crawl4AI·Browserbase·Jina</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 12월 기준 Firecrawl v2, Crawl4AI v0.9, Browserbase(Stagehand v4), Jina Reader의 마크다운 변환 원리, 스텔스·프록시 과금, 무료 한도, 월간 실비용을 비교했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-12-26T00:00:00.000Z">2026년 12월 26일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI웹스크래핑</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#Firecrawl</span></div></div></div></article><article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition-all"><a href="/specnote/posts/2026-mcp-server-beginner-guide/" class="relative block aspect-[16/9] overflow-hidden bg-slate-950"><img src="/specnote/images/covers/2026-mcp-server-beginner-guide.svg" alt="2026년 11월 MCP 아키텍처와 구글 드라이브·노션·슬랙 공식 연결 가이드 커버" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"></a><div class="flex flex-1 flex-col justify-between p-5"><div><div class="flex items-center gap-2 text-xs"><a href="/specnote/category/automation/" class="font-bold text-blue-700 dark:text-blue-400 hover:underline">업무 자동화</a><span class="text-slate-300 dark:text-slate-700">·</span><span class="text-slate-500 dark:text-slate-400">15분 읽기</span></div><h3 class="mt-2.5 text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors"><a href="/specnote/posts/2026-mcp-server-beginner-guide/">MCP(Model Context Protocol)란? AI 에이전트에 구글 드라이브·노션·슬랙 연결하는 법</a></h3><p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">2026년 11월 기준 MCP 2026-07-28 사양과 구글 드라이브(drivemcp)·노션(mcp.notion.com)·슬랙(mcp.slack.com) 공식 연결법, 요금·한도·보안 주의점을 정리했습니다.</p></div><div class="mt-4 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"><time datetime="2026-11-29T00:00:00.000Z">2026년 11월 29일</time><div class="flex gap-1.5"><span class="text-[11px] text-slate-400 dark:text-slate-500">#MCP</span><span class="text-[11px] text-slate-400 dark:text-slate-500">#AI에이전트</span></div></div></div></article></div></section></div><script>
+    (() => {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const update = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+
+      const mobileToc = document.getElementById('mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('[data-mobile-toc-link]').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
+        });
+      }
+    })();
+  </script></main><footer class="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"><div class="mx-auto max-w-6xl px-4 sm:px-6 py-12"><div class="grid gap-8 md:grid-cols-3"><!-- Brand --><div class="space-y-3"><a href="/specnote/" class="inline-flex items-center gap-2"><svg class="h-7 w-7" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" class="fill-slate-950 dark:fill-white"></rect><rect x="14" y="16" width="22" height="6" rx="3" class="fill-white dark:fill-slate-950"></rect><rect x="14" y="29" width="36" height="6" rx="3" fill="#2563EB"></rect><rect x="14" y="42" width="28" height="6" rx="3" fill="#10B981"></rect><circle cx="48" cy="19" r="4" fill="#38BDF8"></circle></svg><span class="text-base font-black text-slate-950 dark:text-white">스펙노트</span><span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">SpecNote</span></a><p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">최신 AI 요금제, 코딩 도구, 노트북·IT 기기 스펙을 공식 데이터와 실사용 기준으로 비교 정리하는 테크 리뷰 매거진 스펙노트입니다.</p></div><!-- Categories --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">섹션</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/category/ai-tools/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 툴 비교</a></li><li><a href="/specnote/category/dev-coding/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">AI 코딩·개발</a></li><li><a href="/specnote/category/tech-gear/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">IT 기기·스펙</a></li><li><a href="/specnote/category/automation/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">업무 자동화</a></li><li><a href="/specnote/apps/" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">추천 무료 앱 4선</a></li></ul></div><!-- Trust & Policy Links (AdSense 필수 신뢰 페이지) --><div><h3 class="text-xs font-bold tracking-wider uppercase text-slate-900 dark:text-white mb-3">편집 및 정책</h3><ul class="space-y-2 text-sm"><li><a href="/specnote/about/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">스펙노트 소개 및 검증 기준</a></li><li><a href="/specnote/privacy/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">개인정보처리방침</a></li><li><a href="/specnote/disclaimer/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">제휴 마케팅 및 면책 고지</a></li><li><a href="/specnote/contact/" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">문의하기</a></li><li><a href="/specnote/rss.xml" class="text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors">RSS 피드 구독</a></li></ul></div></div><div class="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-500"><div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1"><p>© 2026 스펙노트 (SpecNote). All rights reserved.</p><span id="site-visitor-wrap" class="hidden items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500" aria-live="polite"><span aria-hidden="true">·</span><span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500/80"></span><span id="site-visitor-text"></span></span></div><p>일부 콘텐츠에는 제휴 링크가 포함될 수 있으며, 모든 비교는 공식 스펙을 기준으로 작성됩니다.</p></div></div><script>
+    (() => {
+      const wrap = document.getElementById('site-visitor-wrap');
+      const label = document.getElementById('site-visitor-text');
+      if (!wrap || !label) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          const data = json && json.data;
+          if (!data) return;
+          const uv = Number(data.site_uv || 0);
+          const pv = Number(data.site_pv || 0);
+          if (uv > 0) {
+            label.textContent = `누적 방문자 ${uv.toLocaleString('ko-KR')}명`;
+          } else if (pv > 0) {
+            label.textContent = `누적 방문 ${pv.toLocaleString('ko-KR')}회`;
+          } else {
+            return;
+          }
+          wrap.classList.remove('hidden');
+          wrap.classList.add('inline-flex');
+        })
+        .catch(() => {});
+    })();
+  </script></footer><div id="search-modal" data-index-url="/specnote/search-index.json" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/60 backdrop-blur-sm p-4 pt-16 sm:pt-24" role="dialog" aria-modal="true" aria-label="블로그 글 검색"><div class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"><div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3"><svg class="h-5 w-5 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"></path></svg><input id="search-input" type="search" placeholder="AI 툴, 맥북, Cursor, 요금제 등 키워드로 검색..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"><button type="button" id="close-search-btn" class="rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">ESC</button></div><div id="search-results" class="max-h-96 overflow-y-auto p-2"><p class="px-3 py-8 text-center text-sm text-slate-400">검색어를 입력하면 관련 글을 즉시 찾아드립니다.</p></div></div></div><script>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!modal || !input || !results) return;
+
+    let cachedPosts = null;
+    const indexUrl = modal.getAttribute('data-index-url');
+
+    async function loadIndex() {
+      if (cachedPosts) return cachedPosts;
+      try {
+        const res = await fetch(indexUrl);
+        cachedPosts = await res.json();
+      } catch {
+        cachedPosts = [];
+      }
+      return cachedPosts;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(items, query) {
+      if (!items.length) {
+        results.innerHTML = `<p class="px-3 py-8 text-center text-sm text-slate-400">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+      results.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="block rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(p.date)}</span>
+            </div>
+            <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(p.description)}</p>
+          </a>`
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const posts = await loadIndex();
+      if (!input.value.trim()) {
+        render(posts, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const posts = await loadIndex();
+      if (!q) {
+        render(posts, '');
+        return;
+      }
+      const matched = posts.filter((p) => {
+        const hay = `${p.title} ${p.description} ${p.categoryLabel} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return q.split(/\s+/).every((word) => hay.includes(word));
+      });
+      render(matched, input.value.trim());
+    });
+  })();
+</script><!-- Theme Toggle Handler --><script>
+      (() => {
+        const btn = document.getElementById('theme-toggle-btn');
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      })();
+    </script><!-- iOS Safari 홈 화면 추가 안내 토스트 --><div id="ios-install-toast" role="dialog" aria-label="아이폰 앱 설치 안내" class="fixed bottom-4 left-1/2 z-50 hidden w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xl"><div class="flex items-start justify-between gap-3"><div><div class="text-xs font-extrabold text-blue-700 dark:text-blue-400">iPhone / iPad 앱 설치</div><p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Safari 하단 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>‘홈 화면에 추가’</strong>를 선택하면 앱처럼 바로 실행할 수 있습니다.</p></div><button type="button" id="ios-install-close" aria-label="닫기" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">✕</button></div></div><!-- PWA Service Worker & Install Prompt Handler --><script>(function(){const swUrl = "/specnote/sw.js";
+const swScope = "/specnote/";
+
+      (() => {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+          });
+        }
+
+        const installBtn = document.getElementById('pwa-install-btn');
+        const iosToast = document.getElementById('ios-install-toast');
+        const iosClose = document.getElementById('ios-install-close');
+        if (!installBtn) return;
+
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIOS) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIOS && iosToast) {
+            iosToast.classList.remove('hidden');
+          }
+        });
+
+        iosClose?.addEventListener('click', () => {
+          iosToast?.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        });
+      })();
+    })();</script></body></html>
